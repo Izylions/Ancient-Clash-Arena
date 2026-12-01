@@ -1,4 +1,14 @@
-import type { CustomUnitAssets, GameRules, OwnedUnit, SaveState, UnitDef } from '../types/game';
+import type {
+  CustomUnitAssets,
+  GameRules,
+  GearItem,
+  GearSlot,
+  OwnedUnit,
+  SaveState,
+  UnitDef,
+  WishlistConfig,
+} from '../types/game';
+import { createStarterGear, emptyUnitGear, GEAR_SLOTS } from './gear';
 
 export interface StorageLike {
   getItem: (key: string) => string | null;
@@ -27,7 +37,14 @@ export function createInitialSave(
 
   for (const id of rules.starter.ownedUnits) {
     if (validIds.has(id)) {
-      owned[id] = { unitId: id, level: 1, star: 1, copies: 0 };
+      owned[id] = {
+        unitId: id,
+        level: 1,
+        star: 1,
+        subTier: 0,
+        copies: 0,
+        gear: emptyUnitGear(),
+      };
     }
   }
 
@@ -35,6 +52,12 @@ export function createInitialSave(
     const candidate = rules.starter.squad[idx];
     return candidate && owned[candidate] ? candidate : null;
   });
+
+  const gearInventory = createStarterGear();
+  if (owned.axe) {
+    owned.axe.gear.weapon = 'starter_weapon_rare';
+    owned.axe.gear.armor = 'starter_armor_rare';
+  }
 
   return {
     version: rules.version,
@@ -55,6 +78,9 @@ export function createInitialSave(
     },
     owned,
     squad,
+    gearInventory,
+    resonatingSlots: Array.from({ length: rules.progression.resonatingSlotCount }, () => null),
+    wishlist: { SR: [], SSR: [], UR: [] },
     rulesOverrides: {},
     customUnitAssets: {},
   };
@@ -76,15 +102,49 @@ export function validateAndRepairSave(
 
   const data = raw as Partial<SaveState>;
   const validUnitIds = new Set(units.map((u) => u.id));
+  const unitMap = new Map(units.map((u) => [u.id, u]));
+
+  const gearInventory: Record<string, GearItem> = {};
+  if (data.gearInventory && typeof data.gearInventory === 'object') {
+    for (const [gid, item] of Object.entries(data.gearInventory)) {
+      if (!item || typeof item !== 'object') continue;
+      if (!GEAR_SLOTS.includes(item.slot)) continue;
+      gearInventory[gid] = {
+        id: gid,
+        name: typeof item.name === 'string' ? item.name : 'Forged Gear',
+        slot: item.slot,
+        rarity: item.rarity ?? 'common',
+        level: Math.max(1, Math.min(rules.gear.maxLevel, Math.floor(sanitizeNumber(item.level, 1, 1)))),
+        stats: item.stats && typeof item.stats === 'object' ? item.stats : {},
+      };
+    }
+  }
+  if (Object.keys(gearInventory).length === 0) {
+    Object.assign(gearInventory, fresh.gearInventory);
+  }
 
   const owned: Record<string, OwnedUnit> = {};
   if (data.owned && typeof data.owned === 'object') {
     for (const [id, entry] of Object.entries(data.owned)) {
       if (!validUnitIds.has(id) || !entry || typeof entry !== 'object') continue;
       const star = Math.max(1, Math.min(rules.progression.maxStar, Math.floor(sanitizeNumber(entry.star, 1, 1))));
+      const def = unitMap.get(id);
+      const maxSub = def ? rules.progression.maxSubTierByRarity[def.rarity] : 0;
+      const subTier = Math.max(0, Math.min(maxSub, Math.floor(sanitizeNumber(entry.subTier, 0, 0))));
       const level = Math.max(1, Math.min(rules.progression.maxLevel, Math.floor(sanitizeNumber(entry.level, 1, 1))));
       const copies = Math.floor(sanitizeNumber(entry.copies, 0, 0));
-      owned[id] = { unitId: id, level, star, copies };
+
+      const gear = emptyUnitGear();
+      if (entry.gear && typeof entry.gear === 'object') {
+        for (const slot of GEAR_SLOTS) {
+          const gid = (entry.gear as Record<GearSlot, unknown>)[slot];
+          if (typeof gid === 'string' && gearInventory[gid] && gearInventory[gid].slot === slot) {
+            gear[slot] = gid;
+          }
+        }
+      }
+
+      owned[id] = { unitId: id, level, star, subTier, copies, gear };
     }
   }
 
@@ -108,6 +168,35 @@ export function validateAndRepairSave(
       squad[idx] = id;
     });
   }
+
+  const seenCrystal = new Set<string>();
+  const resonatingSlots: (string | null)[] = Array.from(
+    { length: rules.progression.resonatingSlotCount },
+    (_, idx) => {
+      const candidate = Array.isArray(data.resonatingSlots) ? data.resonatingSlots[idx] : null;
+      if (typeof candidate === 'string' && owned[candidate] && !seenCrystal.has(candidate)) {
+        seenCrystal.add(candidate);
+        return candidate;
+      }
+      return null;
+    },
+  );
+
+  const sanitizeWish = (rarity: 'SR' | 'SSR' | 'UR', rawArr: unknown): string[] => {
+    if (!Array.isArray(rawArr)) return [];
+    const limit = rules.summon.wishlistLimits[rarity];
+    const valid = rawArr.filter(
+      (id): id is string =>
+        typeof id === 'string' && unitMap.get(id)?.rarity === rarity,
+    );
+    return Array.from(new Set(valid)).slice(0, limit);
+  };
+
+  const wishlist: WishlistConfig = {
+    SR: sanitizeWish('SR', data.wishlist?.SR),
+    SSR: sanitizeWish('SSR', data.wishlist?.SSR),
+    UR: sanitizeWish('UR', data.wishlist?.UR),
+  };
 
   const customUnitAssets: Record<string, CustomUnitAssets> = {};
   if (data.customUnitAssets && typeof data.customUnitAssets === 'object') {
@@ -139,6 +228,9 @@ export function validateAndRepairSave(
     },
     owned,
     squad,
+    gearInventory,
+    resonatingSlots,
+    wishlist,
     rulesOverrides:
       data.rulesOverrides && typeof data.rulesOverrides === 'object' ? data.rulesOverrides : {},
     customUnitAssets,

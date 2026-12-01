@@ -1,6 +1,7 @@
 import type {
   CombatUnit,
   CustomUnitAssets,
+  PrimaryAttr,
   Rarity,
   SilhouetteType,
   UnitDef,
@@ -25,9 +26,9 @@ export function isSafeAssetUrl(raw: string | undefined): string | null {
   return null;
 }
 
-export function formatStars(star: number): string {
+export function formatStars(star: number, subTier = 0): string {
   const clamped = Math.max(1, Math.min(5, Math.floor(star)));
-  return '★'.repeat(clamped) + '☆'.repeat(5 - clamped);
+  return '★'.repeat(clamped) + (subTier > 0 ? '+' : '') + '☆'.repeat(5 - clamped);
 }
 
 export function createRarityBadge(rarity: Rarity): HTMLElement {
@@ -48,6 +49,13 @@ export function createSpikeBadge(spike: string): HTMLElement {
   const span = document.createElement('span');
   span.className = 'badge badge-spike';
   span.textContent = `${spike} spike`;
+  return span;
+}
+
+export function createAttrBadge(attr: PrimaryAttr): HTMLElement {
+  const span = document.createElement('span');
+  span.className = `badge badge-attr attr-${attr}`;
+  span.textContent = attr.toUpperCase();
   return span;
 }
 
@@ -303,7 +311,10 @@ export function createPortraitContainer(
   const box = document.createElement('div');
   box.className = `portrait-box ${sizeClass}`.trim();
 
-  const candidateUrl = isSafeAssetUrl(customAssets?.portraitUrl) ?? isSafeAssetUrl(unit.visual.portraitUrl);
+  const candidateUrl =
+    isSafeAssetUrl(customAssets?.portraitUrl) ??
+    isSafeAssetUrl(unit.visual.portraitUrl) ??
+    `./assets/portraits/${unit.id}.webp`;
   if (candidateUrl) {
     const img = document.createElement('img');
     img.src = candidateUrl;
@@ -318,6 +329,37 @@ export function createPortraitContainer(
   }
 
   return box;
+}
+
+export function createFullHeroIllustration(
+  unit: UnitDef,
+  customAssets?: CustomUnitAssets,
+): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.className = `hero-full-art rarity-${unit.rarity}`;
+
+  const pedestal = document.createElement('div');
+  pedestal.className = 'hero-art-pedestal';
+  wrap.appendChild(pedestal);
+
+  const url =
+    isSafeAssetUrl(customAssets?.spriteUrl) ??
+    isSafeAssetUrl(unit.visual.spriteUrl) ??
+    `./assets/heroes/${unit.id}.webp`;
+
+  if (url) {
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = `${unit.name} full illustration`;
+    img.addEventListener('error', () => {
+      wrap.replaceChildren(pedestal, buildUnitSvgPortrait(unit));
+    });
+    wrap.appendChild(img);
+  } else {
+    wrap.appendChild(buildUnitSvgPortrait(unit));
+  }
+
+  return wrap;
 }
 
 export interface ArenaFighterVisualState {

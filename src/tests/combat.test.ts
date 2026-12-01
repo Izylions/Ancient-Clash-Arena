@@ -74,4 +74,85 @@ describe('5v5 Combat Simulation', () => {
     );
     expect(firstAttack?.targetUid).toContain('melee_creep');
   });
+
+  it('holds player ultimate at 100 energy when autoCastPlayer=false until triggerManualUlt is called', () => {
+    const pTeam = [{ unitId: 'lina', level: 20, star: 2, slot: 2 }];
+    const eTeam = [{ unitId: 'ancient_golem', level: 40, star: 4, slot: 0 }];
+    const sim = new BattleSimulation(pTeam, eTeam, units, rules, 101);
+    sim.autoCastPlayer = false;
+
+    const lina = sim.units.find((u) => u.unitId === 'lina')!;
+    lina.energy = lina.maxEnergy;
+    sim.stepTick();
+
+    // Still at maxEnergy and no skill cast occurred automatically
+    expect(lina.energy).toBe(lina.maxEnergy);
+    expect(sim.events.some((e) => e.sourceUid === lina.uid && e.kind === 'skill')).toBe(false);
+
+    const castEvents = sim.triggerManualUlt(lina.uid);
+    expect(castEvents.some((e) => e.kind === 'skill' && e.vfxId === 'laguna_blade')).toBe(true);
+    expect(lina.energy).toBeLessThan(lina.maxEnergy);
+  });
+
+  it('triggers Axe deterministic 4-hit Counter Helix and Culling Blade kill reset/armor stack', () => {
+    const pTeam = [{ unitId: 'axe', level: 45, star: 4, slot: 0 }];
+    const eTeam = [
+      { unitId: 'alpha_wolf', level: 35, star: 3, slot: 0 },
+      { unitId: 'ancient_golem', level: 45, star: 4, slot: 1 },
+    ];
+    const sim = new BattleSimulation(pTeam, eTeam, units, rules, 77);
+    sim.autoCastPlayer = false;
+
+    const axe = sim.units.find((u) => u.unitId === 'axe')!;
+    const golem = sim.units.find((u) => u.unitId === 'ancient_golem')!;
+    const wolf = sim.units.find((u) => u.unitId === 'alpha_wolf')!;
+
+    // Step enough ticks for enemy frontline to land 4 hits on Axe
+    for (let i = 0; i < 120 && !sim.events.some((e) => e.vfxId === 'counter_helix'); i++) {
+      sim.stepTick();
+    }
+    const helixEv = sim.events.find((e) => e.vfxId === 'counter_helix');
+    expect(helixEv).toBeDefined();
+
+    // Prime low-HP golem so Berserker's Call brings it lower and Culling Blade executes cleanly
+    wolf.alive = false;
+    wolf.hp = 0;
+    golem.alive = true;
+    golem.hp = Math.round(axe.atk * 1.9);
+    axe.energy = axe.maxEnergy;
+    sim.triggerManualUlt(axe.uid);
+    expect(golem.alive).toBe(false);
+    expect(axe.cullingArmorStacks).toBe(1);
+    expect(axe.energy).toBe(60);
+  });
+
+  it('applies Faceless Void Chronosphere time freeze and Juggernaut Omnislash invulnerability', () => {
+    const pTeam = [
+      { unitId: 'juggernaut', level: 50, star: 4, slot: 0 },
+      { unitId: 'faceless_void', level: 50, star: 4, slot: 1 },
+    ];
+    const eTeam = [{ unitId: 'ancient_golem', level: 60, star: 5, slot: 0 }];
+    const sim = new BattleSimulation(pTeam, eTeam, units, rules, 303);
+    sim.autoCastPlayer = false;
+
+    const jugg = sim.units.find((u) => u.unitId === 'juggernaut')!;
+    const fv = sim.units.find((u) => u.unitId === 'faceless_void')!;
+    const golem = sim.units.find((u) => u.unitId === 'ancient_golem')!;
+
+    jugg.energy = jugg.maxEnergy;
+    const jugEvents = sim.triggerManualUlt(jugg.uid);
+    expect(jugg.invulnerableSec).toBeGreaterThan(0);
+    expect(jugEvents.some((e) => e.vfxId === 'omnislash')).toBe(true);
+
+    golem.energy = 0;
+    const prevCd = golem.attackCooldownSec;
+    fv.energy = fv.maxEnergy;
+    const fvEvents = sim.triggerManualUlt(fv.uid);
+    expect(golem.frozenRemainingSec).toBeGreaterThan(0);
+    expect(fvEvents.some((e) => e.vfxId === 'chronosphere')).toBe(true);
+
+    // Next tick: frozen enemy cooldown does not advance and it takes zero actions
+    sim.stepTick();
+    expect(golem.attackCooldownSec).toBe(prevCd);
+  });
 });

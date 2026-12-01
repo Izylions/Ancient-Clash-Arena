@@ -17,13 +17,13 @@ const units = unitsJson as unknown as UnitDef[];
 const rules = getBaseRules();
 
 describe('Progression, Star Tiers & Tactical Balance', () => {
-  it('enforces level cap by star and raises cap after ascension', () => {
+  it('enforces level cap by star + sub-tier and raises cap after ascension', () => {
     const state = createInitialSave(rules, units, 1000);
     state.gold = 9999999;
     state.xp = 9999999;
-    state.owned.axe!.copies = 2;
+    state.owned.axe!.copies = 3;
 
-    const cap1 = getLevelCap(1, rules);
+    const cap1 = getLevelCap(1, rules, 0);
     expect(cap1).toBe(30);
 
     levelUpUnit(state, 'axe', 50, rules);
@@ -32,10 +32,19 @@ describe('Progression, Star Tiers & Tactical Balance', () => {
     const blocked = levelUpUnit(state, 'axe', 1, rules);
     expect(blocked.ok).toBe(false);
 
-    const asc = ascendUnit(state, 'axe', rules);
-    expect(asc.ok).toBe(true);
+    // ★1 -> ★1+ (subTier 1)
+    const ascPlus = ascendUnit(state, 'axe', rules, units);
+    expect(ascPlus.ok).toBe(true);
+    expect(state.owned.axe!.star).toBe(1);
+    expect(state.owned.axe!.subTier).toBe(1);
+    expect(getLevelCap(1, rules, 1)).toBe(40);
+
+    // ★1+ -> ★2
+    const asc2 = ascendUnit(state, 'axe', rules, units);
+    expect(asc2.ok).toBe(true);
     expect(state.owned.axe!.star).toBe(2);
-    expect(getLevelCap(2, rules)).toBe(45);
+    expect(state.owned.axe!.subTier).toBe(0);
+    expect(getLevelCap(2, rules, 0)).toBe(50);
 
     const afterAsc = levelUpUnit(state, 'axe', 5, rules);
     expect(afterAsc.ok).toBe(true);

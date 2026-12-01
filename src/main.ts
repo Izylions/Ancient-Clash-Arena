@@ -1,22 +1,26 @@
 import unitsJson from './data/units.json';
+import { computeSquadPower } from './engine/progression';
 import { buildEffectiveRules } from './engine/rulesManager';
 import { loadSaveState, resetSaveState, saveGameState } from './engine/storage';
 import type { GameRules, SaveState, UnitDef } from './types/game';
 import './ui/styles.css';
 import { mountBattleView } from './ui/views/battleView';
 import { mountConfigView } from './ui/views/configView';
+import { mountCrystalView } from './ui/views/crystalView';
 import { mountSquadView } from './ui/views/squadView';
 import { mountSummonView } from './ui/views/summonView';
 
-type TabId = 'battle' | 'squad' | 'summon' | 'config';
+export type TabId = 'summon' | 'crystal' | 'battle' | 'squad' | 'config';
 
-const TABS: { id: TabId; label: string; shortLabel: string; icon: string }[] = [
-  { id: 'battle', label: 'Battle / AFK', shortLabel: 'Battle', icon: '⚔' },
-  { id: 'squad', label: 'Squad & Roster', shortLabel: 'Squad', icon: '🛡' },
-  { id: 'summon', label: 'Summon & Exchange', shortLabel: 'Summon', icon: '✦' },
-  { id: 'config', label: 'Balance / Config', shortLabel: 'Config', icon: '⚙' },
+const TABS: { id: TabId; label: string; icon: string; center?: boolean }[] = [
+  { id: 'summon', label: 'Tavern', icon: '✦' },
+  { id: 'crystal', label: 'Crystal', icon: '◈' },
+  { id: 'battle', label: 'Campaign', icon: '⚔', center: true },
+  { id: 'squad', label: 'Heroes', icon: '🛡' },
+  { id: 'config', label: 'Config', icon: '⚙' },
 ];
 
+const WIDE_MODE_KEY = 'ancient_clash_wide_ui';
 const units = unitsJson as unknown as UnitDef[];
 let rules: GameRules = buildEffectiveRules();
 let state: SaveState = loadSaveState(rules, units);
@@ -24,6 +28,7 @@ rules = buildEffectiveRules(state.rulesOverrides);
 
 let activeTab: TabId = 'battle';
 let cleanupView: (() => void) | null = null;
+let wideMode = window.localStorage.getItem(WIDE_MODE_KEY) === '1';
 
 const appRoot = document.getElementById('app');
 if (!appRoot) {
@@ -31,28 +36,39 @@ if (!appRoot) {
 }
 
 const shell = document.createElement('div');
-shell.className = 'app-shell';
+const syncShellClass = () => {
+  shell.className = `app-shell mobile-frame ${wideMode ? 'wide-mode' : ''}`.trim();
+};
+syncShellClass();
 
-// Top Header
+// Compact AFK Arena Mobile Top Header
 const topHeader = document.createElement('header');
-topHeader.className = 'top-header';
-const headerInner = document.createElement('div');
-headerInner.className = 'header-inner';
+topHeader.className = 'mobile-top-bar';
 
-const brandBlock = document.createElement('div');
-brandBlock.className = 'brand-block';
+const profileRow = document.createElement('div');
+profileRow.className = 'top-profile-row';
+
+const commanderBadge = document.createElement('div');
+commanderBadge.className = 'commander-badge';
 const crest = document.createElement('div');
 crest.className = 'brand-crest';
 crest.textContent = 'AC';
-const titleWrap = document.createElement('div');
+const metaWrap = document.createElement('div');
+metaWrap.className = 'commander-meta';
 const titleEl = document.createElement('h1');
 titleEl.className = 'brand-title';
 titleEl.textContent = 'Ancient Clash: AFK';
 const subEl = document.createElement('span');
-subEl.className = 'brand-sub';
-subEl.textContent = '5v5 Tactical Auto-Battler · 30 Dota-Inspired Units';
-titleWrap.append(titleEl, subEl);
-brandBlock.append(crest, titleWrap);
+subEl.className = 'commander-sub tabular-nums';
+subEl.textContent = 'Commander Lv 1 · Stage 1';
+metaWrap.append(titleEl, subEl);
+commanderBadge.append(crest, metaWrap);
+
+const powerPill = document.createElement('div');
+powerPill.className = 'power-pill';
+powerPill.textContent = 'PWR 0';
+
+profileRow.append(commanderBadge, powerPill);
 
 const resourceStrip = document.createElement('div');
 resourceStrip.className = 'resource-strip';
@@ -72,92 +88,62 @@ const makeResPill = (label: string, valClass: string) => {
 
 const goldPill = makeResPill('Gold', 'res-gold');
 const xpPill = makeResPill('XP', 'res-xp');
-const ticketsPill = makeResPill('Tickets', 'res-tickets');
-const shardsPill = makeResPill('Shards', 'res-shards');
-const stagePill = makeResPill('Stage', '');
-const saveBadge = document.createElement('span');
-saveBadge.className = 'save-indicator';
-saveBadge.textContent = 'Saved';
+const ticketsPill = makeResPill('Tix', 'res-tickets');
+const shardsPill = makeResPill('Shd', 'res-shards');
 
-const historyLink = document.createElement('a');
-historyLink.className = 'history-link';
-historyLink.href = './versions/';
-historyLink.textContent = 'History · v0.1.0';
-historyLink.title = 'Open Chronological Version History & Side-by-Side Comparator';
-
-resourceStrip.append(
-  goldPill.pill,
-  xpPill.pill,
-  ticketsPill.pill,
-  shardsPill.pill,
-  stagePill.pill,
-  saveBadge,
-  historyLink,
-);
-headerInner.append(brandBlock, resourceStrip);
-topHeader.appendChild(headerInner);
-
-// Desktop Nav
-const desktopNav = document.createElement('nav');
-desktopNav.className = 'desktop-nav';
-desktopNav.setAttribute('aria-label', 'Primary navigation');
-const desktopNavInner = document.createElement('div');
-desktopNavInner.className = 'desktop-nav-inner';
-desktopNav.appendChild(desktopNavInner);
-
-// Mobile Bottom Nav
-const mobileNav = document.createElement('nav');
-mobileNav.className = 'mobile-nav';
-mobileNav.setAttribute('aria-label', 'Mobile navigation');
-
-const desktopBtns = new Map<TabId, HTMLButtonElement>();
-const mobileBtns = new Map<TabId, HTMLButtonElement>();
-
-for (const tab of TABS) {
-  const dBtn = document.createElement('button');
-  dBtn.type = 'button';
-  dBtn.className = 'nav-tab';
-  dBtn.textContent = tab.label;
-  dBtn.addEventListener('click', () => switchTab(tab.id));
-  desktopNavInner.appendChild(dBtn);
-  desktopBtns.set(tab.id, dBtn);
-
-  const mBtn = document.createElement('button');
-  mBtn.type = 'button';
-  mBtn.className = 'mobile-nav-btn';
-  const icon = document.createElement('span');
-  icon.className = 'mobile-nav-icon';
-  icon.textContent = tab.icon;
-  const txt = document.createElement('span');
-  txt.textContent = tab.shortLabel;
-  mBtn.append(icon, txt);
-  mBtn.addEventListener('click', () => switchTab(tab.id));
-  mobileNav.appendChild(mBtn);
-  mobileBtns.set(tab.id, mBtn);
-}
+resourceStrip.append(goldPill.pill, xpPill.pill, ticketsPill.pill, shardsPill.pill);
+topHeader.append(profileRow, resourceStrip);
 
 const mainEl = document.createElement('main');
 mainEl.className = 'main-content';
 
-shell.append(topHeader, desktopNav, mainEl, mobileNav);
+// Ornate 5-Tab Bottom Dock
+const mobileDock = document.createElement('nav');
+mobileDock.className = 'mobile-dock';
+mobileDock.setAttribute('aria-label', 'Primary mobile navigation');
+
+const dockBtns = new Map<TabId, HTMLButtonElement>();
+for (const tab of TABS) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `mobile-dock-btn ${tab.center ? 'center-tab' : ''}`.trim();
+  const icon = document.createElement('span');
+  icon.className = 'dock-icon';
+  icon.textContent = tab.icon;
+  const lbl = document.createElement('span');
+  lbl.textContent = tab.label;
+  btn.append(icon, lbl);
+  btn.addEventListener('click', () => switchTab(tab.id));
+  mobileDock.appendChild(btn);
+  dockBtns.set(tab.id, btn);
+}
+
+shell.append(topHeader, mainEl, mobileDock);
 appRoot.replaceChildren(shell);
 
+function formatCompact(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 10_000) return `${(n / 1_000).toFixed(1)}K`;
+  return n.toLocaleString();
+}
+
 function refreshHeader(): void {
-  goldPill.val.textContent = state.gold.toLocaleString();
-  xpPill.val.textContent = state.xp.toLocaleString();
-  ticketsPill.val.textContent = state.tickets.toLocaleString();
-  shardsPill.val.textContent = state.shards.toLocaleString();
-  stagePill.val.textContent = `${state.currentStage}`;
+  const power = computeSquadPower(state, rules, units).totalPower;
+  const cmdLv = Math.max(1, state.highestClearedStage + 1);
+  subEl.textContent = `Cmd Lv ${cmdLv} · Stage ${state.currentStage}`;
+  powerPill.textContent = `PWR ${power.toLocaleString()}`;
+  goldPill.val.textContent = formatCompact(state.gold);
+  xpPill.val.textContent = formatCompact(state.xp);
+  ticketsPill.val.textContent = formatCompact(state.tickets);
+  shardsPill.val.textContent = formatCompact(state.shards);
 
   for (const tab of TABS) {
-    desktopBtns.get(tab.id)?.classList.toggle('active', activeTab === tab.id);
-    mobileBtns.get(tab.id)?.classList.toggle('active', activeTab === tab.id);
+    dockBtns.get(tab.id)?.classList.toggle('active', activeTab === tab.id);
   }
 }
 
 function persistState(): void {
-  const ok = saveGameState(state, rules);
-  saveBadge.textContent = ok ? 'Saved' : 'Unsaved';
+  saveGameState(state, rules);
   refreshHeader();
 }
 
@@ -175,10 +161,20 @@ function renderActiveView(): void {
         rules,
         units,
         onStateChanged: persistState,
+        onNavigateTab: switchTab,
       });
       break;
     case 'squad':
       cleanupView = mountSquadView(mainEl, {
+        state,
+        rules,
+        units,
+        wideMode,
+        onStateChanged: persistState,
+      });
+      break;
+    case 'crystal':
+      cleanupView = mountCrystalView(mainEl, {
         state,
         rules,
         units,
@@ -198,6 +194,13 @@ function renderActiveView(): void {
         state,
         rules,
         units,
+        wideMode,
+        onToggleWideMode: () => {
+          wideMode = !wideMode;
+          window.localStorage.setItem(WIDE_MODE_KEY, wideMode ? '1' : '0');
+          syncShellClass();
+          renderActiveView();
+        },
         onRulesChanged: () => {
           rules = buildEffectiveRules(state.rulesOverrides);
           persistState();

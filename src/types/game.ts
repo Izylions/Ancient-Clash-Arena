@@ -1,5 +1,7 @@
 export type Rarity = 'R' | 'SR' | 'SSR' | 'UR';
 
+export type PrimaryAttr = 'str' | 'agi' | 'int' | 'uni';
+
 export type Role = 'tank' | 'dps' | 'healer' | 'control' | 'aoe' | 'support';
 
 export type RangeType = 'melee' | 'ranged';
@@ -92,6 +94,7 @@ export interface SkillDef {
   buff?: TimedMod;
   debuff?: TimedMod;
   trigger?: SkillTrigger;
+  vfxId?: string;
 }
 
 export type SilhouetteType =
@@ -179,6 +182,28 @@ export interface UnitVisualSpec {
   glow: string;
   portraitUrl: string;
   spriteUrl: string;
+  modelUrl?: string;
+}
+
+export type GearSlot = 'weapon' | 'helm' | 'armor' | 'boots';
+
+export type GearRarity = 'common' | 'rare' | 'epic' | 'mythic';
+
+export interface GearStats {
+  hp?: number;
+  atk?: number;
+  def?: number;
+  spd?: number;
+  critChance?: number;
+}
+
+export interface GearItem {
+  id: string;
+  name: string;
+  slot: GearSlot;
+  rarity: GearRarity;
+  level: number;
+  stats: GearStats;
 }
 
 export interface BaseStats {
@@ -191,11 +216,22 @@ export interface BaseStats {
   energyGain: number;
 }
 
+export interface DotaAttrs {
+  str: number;
+  agi: number;
+  int: number;
+  strGain: number;
+  agiGain: number;
+  intGain: number;
+}
+
 export interface UnitDef {
   id: string;
   name: string;
   title: string;
   rarity: Rarity;
+  primaryAttr: PrimaryAttr;
+  dotaAttrs: DotaAttrs;
   role: Role;
   range: RangeType;
   powerSpike: PowerSpike;
@@ -208,7 +244,9 @@ export interface OwnedUnit {
   unitId: string;
   level: number;
   star: number;
+  subTier: number;
   copies: number;
+  gear: Record<GearSlot, string | null>;
 }
 
 export interface SynergyBonus {
@@ -276,7 +314,10 @@ export interface GameRules {
   progression: {
     maxLevel: number;
     maxStar: number;
+    maxSubTierByRarity: Record<Rarity, number>;
+    subTierMultiplierBonus: number;
     levelCapByStar: Record<string, number>;
+    levelCapByTier: Record<string, number>;
     levelGrowthPerLevel: {
       hp: number;
       atk: number;
@@ -286,6 +327,9 @@ export interface GameRules {
     starMultipliers: Record<string, number>;
     powerSpikeModifiers: Record<PowerSpike, { early: number; mid: number; late: number }>;
     copiesToAscend: Record<string, number>;
+    copiesToAscendTier: Record<string, number>;
+    resetHeroCostGold: number;
+    resonatingSlotCount: number;
     levelUpCost: {
       baseGold: number;
       goldGrowth: number;
@@ -297,6 +341,12 @@ export interface GameRules {
     ticketCostSingle: number;
     ticketCostTen: number;
     goldPerTicket: number;
+    wishlistWeight: number;
+    wishlistLimits: {
+      SR: number;
+      SSR: number;
+      UR: number;
+    };
     rates: Record<Rarity, number>;
     pity: {
       srOrHigherEvery: number;
@@ -304,6 +354,12 @@ export interface GameRules {
       urPityThreshold: number;
     };
     overflowShardsByRarity: Record<Rarity, number>;
+  };
+  gear: {
+    maxLevel: number;
+    upgradeBaseGold: number;
+    upgradeGoldGrowth: number;
+    statScalePerLevel: number;
   };
   exchange: {
     ladder: Record<ExchangeRecipeKey, ExchangeRecipe>;
@@ -339,6 +395,9 @@ export interface RulesOverrides {
     ssrPityThreshold?: number;
     urPityThreshold?: number;
   };
+  wishlistWeight?: number;
+  resetHeroCostGold?: number;
+  subTierMultiplierBonus?: number;
   combat?: {
     armorFormulaK?: number;
     maxDurationSec?: number;
@@ -353,6 +412,12 @@ export interface RulesOverrides {
 export interface CustomUnitAssets {
   portraitUrl?: string;
   spriteUrl?: string;
+}
+
+export interface WishlistConfig {
+  SR: string[];
+  SSR: string[];
+  UR: string[];
 }
 
 export interface SaveState {
@@ -374,6 +439,9 @@ export interface SaveState {
   };
   owned: Record<string, OwnedUnit>;
   squad: (string | null)[];
+  gearInventory: Record<string, GearItem>;
+  resonatingSlots: (string | null)[];
+  wishlist: WishlistConfig;
   rulesOverrides: RulesOverrides;
   customUnitAssets: Record<string, CustomUnitAssets>;
 }
@@ -439,10 +507,16 @@ export interface CombatUnit {
   healBonusPct: number;
   skillPowerBonus: number;
   stunRemainingSec: number;
+  frozenRemainingSec: number;
   tauntRemainingSec: number;
   tauntTargetUid: string | null;
   attackCooldownSec: number;
   basicAttackCount: number;
+  helixHitCounter: number;
+  cullingArmorStacks: number;
+  invulnerableSec: number;
+  knockupSec: number;
+  blinkTargetUid: string | null;
   fierySoulStacks: number;
   reincarnationAvailable: boolean;
   shallowGraveAvailable: boolean;
@@ -481,6 +555,10 @@ export interface CombatEvent {
   isCrit?: boolean;
   isAoe?: boolean;
   label?: string;
+  vfxId?: string;
+  targetUids?: string[];
+  durationSec?: number;
+  multicastCount?: number;
 }
 
 export interface BattleResult {

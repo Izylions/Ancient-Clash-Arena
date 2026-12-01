@@ -7,6 +7,8 @@ export interface ConfigViewContext {
   state: SaveState;
   rules: GameRules;
   units: readonly UnitDef[];
+  wideMode: boolean;
+  onToggleWideMode: () => void;
   onRulesChanged: () => void;
   onStateChanged: () => void;
   onResetSave: () => void;
@@ -24,7 +26,38 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     const grid = document.createElement('div');
     grid.className = 'config-grid';
 
-    // 1. Exchange & Summon Balance Panel
+    // 0. Layout Mode & Chronological Version History
+    const displayPanel = document.createElement('section');
+    displayPanel.className = 'panel';
+    displayPanel.style.gridColumn = '1 / -1';
+
+    const dispHead = document.createElement('div');
+    dispHead.className = 'panel-header';
+    const dispTitle = document.createElement('h2');
+    dispTitle.className = 'panel-title';
+    dispTitle.textContent = 'Display Layout & Version History';
+    const histBadge = document.createElement('a');
+    histBadge.className = 'btn btn-sm btn-primary';
+    histBadge.href = './versions/';
+    histBadge.textContent = 'Open Side-by-Side History (v0.1.0)';
+    dispHead.append(dispTitle, histBadge);
+
+    const dispRow = document.createElement('div');
+    dispRow.className = 'control-group';
+    const layoutBtn = document.createElement('button');
+    layoutBtn.type = 'button';
+    layoutBtn.className = `btn btn-sm ${ctx.wideMode ? 'btn-arcane' : 'btn-emerald'}`;
+    layoutBtn.textContent = ctx.wideMode
+      ? 'Layout: Desktop Wide (Switch to Mobile 9:16)'
+      : 'Layout: Mobile 9:16 Console (Switch to Wide)';
+    layoutBtn.addEventListener('click', () => ctx.onToggleWideMode());
+    const dispNote = document.createElement('span');
+    dispNote.className = 'muted';
+    dispNote.textContent = 'Compare current v0.3.0 against v0.1.0 baseline anytime.';
+    dispRow.append(layoutBtn, dispNote);
+    displayPanel.append(dispHead, dispRow);
+
+    // 1. Exchange, Pull & Wishlist Balance
     const balancePanel = document.createElement('section');
     balancePanel.className = 'panel';
 
@@ -32,7 +65,7 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     balHead.className = 'panel-header';
     const balTitle = document.createElement('h2');
     balTitle.className = 'panel-title';
-    balTitle.textContent = 'Exchange & Pull Balance';
+    balTitle.textContent = 'Exchange, Pull & Wishlist Balance';
     balHead.appendChild(balTitle);
 
     const presetRow = document.createElement('div');
@@ -96,6 +129,7 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     const rateSsr = makeNumRow('Pull Rate SSR (%)', Number((rules.summon.rates.SSR * 100).toFixed(1)), 0.5, 0, 100);
     const rateUr = makeNumRow('Pull Rate UR (%)', Number((rules.summon.rates.UR * 100).toFixed(1)), 0.5, 0, 100);
     const urPity = makeNumRow('UR Hard Pity (pulls)', rules.summon.pity.urPityThreshold, 1, 10, 300);
+    const wishWeight = makeNumRow('Wishlist Focus (%)', Math.round(rules.summon.wishlistWeight * 100), 5, 10, 100);
 
     const applyBalanceBtn = document.createElement('button');
     applyBalanceBtn.type = 'button';
@@ -117,6 +151,7 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
         ...state.rulesOverrides.summonPity,
         urPityThreshold: Number(urPity.input.value),
       };
+      state.rulesOverrides.wishlistWeight = Number(wishWeight.input.value) / 100;
       ctx.onRulesChanged();
       showToast('Balance rules updated and normalized.', 'success');
       render();
@@ -133,10 +168,11 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
       rateSsr.row,
       rateUr.row,
       urPity.row,
+      wishWeight.row,
       applyBalanceBtn,
     );
 
-    // 2. Combat, AFK & Save Management Panel
+    // 2. Combat, Progression, AFK & Save Management
     const sysPanel = document.createElement('section');
     sysPanel.className = 'panel';
 
@@ -144,12 +180,14 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     sysHead.className = 'panel-header';
     const sysTitle = document.createElement('h2');
     sysTitle.className = 'panel-title';
-    sysTitle.textContent = 'Combat, AFK & Save Management';
+    sysTitle.textContent = 'Progression, Combat, AFK & Save';
     sysHead.appendChild(sysTitle);
 
     const armorK = makeNumRow('Armor Formula K', rules.combat.armorFormulaK, 5, 20, 500);
     const maxHours = makeNumRow('Max Offline AFK (hrs)', rules.afk.maxOfflineHours, 1, 1, 72);
     const goldRate = makeNumRow('Base AFK Gold / Min', rules.afk.baseGoldPerMinute, 2, 5, 5000);
+    const resetCost = makeNumRow('Hero Reset Cost (Gold)', rules.progression.resetHeroCostGold, 10, 0, 10000);
+    const subBonus = makeNumRow('Sub-Tier (+) Bonus (%)', Math.round(rules.progression.subTierMultiplierBonus * 100), 1, 0, 50);
 
     const applySysBtn = document.createElement('button');
     applySysBtn.type = 'button';
@@ -165,8 +203,10 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
         maxOfflineHours: Number(maxHours.input.value),
         baseGoldPerMinute: Number(goldRate.input.value),
       };
+      state.rulesOverrides.resetHeroCostGold = Number(resetCost.input.value);
+      state.rulesOverrides.subTierMultiplierBonus = Number(subBonus.input.value) / 100;
       ctx.onRulesChanged();
-      showToast('Combat and AFK parameters saved.', 'success');
+      showToast('Progression, combat, and AFK parameters saved.', 'success');
       render();
     });
 
@@ -206,7 +246,7 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     resetRulesBtn.addEventListener('click', async () => {
       const ok = await showConfirmModal({
         title: 'Reset Balance Rules?',
-        body: 'This restores exchange rates, summon odds, and combat/AFK tuning back to src/config/rules.json defaults.',
+        body: 'Restores exchange rates, summon odds, wishlist weight, and combat/AFK tuning back to src/config/rules.json defaults.',
         confirmLabel: 'Reset Rules',
       });
       if (!ok) return;
@@ -223,7 +263,7 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     resetSaveBtn.addEventListener('click', async () => {
       const ok = await showConfirmModal({
         title: 'Reset All Save Progress?',
-        body: 'This clears localStorage progress (heroes, stages, currency, and pity counters) and starts a fresh campaign.',
+        body: 'Clears localStorage progress (heroes, gear, stages, currency, wishlist, and pity counters) and starts fresh.',
         confirmLabel: 'Delete & Reset Save',
         danger: true,
       });
@@ -234,9 +274,18 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     });
 
     utilGroup.append(simAfkBtn, exportBtn, resetRulesBtn, resetSaveBtn);
-    sysPanel.append(sysHead, armorK.row, maxHours.row, goldRate.row, applySysBtn, utilGroup);
+    sysPanel.append(
+      sysHead,
+      armorK.row,
+      maxHours.row,
+      goldRate.row,
+      resetCost.row,
+      subBonus.row,
+      applySysBtn,
+      utilGroup,
+    );
 
-    // 3. Custom Unit Portrait / Sprite Overrides Panel (spans full width)
+    // 3. Custom Unit Artwork Overrides
     const artPanel = document.createElement('section');
     artPanel.className = 'panel';
     artPanel.style.gridColumn = '1 / -1';
@@ -248,7 +297,7 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     artTitle.textContent = 'Custom Unit Artwork Overrides (Optional URL / Local Path)';
     const artSub = document.createElement('span');
     artSub.className = 'muted';
-    artSub.textContent = 'Leave blank for built-in SVG/Canvas art; broken URLs fall back automatically.';
+    artSub.textContent = '3D .glb models load automatically from ./assets/models/<id>.glb; URLs override 2D cards.';
     artHead.append(artTitle, artSub);
 
     const artBody = document.createElement('div');
@@ -259,7 +308,6 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
 
     const selectedUnit = units.find((u) => u.id === selectedCustomUnitId) ?? units[0]!;
     const currentAsset = state.customUnitAssets[selectedUnit.id] ?? { portraitUrl: '', spriteUrl: '' };
-
     const preview = createPortraitContainer(selectedUnit, currentAsset, 'lg');
 
     const formCol = document.createElement('div');
@@ -292,7 +340,7 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     const spriteInput = document.createElement('input');
     spriteInput.type = 'text';
     spriteInput.className = 'text-input';
-    spriteInput.placeholder = 'Arena Sprite URL (optional)';
+    spriteInput.placeholder = '2D Arena Sprite URL (optional)';
     spriteInput.value = currentAsset.spriteUrl ?? '';
     spriteInput.style.marginBottom = '8px';
 
@@ -329,7 +377,7 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     artBody.append(preview, formCol);
     artPanel.append(artHead, artBody);
 
-    grid.append(balancePanel, sysPanel, artPanel);
+    grid.append(displayPanel, balancePanel, sysPanel, artPanel);
     root.appendChild(grid);
   };
 

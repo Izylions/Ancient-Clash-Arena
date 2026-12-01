@@ -8,6 +8,24 @@ Live side-by-side comparison archive (once pushed to GitHub Pages):
 
 ---
 
+## [0.3.0] - 2026-12-01 — AFK Arena Mobile UI, Dota 2 Art & Signature VFX
+
+- **Git Tag**: `v0.3.0`
+- **Playable Snapshot**: `./versions/v0.3.0/index.html`
+
+### Added & Upgraded
+- **Non-Blocky 2D Character Art (30 Units + Arena Backdrop)**: 9 AI-painted hero/creep WebP pairs + `arena_backdrop.webp` alongside 21 cel-shaded curved-Bezier 2D WebP sprites & portraits (`scripts/render-painted-heroes.mjs`, `scripts/process-hero-art.mjs`), plus optional Steam Blender `.glb` 3D pipeline (`blender/generate_dota_afk_models.py`).
+- **Authentic Dota 2 Attributes, Stats & Signature Spell VFX**: Added `primaryAttr` (`STR`/`AGI`/`INT`/`UNI`) and `dotaAttrs` across all 30 units (`src/data/units.json`), deterministic 4-hit Axe `Counter Helix` + `Culling Blade` reset, Faceless Void `Chronosphere` time-freeze (`frozenRemainingSec`), Juggernaut `Omnislash` invulnerability & blinks, Ogre `Multicast x2/x3/x4`, and dedicated 2D spell VFX renderer (`src/ui/skillVfx.ts`, `src/ui/arena2dProRenderer.ts`).
+- **AFK Arena 9:16 Mobile Game Console & Progression**: Centered mobile portrait shell (plus optional Desktop Wide mode in Config), 5-tab bottom dock (`Tavern`, `Crystal`, `Campaign`, `Heroes`, `Config`), Campaign Hub idle diorama + floating glowing AFK Chest, Pre-Battle Formation sheet, Live 5v5 Battle HUD with `AUTO`/`MAN` & 5 interactive Bottom Hero Ultimate Portrait Cards, Resonating Crystal + 4-slot Gear Armory (`src/ui/views/crystalView.ts`, `src/engine/gear.ts`), Hero Detail with free Lv Reset, and Weighted Wishlist gacha (`src/engine/gacha.ts`).
+
+### Verification Metrics
+- Typecheck: `tsc --noEmit` (0 errors)
+- Unit Tests: `28 passed` across 6 Vitest files (`roster.test.ts`, `combat.test.ts`, `gearCrystal.test.ts`, `gacha.test.ts`, `progression.test.ts`, `afkStorage.test.ts`)
+- Browser E2E: `0` console/page/network errors and `0` horizontal overflow on mobile (`390x844`) & desktop (`1280x800`)
+- Milestone Screenshots: `public/versions/v0.3.0/screenshots/` (`campaign-hub-mobile.png`, `victory-battle-mobile.png`)
+
+---
+
 ## [0.1.0] - 2026-12-01 — First Playable Baseline
 
 - **Git Tag**: `v0.1.0` (`archive/v0.1.0` branch)

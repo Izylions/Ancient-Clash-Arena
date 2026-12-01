@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import unitsJson from '../data/units.json';
 import type { UnitDef } from '../types/game';
@@ -89,6 +91,31 @@ describe('30-Unit Roster Integrity', () => {
         expect(sk.unlockStar).toBeGreaterThanOrEqual(1);
         expect(sk.unlockStar).toBeLessThanOrEqual(5);
       }
+    }
+  });
+
+  it('validates Dota 2 primary attributes, dotaAttrs, and all 2D WebP sprite/portrait/backdrop assets on disk', () => {
+    const validAttrs = new Set(['str', 'agi', 'int', 'uni']);
+    const publicDir = path.resolve(process.cwd(), 'public');
+
+    const backdropPath = path.join(publicDir, 'assets', 'art', 'arena_backdrop.webp');
+    expect(fs.existsSync(backdropPath)).toBe(true);
+    expect(fs.statSync(backdropPath).size).toBeGreaterThan(1024);
+
+    for (const u of units) {
+      expect(validAttrs.has(u.primaryAttr)).toBe(true);
+      expect(u.dotaAttrs.str).toBeGreaterThan(0);
+      expect(u.dotaAttrs.agi).toBeGreaterThan(0);
+      expect(u.dotaAttrs.int).toBeGreaterThanOrEqual(0);
+      expect(u.visual.portraitUrl).toBe(`./assets/portraits/${u.id}.webp`);
+      expect(u.visual.spriteUrl).toBe(`./assets/heroes/${u.id}.webp`);
+
+      const heroFile = path.join(publicDir, 'assets', 'heroes', `${u.id}.webp`);
+      const portFile = path.join(publicDir, 'assets', 'portraits', `${u.id}.webp`);
+      expect(fs.existsSync(heroFile)).toBe(true);
+      expect(fs.existsSync(portFile)).toBe(true);
+      expect(fs.statSync(heroFile).size).toBeGreaterThan(1024);
+      expect(fs.statSync(portFile).size).toBeGreaterThan(1024);
     }
   });
 });

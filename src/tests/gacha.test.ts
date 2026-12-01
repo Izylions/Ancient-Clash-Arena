@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import unitsJson from '../data/units.json';
 import { exchangeCards, getFodderCopiesByRarity, performSummon } from '../engine/gacha';
+import { emptyUnitGear } from '../engine/gear';
 import { createRng } from '../engine/rng';
 import { buildEffectiveRules, getBaseRules } from '../engine/rulesManager';
 import { createInitialSave } from '../engine/storage';
@@ -51,7 +52,14 @@ describe('Gacha, Pity, Overflow & Card Exchange Ladder', () => {
     });
     const state = createInitialSave(customRules, units, 1000);
     for (const u of units.filter((x) => x.rarity === 'R')) {
-      state.owned[u.id] = { unitId: u.id, level: 100, star: 5, copies: 0 };
+      state.owned[u.id] = {
+        unitId: u.id,
+        level: 100,
+        star: 5,
+        subTier: 0,
+        copies: 0,
+        gear: emptyUnitGear(),
+      };
     }
     const shardsBefore = state.shards;
     const pull = performSummon(state, 1, customRules, units, createRng(12));
@@ -61,8 +69,22 @@ describe('Gacha, Pity, Overflow & Card Exchange Ladder', () => {
 
   it('exchanges 100 R -> 1 SR, 10 SR -> 1 SSR, 10 SSR -> 1 UR without deleting base owned units', () => {
     const state = createInitialSave(rules, units, 1000);
-    state.owned.melee_creep = { unitId: 'melee_creep', level: 10, star: 1, copies: 60 };
-    state.owned.ranged_creep = { unitId: 'ranged_creep', level: 5, star: 1, copies: 40 };
+    state.owned.melee_creep = {
+      unitId: 'melee_creep',
+      level: 10,
+      star: 1,
+      subTier: 0,
+      copies: 60,
+      gear: emptyUnitGear(),
+    };
+    state.owned.ranged_creep = {
+      unitId: 'ranged_creep',
+      level: 5,
+      star: 1,
+      subTier: 0,
+      copies: 40,
+      gear: emptyUnitGear(),
+    };
 
     expect(getFodderCopiesByRarity(state, 'R', units)).toBe(100);
 

@@ -49,6 +49,20 @@ for (const file of fs.readdirSync(distAssets)) {
   if (file.endsWith('.css')) cssBundleKb += stat.size / 1024;
 }
 
+// Copy 2D visual asset folders (art, heroes, portraits) so archived builds render sprites cleanly
+for (const subDir of ['art', 'heroes', 'portraits']) {
+  const srcSub = path.join(distAssets, subDir);
+  if (!fs.existsSync(srcSub)) continue;
+  const dstSub = path.join(targetAssetsDir, subDir);
+  fs.mkdirSync(dstSub, { recursive: true });
+  for (const file of fs.readdirSync(srcSub)) {
+    const srcFile = path.join(srcSub, file);
+    if (fs.statSync(srcFile).isFile()) {
+      fs.copyFileSync(srcFile, path.join(dstSub, file));
+    }
+  }
+}
+
 let commit = 'uncommitted';
 try {
   commit = execSync('git rev-parse --short HEAD', { cwd: rootDir, encoding: 'utf8' }).trim();

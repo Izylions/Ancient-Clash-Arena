@@ -51,14 +51,33 @@
     }
   },
   "progression": {
-    "maxLevel": 100,
+    "maxLevel": 140,
     "maxStar": 5,
+    "maxSubTierByRarity": {
+      "R": 0,
+      "SR": 1,
+      "SSR": 1,
+      "UR": 1
+    },
+    "subTierMultiplierBonus": 0.11,
     "levelCapByStar": {
       "1": 30,
-      "2": 45,
-      "3": 65,
-      "4": 85,
-      "5": 100
+      "2": 50,
+      "3": 75,
+      "4": 95,
+      "5": 125
+    },
+    "levelCapByTier": {
+      "1.0": 30,
+      "1.1": 40,
+      "2.0": 50,
+      "2.1": 60,
+      "3.0": 75,
+      "3.1": 85,
+      "4.0": 95,
+      "4.1": 110,
+      "5.0": 125,
+      "5.1": 140
     },
     "levelGrowthPerLevel": {
       "hp": 0.075,
@@ -85,6 +104,19 @@
       "4": 8,
       "5": 14
     },
+    "copiesToAscendTier": {
+      "1.1": 1,
+      "2.0": 2,
+      "2.1": 2,
+      "3.0": 4,
+      "3.1": 4,
+      "4.0": 6,
+      "4.1": 6,
+      "5.0": 10,
+      "5.1": 12
+    },
+    "resetHeroCostGold": 0,
+    "resonatingSlotCount": 5,
     "levelUpCost": {
       "baseGold": 60,
       "goldGrowth": 1.13,
@@ -96,6 +128,12 @@
     "ticketCostSingle": 1,
     "ticketCostTen": 10,
     "goldPerTicket": 250,
+    "wishlistWeight": 0.65,
+    "wishlistLimits": {
+      "SR": 3,
+      "SSR": 3,
+      "UR": 2
+    },
     "rates": {
       "R": 0.6,
       "SR": 0.28,
@@ -113,6 +151,12 @@
       "SSR": 180,
       "UR": 600
     }
+  },
+  "gear": {
+    "maxLevel": 10,
+    "upgradeBaseGold": 120,
+    "upgradeGoldGrowth": 1.45,
+    "statScalePerLevel": 0.18
   },
   "exchange": {
     "ladder": {

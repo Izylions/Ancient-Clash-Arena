@@ -5,6 +5,7 @@ import type {
   CombatEvent,
   CombatUnit,
   GameRules,
+  GearStats,
   SkillDef,
   TimedMod,
   UnitDef,
@@ -17,6 +18,8 @@ export interface CombatSlotInput {
   level: number;
   star: number;
   slot: number;
+  subTier?: number;
+  gearBonus?: GearStats;
 }
 
 interface TeamAggregateAura {
@@ -104,6 +107,7 @@ export class BattleSimulation {
   readonly events: CombatEvent[] = [];
   readonly playerSynergies: ActiveSynergy[];
   readonly enemySynergies: ActiveSynergy[];
+  autoCastPlayer = true;
   tick = 0;
   timeSec = 0;
   finished = false;
@@ -156,7 +160,14 @@ export class BattleSimulation {
       oppAura: TeamAggregateAura,
     ): CombatUnit[] =>
       resolved.map((entry) => {
-        const base = computeUnitStats(entry.def, entry.input.level, entry.input.star, rules);
+        const base = computeUnitStats(
+          entry.def,
+          entry.input.level,
+          entry.input.star,
+          rules,
+          entry.input.subTier ?? 0,
+          entry.input.gearBonus,
+        );
         const isRanged = entry.def.range === 'ranged';
         const maxHp = Math.max(1, Math.round(base.maxHp * (1 + allyAura.hpPct)));
         const atk = Math.max(
@@ -205,10 +216,16 @@ export class BattleSimulation {
           healBonusPct: base.healBonusPct + allyAura.healPowerPct,
           skillPowerBonus: allyAura.skillPowerPct,
           stunRemainingSec: 0,
+          frozenRemainingSec: 0,
           tauntRemainingSec: 0,
           tauntTargetUid: null,
           attackCooldownSec: Number((initialInterval * (0.35 + entry.input.slot * 0.08)).toFixed(2)),
           basicAttackCount: 0,
+          helixHitCounter: 0,
+          cullingArmorStacks: 0,
+          invulnerableSec: 0,
+          knockupSec: 0,
+          blinkTargetUid: null,
           fierySoulStacks: 0,
           reincarnationAvailable: hasTrigger('reincarnation'),
           shallowGraveAvailable: hasTrigger('shallow_grave'),
@@ -250,7 +267,8 @@ export class BattleSimulation {
 
   private getEffectiveDef(unit: CombatUnit): number {
     const mod = 1 + this.getModSum(unit, 'defPct');
-    return Math.max(0, Math.round(unit.def * Math.max(0.2, mod)));
+    const armor = unit.def * Math.max(0.2, mod) + unit.cullingArmorStacks * 10;
+    return Math.max(0, Math.round(armor));
   }
 
   private getEffectiveSpd(unit: CombatUnit): number {
@@ -413,6 +431,7 @@ export class BattleSimulation {
       targetTeam: victim.team,
       amount: victim.hp,
       label: 'Shallow Grave',
+      vfxId: 'shallow_grave',
     });
     return true;
   }
@@ -423,6 +442,7 @@ export class BattleSimulation {
       victim.hp = victim.maxHp;
       victim.shield = 0;
       victim.stunRemainingSec = 0;
+      victim.frozenRemainingSec = 0;
       this.emit({
         kind: 'revive',
         sourceUid: victim.uid,
@@ -433,6 +453,7 @@ export class BattleSimulation {
         targetTeam: victim.team,
         amount: victim.maxHp,
         label: 'Reincarnation',
+        vfxId: 'reincarnation',
       });
       const foes = this.aliveUnits(victim.team === 'player' ? 'enemy' : 'player');
       for (const foe of foes) {
@@ -468,9 +489,24 @@ export class BattleSimulation {
       kind: 'attack' | 'skill' | 'proc';
       label: string;
       isAoe?: boolean;
+      vfxId?: string;
     },
   ): number {
     if (!target.alive) return 0;
+
+    if (target.invulnerableSec > 0) {
+      this.emit({
+        kind: 'miss',
+        sourceUid: attacker.uid,
+        sourceName: attacker.name,
+        sourceTeam: attacker.team,
+        targetUid: target.uid,
+        targetName: target.name,
+        targetTeam: target.team,
+        label: 'Invulnerable',
+      });
+      return 0;
+    }
 
     if (options.canEvade && target.evasion > 0 && this.rng.next() < target.evasion) {
       this.emit({
@@ -510,6 +546,11 @@ export class BattleSimulation {
     attacker.damageDealt += finalDmg;
     target.damageTaken += remaining;
 
+    const resolvedVfxId =
+      attacker.unitId === 'phantom_assassin' && isCrit
+        ? options.vfxId ?? 'coup_de_grace'
+        : options.vfxId;
+
     this.emit({
       kind: options.kind,
       sourceUid: attacker.uid,
@@ -522,6 +563,7 @@ export class BattleSimulation {
       isCrit,
       isAoe: options.isAoe,
       label: options.label,
+      vfxId: resolvedVfxId,
     });
 
     if (attacker.lifesteal > 0 && remaining > 0 && attacker.alive) {
@@ -554,10 +596,11 @@ export class BattleSimulation {
         targetTeam: target.team,
         amount: healAmt,
         label: 'Borrowed Time',
+        vfxId: 'borrowed_time',
       });
     }
 
-    // Reflect / Counter Helix
+    // Reflect / Deterministic 4-hit Counter Helix (Axe)
     if (options.allowCounter && target.hp > 0) {
       if (target.reflectPct > 0 && attacker.alive) {
         const refDmg = Math.max(1, Math.round(finalDmg * target.reflectPct));
@@ -565,19 +608,35 @@ export class BattleSimulation {
         target.damageDealt += refDmg;
       }
       const helix = target.unlockedSkills.find((s) => s.trigger === 'counter_helix');
-      if (helix && this.rng.next() < 0.28) {
-        const frontline = this.aliveUnits(attacker.team).filter((u) => u.isFrontline);
-        const targets = frontline.length > 0 ? frontline : [attacker];
-        for (const t of targets) {
-          this.dealDamage(target, t, this.getEffectiveAtk(target) * 0.95, {
-            ignoreDefPct: 0.2,
-            canEvade: false,
-            canCrit: false,
-            allowCounter: false,
+      if (helix) {
+        target.helixHitCounter += 1;
+        if (target.helixHitCounter >= 4) {
+          target.helixHitCounter = 0;
+          const frontline = this.aliveUnits(attacker.team).filter((u) => u.isFrontline);
+          const targets = frontline.length > 0 ? frontline : [attacker];
+          this.emit({
             kind: 'proc',
-            label: 'Counter Helix',
+            sourceUid: target.uid,
+            sourceName: target.name,
+            sourceTeam: target.team,
+            targetUids: targets.map((t) => t.uid),
             isAoe: true,
+            label: 'Counter Helix',
+            vfxId: 'counter_helix',
+            durationSec: 0.6,
           });
+          for (const t of targets) {
+            this.dealDamage(target, t, this.getEffectiveAtk(target) * 1.15, {
+              ignoreDefPct: 1.0,
+              canEvade: false,
+              canCrit: false,
+              allowCounter: false,
+              kind: 'proc',
+              label: 'Counter Helix',
+              isAoe: true,
+              vfxId: 'counter_helix',
+            });
+          }
         }
       }
     }
@@ -612,7 +671,7 @@ export class BattleSimulation {
       label: forceCrit ? 'Mortal Strike' : 'Attack',
     });
 
-    // Headshot / Time Lock / Moon Glaives procs
+    // Headshot / Time Lock / Blade Fury / Moon Glaives procs
     if (target.alive) {
       const headshot = attacker.unlockedSkills.some((s) => s.trigger === 'headshot');
       if (headshot && this.rng.next() < 0.28) {
@@ -623,6 +682,7 @@ export class BattleSimulation {
           allowCounter: false,
           kind: 'proc',
           label: 'Headshot',
+          vfxId: 'assassinate',
         });
       }
       const timeLock = attacker.unlockedSkills.some((s) => s.trigger === 'time_lock');
@@ -634,6 +694,35 @@ export class BattleSimulation {
           allowCounter: false,
           kind: 'proc',
           label: 'Time Lock',
+          vfxId: 'time_lock',
+        });
+      }
+    }
+
+    if (attacker.unlockedSkills.some((s) => s.id === 'jug_blade_fury') && attacker.basicAttackCount % 3 === 0) {
+      const frontline = this.aliveUnits(attacker.team === 'player' ? 'enemy' : 'player').filter((u) => u.isFrontline);
+      const spinTargets = frontline.length > 0 ? frontline : [target];
+      this.emit({
+        kind: 'proc',
+        sourceUid: attacker.uid,
+        sourceName: attacker.name,
+        sourceTeam: attacker.team,
+        targetUids: spinTargets.map((t) => t.uid),
+        isAoe: true,
+        label: 'Blade Fury',
+        vfxId: 'blade_fury',
+        durationSec: 0.7,
+      });
+      for (const st of spinTargets) {
+        if (!st.alive) continue;
+        this.dealDamage(attacker, st, effAtk * 0.65, {
+          canEvade: false,
+          canCrit: false,
+          allowCounter: false,
+          kind: 'proc',
+          label: 'Blade Fury',
+          isAoe: true,
+          vfxId: 'blade_fury',
         });
       }
     }
@@ -651,6 +740,7 @@ export class BattleSimulation {
           allowCounter: false,
           kind: 'proc',
           label: 'Moon Glaives',
+          vfxId: 'moon_glaives',
         });
       }
     }
@@ -665,6 +755,47 @@ export class BattleSimulation {
     const effAtk = this.getEffectiveAtk(caster);
     const skillScale = 1 + caster.skillPowerBonus;
     const isAoe = targets.length > 1 || skill.target === 'all_enemies' || skill.target === 'frontline';
+    const vfxId = skill.vfxId ?? skill.id;
+    const isChronosphere = skill.id === 'fv_chronosphere' || skill.id === 'fv_claszureme_frenzy';
+    const isOmnislash = skill.id === 'jug_omnislash' || skill.id === 'jug_swiftslash';
+    const isPhantomStrike = skill.id === 'pa_phantom_strike' || skill.id === 'pa_methodical_kill';
+    const isCullingBlade = skill.id === 'axe_culling_blade';
+    const isKnockup = skill.id === 'th_ravage' || skill.id === 'inv_tornado';
+
+    // Always emit a cast VFX cue for the battlefield renderer (even pure buff/heal/control skills)
+    this.emit({
+      kind: isPrimary ? 'skill' : 'proc',
+      sourceUid: caster.uid,
+      sourceName: caster.name,
+      sourceTeam: caster.team,
+      targetUid: targets[0]?.uid,
+      targetName: targets[0]?.name,
+      targetTeam: targets[0]?.team,
+      targetUids: targets.map((t) => t.uid),
+      isAoe,
+      label: skill.name,
+      vfxId,
+      durationSec: skill.stunSec ?? skill.tauntSec ?? skill.buff?.durationSec ?? 1.1,
+    });
+
+    if (isOmnislash) {
+      caster.invulnerableSec = Math.max(caster.invulnerableSec, 1.2);
+      const lastT = targets[targets.length - 1];
+      if (lastT) caster.blinkTargetUid = lastT.uid;
+    }
+
+    if (isPhantomStrike && targets[0]) {
+      caster.blinkTargetUid = targets[0].uid;
+    }
+
+    if (isChronosphere) {
+      this.applyBuffOrDebuff(
+        caster,
+        'chronosphere_frenzy',
+        { stat: 'spdPct', amount: 0.45, durationSec: 3.0 },
+        true,
+      );
+    }
 
     if (skill.atkMult && skill.atkMult > 0) {
       const hits = skill.hits ?? 1;
@@ -672,21 +803,47 @@ export class BattleSimulation {
         if (!target.alive) continue;
         for (let h = 0; h < hits; h++) {
           let mult = skill.atkMult;
-          if (skill.trigger === 'execute_bonus' && target.hp / target.maxHp <= 0.4) {
+          let ignoreDefPct = skill.ignoreDefPct ?? 0;
+          if (isCullingBlade) {
+            ignoreDefPct = 1.0;
+            if (target.hp / target.maxHp <= 0.35) {
+              mult = 2.6;
+            }
+          } else if (skill.trigger === 'execute_bonus' && target.hp / target.maxHp <= 0.4) {
             mult *= 1.45;
           }
           this.dealDamage(caster, target, effAtk * mult * skillScale, {
-            ignoreDefPct: skill.ignoreDefPct ?? 0,
+            ignoreDefPct,
             canEvade: false,
             canCrit: true,
             allowCounter: false,
             kind: isPrimary ? 'skill' : 'proc',
             label: skill.name,
             isAoe,
+            vfxId,
           });
         }
+        if (isCullingBlade && !target.alive) {
+          caster.energy = clamp(caster.energy + 60, 0, caster.maxEnergy);
+          caster.cullingArmorStacks += 1;
+          for (const ally of this.aliveUnits(caster.team)) {
+            this.applyBuffOrDebuff(
+              ally,
+              'culling_kill_surge',
+              { stat: 'spdPct', amount: 0.2, durationSec: 4.0 },
+              true,
+            );
+          }
+        }
         if (target.alive && skill.stunSec) {
-          target.stunRemainingSec = Math.max(target.stunRemainingSec, skill.stunSec);
+          if (isChronosphere) {
+            target.frozenRemainingSec = Math.max(target.frozenRemainingSec, skill.stunSec);
+          } else {
+            target.stunRemainingSec = Math.max(target.stunRemainingSec, skill.stunSec);
+          }
+          if (isKnockup) {
+            target.knockupSec = Math.max(target.knockupSec, 0.65);
+          }
           this.emit({
             kind: 'stun',
             sourceUid: caster.uid,
@@ -696,7 +853,8 @@ export class BattleSimulation {
             targetName: target.name,
             targetTeam: target.team,
             amount: skill.stunSec,
-            label: skill.name,
+            label: isChronosphere ? 'CHRONO FREEZE' : skill.name,
+            vfxId,
           });
         }
         if (target.alive && skill.tauntSec) {
@@ -714,6 +872,16 @@ export class BattleSimulation {
       for (const target of targets) {
         if (!target.alive) continue;
         this.applyBuffOrDebuff(target, skill.id, skill.debuff, false);
+      }
+    }
+
+    if (skill.id === 'mars_arena_of_blood') {
+      const enemyTeam = caster.team === 'player' ? 'enemy' : 'player';
+      const enemies = this.aliveUnits(enemyTeam);
+      const front = enemies.filter((e) => e.isFrontline);
+      for (const foe of front.length > 0 ? front : enemies.slice(0, 2)) {
+        foe.tauntRemainingSec = Math.max(foe.tauntRemainingSec, 2.0);
+        foe.tauntTargetUid = caster.uid;
       }
     }
 
@@ -742,6 +910,7 @@ export class BattleSimulation {
           targetTeam: ally.team,
           amount: shieldVal,
           label: skill.name,
+          vfxId,
         });
       }
     }
@@ -763,16 +932,24 @@ export class BattleSimulation {
     if (primary) {
       this.executeSkillEffect(caster, primary, true);
 
-      // Multicast passive (Ogre Magi)
-      if (caster.unlockedSkills.some((s) => s.trigger === 'multicast') && this.rng.next() < 0.35) {
-        this.executeSkillEffect(caster, primary, false);
-        this.emit({
-          kind: 'proc',
-          sourceUid: caster.uid,
-          sourceName: caster.name,
-          sourceTeam: caster.team,
-          label: 'Multicast x2',
-        });
+      // Multicast passive (Ogre Magi: 2x / 3x / 4x)
+      if (caster.unlockedSkills.some((s) => s.trigger === 'multicast')) {
+        const roll = this.rng.next();
+        const multicastCount = roll < 0.05 ? 4 : roll < 0.2 ? 3 : roll < 0.55 ? 2 : 1;
+        if (multicastCount > 1) {
+          for (let m = 1; m < multicastCount; m++) {
+            this.executeSkillEffect(caster, primary, false);
+          }
+          this.emit({
+            kind: 'proc',
+            sourceUid: caster.uid,
+            sourceName: caster.name,
+            sourceTeam: caster.team,
+            label: `Multicast x${multicastCount}`,
+            vfxId: 'multicast',
+            multicastCount,
+          });
+        }
       }
     }
 
@@ -797,6 +974,28 @@ export class BattleSimulation {
     if (rearm && rearm.energyRefund) {
       caster.energy = clamp(caster.energy + rearm.energyRefund, 0, caster.maxEnergy);
     }
+  }
+
+  /**
+   * Manually fires a player hero's ultimate when Auto-Cast is OFF and Energy is full.
+   */
+  triggerManualUlt(uid: string): CombatEvent[] {
+    if (this.finished) return [];
+    const unit = this.units.find(
+      (u) =>
+        u.uid === uid &&
+        u.team === 'player' &&
+        u.alive &&
+        u.energy >= u.maxEnergy &&
+        u.stunRemainingSec <= 0 &&
+        u.frozenRemainingSec <= 0,
+    );
+    if (!unit) return [];
+
+    const startIdx = this.events.length;
+    this.performSkillCast(unit);
+    this.checkOutcome();
+    return this.events.slice(startIdx);
   }
 
   private applyPeriodicAuras(dtSec: number): void {
@@ -850,7 +1049,11 @@ export class BattleSimulation {
     for (const unit of this.units) {
       if (!unit.alive) continue;
       unit.stunRemainingSec = Math.max(0, unit.stunRemainingSec - dtSec);
+      unit.frozenRemainingSec = Math.max(0, unit.frozenRemainingSec - dtSec);
       unit.tauntRemainingSec = Math.max(0, unit.tauntRemainingSec - dtSec);
+      unit.invulnerableSec = Math.max(0, unit.invulnerableSec - dtSec);
+      unit.knockupSec = Math.max(0, unit.knockupSec - dtSec);
+      if (unit.invulnerableSec === 0) unit.blinkTargetUid = null;
       if (unit.tauntRemainingSec === 0) unit.tauntTargetUid = null;
 
       unit.buffs = unit.buffs
@@ -868,9 +1071,9 @@ export class BattleSimulation {
       .sort((a, b) => this.getEffectiveSpd(b) - this.getEffectiveSpd(a) || a.slot - b.slot);
 
     for (const unit of turnOrder) {
-      if (!unit.alive || unit.stunRemainingSec > 0) continue;
+      if (!unit.alive || unit.frozenRemainingSec > 0 || unit.stunRemainingSec > 0) continue;
 
-      if (unit.energy >= unit.maxEnergy) {
+      if (unit.energy >= unit.maxEnergy && (unit.team === 'enemy' || this.autoCastPlayer)) {
         this.performSkillCast(unit);
         this.checkOutcome();
         if (this.finished) break;

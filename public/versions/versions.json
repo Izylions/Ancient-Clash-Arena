@@ -1,6 +1,6 @@
 {
   "project": "Ancient Clash: AFK",
-  "current": "v0.1.0",
+  "current": "v0.3.0",
   "versions": [
     {
       "version": "v0.1.0",
@@ -22,9 +22,48 @@
         "cssBundleKb": 15.31
       },
       "screenshots": [
-        { "label": "Desktop Battle Arena", "src": "./v0.1.0/screenshots/desktop-battle.png" },
-        { "label": "Mobile Squad Formation", "src": "./v0.1.0/screenshots/mobile-squad.png" },
-        { "label": "Mobile Balance Config", "src": "./v0.1.0/screenshots/mobile-config.png" }
+        {
+          "label": "Desktop Battle Arena",
+          "src": "./v0.1.0/screenshots/desktop-battle.png"
+        },
+        {
+          "label": "Mobile Squad Formation",
+          "src": "./v0.1.0/screenshots/mobile-squad.png"
+        },
+        {
+          "label": "Mobile Balance Config",
+          "src": "./v0.1.0/screenshots/mobile-config.png"
+        }
+      ]
+    },
+    {
+      "version": "v0.3.0",
+      "date": "2026-12-01",
+      "commit": "7d34332",
+      "tag": "v0.3.0",
+      "title": "AFK Arena Mobile UI, Dota 2 Art & VFX",
+      "path": "./v0.3.0/index.html",
+      "summary": "9:16 mobile game console, 30 non-blocky 2D hero sprites/portraits, authentic Dota 2 stats & skill VFX, manual/auto Ult cards, Resonating Crystal & 4-slot Gear Armory.",
+      "highlights": [
+        "9:16 AFK Arena portrait mobile console with 5-tab wood-and-bronze bottom dock + optional Desktop Wide toggle",
+        "30 non-blocky painted 2D hero sprites & portraits + 2.5D valley backdrop (plus optional Blender .glb 3D inspect)",
+        "Authentic Dota 2 attributes & VFX (Chronosphere freeze, Axe 4-hit Counter Helix & Culling Blade, Omnislash, Laguna Blade, Invoker Orbs)",
+        "Resonating Crystal level sync, 4-slot Gear Armory, Weighted Wishlist summon & free Lv Refund"
+      ],
+      "metrics": {
+        "tests": "28 passed (6 files)",
+        "jsBundleKb": 823.7,
+        "cssBundleKb": 23.36
+      },
+      "screenshots": [
+        {
+          "label": "Mobile Campaign Hub Diorama",
+          "src": "./v0.3.0/screenshots/campaign-hub-mobile.png"
+        },
+        {
+          "label": "Mobile 5v5 Victory & Ult Cards",
+          "src": "./v0.3.0/screenshots/victory-battle-mobile.png"
+        }
       ]
     }
   ]

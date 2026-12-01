@@ -7,6 +7,8 @@ import type {
   SummonPullResult,
   UnitDef,
 } from '../types/game';
+import { emptyUnitGear } from './gear';
+import { isMaxAscension } from './progression';
 import { createRng, type SeededRng } from './rng';
 
 const RARITY_ORDER: Record<Rarity, number> = {
@@ -49,7 +51,9 @@ export function grantUnitCard(
       unitId: unit.id,
       level: 1,
       star: 1,
+      subTier: 0,
       copies: 0,
+      gear: emptyUnitGear(),
     };
     return {
       unit,
@@ -60,7 +64,7 @@ export function grantUnitCard(
     };
   }
 
-  if (existing.star >= rules.progression.maxStar) {
+  if (isMaxAscension(unit.rarity, existing.star, existing.subTier ?? 0, rules)) {
     const shardsGranted = rules.summon.overflowShardsByRarity[unit.rarity];
     state.shards += shardsGranted;
     return {
@@ -152,7 +156,18 @@ export function performSummon(
     }
 
     const pool = byRarity[rarity].length > 0 ? byRarity[rarity] : units;
-    const picked = rng.pick(pool);
+    let picked: UnitDef;
+    if (rarity !== 'R') {
+      const wishIds = state.wishlist[rarity] ?? [];
+      const wishPool = pool.filter((u) => wishIds.includes(u.id));
+      if (wishPool.length > 0 && rng.next() < rules.summon.wishlistWeight) {
+        picked = rng.pick(wishPool);
+      } else {
+        picked = rng.pick(pool);
+      }
+    } else {
+      picked = rng.pick(pool);
+    }
     results.push(grantUnitCard(state, picked, rules, pityTriggered));
   }
 

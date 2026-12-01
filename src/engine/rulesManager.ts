@@ -81,6 +81,26 @@ export function buildEffectiveRules(overrides?: RulesOverrides): GameRules {
     rules.afk.baseXpPerMinute = clampFloat(overrides.afk.baseXpPerMinute, rules.afk.baseXpPerMinute, 5, 5000);
   }
 
+  if (overrides.wishlistWeight !== undefined) {
+    rules.summon.wishlistWeight = clampFloat(overrides.wishlistWeight, rules.summon.wishlistWeight, 0.1, 1.0);
+  }
+  if (overrides.resetHeroCostGold !== undefined) {
+    rules.progression.resetHeroCostGold = clampInt(
+      overrides.resetHeroCostGold,
+      rules.progression.resetHeroCostGold,
+      0,
+      100000,
+    );
+  }
+  if (overrides.subTierMultiplierBonus !== undefined) {
+    rules.progression.subTierMultiplierBonus = clampFloat(
+      overrides.subTierMultiplierBonus,
+      rules.progression.subTierMultiplierBonus,
+      0,
+      0.5,
+    );
+  }
+
   return rules;
 }
 

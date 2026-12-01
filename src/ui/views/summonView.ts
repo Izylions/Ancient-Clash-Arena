@@ -26,15 +26,104 @@ export interface SummonViewContext {
 
 let lastPullResults: SummonPullResult[] = [];
 
+function openWishlistModal(ctx: SummonViewContext, onDone: () => void): void {
+  const { state, rules, units } = ctx;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+
+  const card = document.createElement('div');
+  card.className = 'modal-card';
+
+  const title = document.createElement('h3');
+  title.textContent = `Summon Wishlist (${Math.round(rules.summon.wishlistWeight * 100)}% Focus)`;
+
+  const sub = document.createElement('p');
+  sub.className = 'muted';
+  sub.textContent = `Pick up to ${rules.summon.wishlistLimits.SR} SR, ${rules.summon.wishlistLimits.SSR} SSR, and ${rules.summon.wishlistLimits.UR} UR heroes.`;
+
+  const sections = document.createElement('div');
+  sections.style.display = 'flex';
+  sections.style.flexDirection = 'column';
+  sections.style.gap = '10px';
+
+  const refreshModal = () => {
+    sections.replaceChildren();
+    (['SR', 'SSR', 'UR'] as const).forEach((rarity) => {
+      const limit = rules.summon.wishlistLimits[rarity];
+      const chosen = state.wishlist[rarity];
+      const box = document.createElement('div');
+      box.className = 'exchange-card';
+
+      const head = document.createElement('strong');
+      head.className = 'tabular-nums';
+      head.textContent = `${rarity} Wishlist (${chosen.length}/${limit})`;
+
+      const chipRow = document.createElement('div');
+      chipRow.className = 'wishlist-chips';
+
+      for (const u of units.filter((x) => x.rarity === rarity)) {
+        const active = chosen.includes(u.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `btn btn-sm ${active ? 'btn-primary' : ''}`;
+        btn.textContent = u.name;
+        btn.addEventListener('click', () => {
+          if (active) {
+            state.wishlist[rarity] = chosen.filter((id) => id !== u.id);
+          } else if (chosen.length < limit) {
+            state.wishlist[rarity] = [...chosen, u.id];
+          } else {
+            showToast(`${rarity} Wishlist limit is ${limit}. Deselect one first.`, 'error');
+            return;
+          }
+          ctx.onStateChanged();
+          refreshModal();
+        });
+        chipRow.appendChild(btn);
+      }
+
+      box.append(head, chipRow);
+      sections.appendChild(box);
+    });
+  };
+
+  refreshModal();
+
+  const actions = document.createElement('div');
+  actions.className = 'modal-actions';
+  const doneBtn = document.createElement('button');
+  doneBtn.type = 'button';
+  doneBtn.className = 'btn btn-emerald';
+  doneBtn.textContent = 'Save Wishlist';
+  doneBtn.addEventListener('click', () => {
+    backdrop.remove();
+    onDone();
+  });
+  actions.appendChild(doneBtn);
+
+  card.append(title, sub, sections, actions);
+  backdrop.appendChild(card);
+  backdrop.addEventListener('click', (ev) => {
+    if (ev.target === backdrop) {
+      backdrop.remove();
+      onDone();
+    }
+  });
+  document.body.appendChild(backdrop);
+}
+
 export function mountSummonView(root: HTMLElement, ctx: SummonViewContext): () => void {
   const { state, rules, units } = ctx;
+  const unitMap = new Map(units.map((u) => [u.id, u]));
 
   const render = () => {
     root.replaceChildren();
     const layout = document.createElement('div');
     layout.className = 'summon-layout';
 
-    // Left: Summon Altar
+    // Left: Summon Altar + Wishlist
     const summonPanel = document.createElement('section');
     summonPanel.className = 'panel';
 
@@ -47,6 +136,45 @@ export function mountSummonView(root: HTMLElement, ctx: SummonViewContext): () =
     ticketBadge.className = 'badge badge-sr tabular-nums';
     ticketBadge.textContent = `Tickets: ${state.tickets}`;
     head.append(title, ticketBadge);
+
+    // Wishlist Box
+    const wishBox = document.createElement('div');
+    wishBox.className = 'wishlist-box';
+    const wishTop = document.createElement('div');
+    wishTop.style.display = 'flex';
+    wishTop.style.justifyContent = 'space-between';
+    wishTop.style.alignItems = 'center';
+    wishTop.style.gap = '8px';
+
+    const wishTitle = document.createElement('strong');
+    wishTitle.style.fontSize = '0.84rem';
+    wishTitle.textContent = `Hero Wishlist (${Math.round(rules.summon.wishlistWeight * 100)}% Focus on SR/SSR/UR pulls)`;
+    const editWishBtn = document.createElement('button');
+    editWishBtn.type = 'button';
+    editWishBtn.className = 'btn btn-sm btn-primary';
+    editWishBtn.textContent = 'Edit Wishlist';
+    editWishBtn.addEventListener('click', () => openWishlistModal(ctx, render));
+    wishTop.append(wishTitle, editWishBtn);
+
+    const wishChips = document.createElement('div');
+    wishChips.className = 'wishlist-chips';
+    const allWishIds = [...state.wishlist.UR, ...state.wishlist.SSR, ...state.wishlist.SR];
+    if (allWishIds.length === 0) {
+      const hint = document.createElement('span');
+      hint.className = 'muted';
+      hint.textContent = 'No wishlist heroes selected — pulls draw uniformly across all heroes.';
+      wishChips.appendChild(hint);
+    } else {
+      for (const id of allWishIds) {
+        const u = unitMap.get(id);
+        if (!u) continue;
+        const tag = document.createElement('span');
+        tag.className = `badge badge-${u.rarity.toLowerCase()}`;
+        tag.textContent = `${u.rarity} · ${u.name}`;
+        wishChips.appendChild(tag);
+      }
+    }
+    wishBox.append(wishTop, wishChips);
 
     const oddsLine = document.createElement('div');
     oddsLine.className = 'control-group';
@@ -177,9 +305,9 @@ export function mountSummonView(root: HTMLElement, ctx: SummonViewContext): () =
       resultsGrid.appendChild(card);
     }
 
-    summonPanel.append(head, oddsLine, pityWrap, btnRow, resultsHeading, resultsGrid);
+    summonPanel.append(head, wishBox, oddsLine, pityWrap, btnRow, resultsHeading, resultsGrid);
 
-    // Right: Card Exchange Ladder & Arcane Shard Shop
+    // Right: Exchange Ladder & Shard Shop
     const rightCol = document.createElement('div');
     rightCol.style.display = 'flex';
     rightCol.style.flexDirection = 'column';
@@ -265,7 +393,6 @@ export function mountSummonView(root: HTMLElement, ctx: SummonViewContext): () =
 
     exchangePanel.append(exHead, recipesList);
 
-    // Shard Shop
     const shardPanel = document.createElement('section');
     shardPanel.className = 'panel';
 

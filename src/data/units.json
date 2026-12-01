@@ -14,7 +14,7 @@
       "spd": 95,
       "critChance": 0.06,
       "critMult": 1.5,
-      "energyGain": 1.0
+      "energyGain": 1
     },
     "visual": {
       "silhouette": "creep_soldier",
@@ -23,8 +23,9 @@
       "primary": "#10B981",
       "secondary": "#1E293B",
       "glow": "#34D399",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/melee_creep.webp",
+      "spriteUrl": "./assets/heroes/melee_creep.webp",
+      "modelUrl": "./assets/models/melee_creep.glb"
     },
     "skills": [
       {
@@ -36,7 +37,8 @@
         "unlockStar": 1,
         "target": "single_enemy",
         "atkMult": 1.55,
-        "shieldMaxHpPct": 0.12
+        "shieldMaxHpPct": 0.12,
+        "vfxId": "shield_bash"
       },
       {
         "id": "mc_armor_drill",
@@ -46,9 +48,21 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "self",
-        "statMods": { "hpPct": 0.16, "defPct": 0.15 }
+        "statMods": {
+          "hpPct": 0.16,
+          "defPct": 0.15
+        }
       }
-    ]
+    ],
+    "primaryAttr": "str",
+    "dotaAttrs": {
+      "str": 20,
+      "agi": 14,
+      "int": 10,
+      "strGain": 2,
+      "agiGain": 1.2,
+      "intGain": 0.8
+    }
   },
   {
     "id": "ranged_creep",
@@ -74,8 +88,9 @@
       "primary": "#38BDF8",
       "secondary": "#0F766E",
       "glow": "#6EE7B7",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/ranged_creep.webp",
+      "spriteUrl": "./assets/heroes/ranged_creep.webp",
+      "modelUrl": "./assets/models/ranged_creep.glb"
     },
     "skills": [
       {
@@ -86,7 +101,8 @@
         "unlockLevel": 1,
         "unlockStar": 1,
         "target": "lowest_hp_enemy",
-        "atkMult": 1.85
+        "atkMult": 1.85,
+        "vfxId": "mana_bolt"
       },
       {
         "id": "rc_focus_aura",
@@ -96,9 +112,21 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "self",
-        "statMods": { "atkPct": 0.14, "energyGainPct": 0.1 }
+        "statMods": {
+          "atkPct": 0.14,
+          "energyGainPct": 0.1
+        }
       }
-    ]
+    ],
+    "primaryAttr": "int",
+    "dotaAttrs": {
+      "str": 14,
+      "agi": 16,
+      "int": 20,
+      "strGain": 1.4,
+      "agiGain": 1.5,
+      "intGain": 2.2
+    }
   },
   {
     "id": "siege_cart",
@@ -124,8 +152,9 @@
       "primary": "#64748B",
       "secondary": "#B45309",
       "glow": "#F59E0B",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/siege_cart.webp",
+      "spriteUrl": "./assets/heroes/siege_cart.webp",
+      "modelUrl": "./assets/models/siege_cart.glb"
     },
     "skills": [
       {
@@ -137,7 +166,8 @@
         "unlockStar": 1,
         "target": "random_enemies",
         "targetCount": 3,
-        "atkMult": 1.25
+        "atkMult": 1.25,
+        "vfxId": "siege_volley"
       },
       {
         "id": "sc_fortified_hull",
@@ -147,7 +177,10 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "self",
-        "statMods": { "dmgReducePct": 0.12, "hpPct": 0.1 }
+        "statMods": {
+          "dmgReducePct": 0.12,
+          "hpPct": 0.1
+        }
       },
       {
         "id": "sc_demolition_shells",
@@ -159,9 +192,19 @@
         "target": "random_enemies",
         "targetCount": 3,
         "atkMult": 1.5,
-        "ignoreDefPct": 0.25
+        "ignoreDefPct": 0.25,
+        "vfxId": "siege_volley"
       }
-    ]
+    ],
+    "primaryAttr": "int",
+    "dotaAttrs": {
+      "str": 22,
+      "agi": 10,
+      "int": 18,
+      "strGain": 2.1,
+      "agiGain": 0.9,
+      "intGain": 1.8
+    }
   },
   {
     "id": "alpha_wolf",
@@ -187,8 +230,9 @@
       "primary": "#94A3B8",
       "secondary": "#334155",
       "glow": "#F87171",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/alpha_wolf.webp",
+      "spriteUrl": "./assets/heroes/alpha_wolf.webp",
+      "modelUrl": "./assets/models/alpha_wolf.glb"
     },
     "skills": [
       {
@@ -199,7 +243,8 @@
         "unlockLevel": 1,
         "unlockStar": 1,
         "target": "single_enemy",
-        "atkMult": 1.95
+        "atkMult": 1.95,
+        "vfxId": "feral_bite"
       },
       {
         "id": "aw_pack_aura",
@@ -209,7 +254,9 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "all_allies",
-        "auraMods": { "atkPct": 0.12 }
+        "auraMods": {
+          "atkPct": 0.12
+        }
       },
       {
         "id": "aw_critical_fangs",
@@ -219,9 +266,21 @@
         "unlockLevel": 25,
         "unlockStar": 3,
         "target": "self",
-        "statMods": { "critChance": 0.12, "critMult": 0.25 }
+        "statMods": {
+          "critChance": 0.12,
+          "critMult": 0.25
+        }
       }
-    ]
+    ],
+    "primaryAttr": "agi",
+    "dotaAttrs": {
+      "str": 16,
+      "agi": 24,
+      "int": 12,
+      "strGain": 1.6,
+      "agiGain": 2.5,
+      "intGain": 1
+    }
   },
   {
     "id": "centaur_brute",
@@ -238,7 +297,7 @@
       "spd": 96,
       "critChance": 0.08,
       "critMult": 1.5,
-      "energyGain": 1.0
+      "energyGain": 1
     },
     "visual": {
       "silhouette": "centaur_warrior",
@@ -247,8 +306,9 @@
       "primary": "#059669",
       "secondary": "#78350F",
       "glow": "#34D399",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/centaur_brute.webp",
+      "spriteUrl": "./assets/heroes/centaur_brute.webp",
+      "modelUrl": "./assets/models/centaur_brute.glb"
     },
     "skills": [
       {
@@ -260,7 +320,8 @@
         "unlockStar": 1,
         "target": "frontline",
         "atkMult": 1.35,
-        "stunSec": 1.5
+        "stunSec": 1.5,
+        "vfxId": "war_stomp"
       },
       {
         "id": "cb_cloak_aura",
@@ -270,7 +331,9 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "all_allies",
-        "auraMods": { "defPct": 0.1 }
+        "auraMods": {
+          "defPct": 0.1
+        }
       },
       {
         "id": "cb_tremor_stomp",
@@ -281,9 +344,19 @@
         "unlockStar": 3,
         "target": "frontline",
         "atkMult": 1.65,
-        "stunSec": 2.1
+        "stunSec": 2.1,
+        "vfxId": "war_stomp"
       }
-    ]
+    ],
+    "primaryAttr": "str",
+    "dotaAttrs": {
+      "str": 24,
+      "agi": 15,
+      "int": 12,
+      "strGain": 2.6,
+      "agiGain": 1.3,
+      "intGain": 1
+    }
   },
   {
     "id": "ancient_golem",
@@ -309,8 +382,9 @@
       "primary": "#475569",
       "secondary": "#10B981",
       "glow": "#6EE7B7",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/ancient_golem.webp",
+      "spriteUrl": "./assets/heroes/ancient_golem.webp",
+      "modelUrl": "./assets/models/ancient_golem.glb"
     },
     "skills": [
       {
@@ -322,7 +396,8 @@
         "unlockStar": 1,
         "target": "highest_atk_enemy",
         "atkMult": 1.65,
-        "stunSec": 1.4
+        "stunSec": 1.4,
+        "vfxId": "boulder_toss"
       },
       {
         "id": "ag_granite_aura",
@@ -332,7 +407,9 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "all_allies",
-        "auraMods": { "hpPct": 0.12 }
+        "auraMods": {
+          "hpPct": 0.12
+        }
       },
       {
         "id": "ag_bedrock_shell",
@@ -342,9 +419,21 @@
         "unlockLevel": 25,
         "unlockStar": 3,
         "target": "self",
-        "statMods": { "defPct": 0.2, "reflectPct": 0.12 }
+        "statMods": {
+          "defPct": 0.2,
+          "reflectPct": 0.12
+        }
       }
-    ]
+    ],
+    "primaryAttr": "str",
+    "dotaAttrs": {
+      "str": 28,
+      "agi": 10,
+      "int": 12,
+      "strGain": 3.1,
+      "agiGain": 0.8,
+      "intGain": 1
+    }
   },
   {
     "id": "ogre_magi",
@@ -370,8 +459,9 @@
       "primary": "#6366F1",
       "secondary": "#EA580C",
       "glow": "#A5B4FC",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/ogre_magi.webp",
+      "spriteUrl": "./assets/heroes/ogre_magi.webp",
+      "modelUrl": "./assets/models/ogre_magi.glb"
     },
     "skills": [
       {
@@ -383,7 +473,8 @@
         "unlockStar": 1,
         "target": "single_enemy",
         "atkMult": 1.95,
-        "stunSec": 1.5
+        "stunSec": 1.5,
+        "vfxId": "fireblast"
       },
       {
         "id": "om_bloodlust",
@@ -393,7 +484,12 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "all_allies",
-        "buff": { "stat": "spdPct", "amount": 0.22, "durationSec": 5 }
+        "buff": {
+          "stat": "spdPct",
+          "amount": 0.22,
+          "durationSec": 5
+        },
+        "vfxId": "bloodlust"
       },
       {
         "id": "om_ignite",
@@ -405,7 +501,12 @@
         "target": "random_enemies",
         "targetCount": 2,
         "atkMult": 0.95,
-        "debuff": { "stat": "spdPct", "amount": -0.18, "durationSec": 4 }
+        "debuff": {
+          "stat": "spdPct",
+          "amount": -0.18,
+          "durationSec": 4
+        },
+        "vfxId": "ignite"
       },
       {
         "id": "om_multicast",
@@ -416,9 +517,21 @@
         "unlockStar": 4,
         "target": "self",
         "trigger": "multicast",
-        "statMods": { "energyGainPct": 0.12 }
+        "statMods": {
+          "energyGainPct": 0.12
+        },
+        "vfxId": "multicast"
       }
-    ]
+    ],
+    "primaryAttr": "str",
+    "dotaAttrs": {
+      "str": 23,
+      "agi": 15,
+      "int": 0,
+      "strGain": 4.2,
+      "agiGain": 1.5,
+      "intGain": 0
+    }
   },
   {
     "id": "crystal_maiden",
@@ -444,8 +557,9 @@
       "primary": "#38BDF8",
       "secondary": "#4F46E5",
       "glow": "#BAE6FD",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/crystal_maiden.webp",
+      "spriteUrl": "./assets/heroes/crystal_maiden.webp",
+      "modelUrl": "./assets/models/crystal_maiden.glb"
     },
     "skills": [
       {
@@ -457,7 +571,12 @@
         "unlockStar": 1,
         "target": "all_enemies",
         "atkMult": 1.25,
-        "debuff": { "stat": "spdPct", "amount": -0.2, "durationSec": 4 }
+        "debuff": {
+          "stat": "spdPct",
+          "amount": -0.2,
+          "durationSec": 4
+        },
+        "vfxId": "crystal_nova"
       },
       {
         "id": "cm_arcane_aura",
@@ -467,7 +586,9 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "all_allies",
-        "auraMods": { "energyGainPct": 0.24 }
+        "auraMods": {
+          "energyGainPct": 0.24
+        }
       },
       {
         "id": "cm_frostbite",
@@ -478,7 +599,8 @@
         "unlockStar": 3,
         "target": "highest_atk_enemy",
         "atkMult": 1.05,
-        "stunSec": 1.8
+        "stunSec": 1.8,
+        "vfxId": "frostbite"
       },
       {
         "id": "cm_freezing_field",
@@ -489,10 +611,26 @@
         "unlockStar": 4,
         "target": "all_enemies",
         "atkMult": 1.6,
-        "debuff": { "stat": "spdPct", "amount": -0.25, "durationSec": 4 },
-        "statMods": { "defPct": 0.15 }
+        "debuff": {
+          "stat": "spdPct",
+          "amount": -0.25,
+          "durationSec": 4
+        },
+        "statMods": {
+          "defPct": 0.15
+        },
+        "vfxId": "freezing_field"
       }
-    ]
+    ],
+    "primaryAttr": "int",
+    "dotaAttrs": {
+      "str": 17,
+      "agi": 16,
+      "int": 18,
+      "strGain": 2.2,
+      "agiGain": 1.8,
+      "intGain": 3.3
+    }
   },
   {
     "id": "axe",
@@ -518,8 +656,9 @@
       "primary": "#DC2626",
       "secondary": "#4338CA",
       "glow": "#FCA5A5",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/axe.webp",
+      "spriteUrl": "./assets/heroes/axe.webp",
+      "modelUrl": "./assets/models/axe.glb"
     },
     "skills": [
       {
@@ -532,18 +671,26 @@
         "target": "frontline",
         "atkMult": 1.2,
         "tauntSec": 2.6,
-        "buff": { "stat": "defPct", "amount": 0.45, "durationSec": 4 }
+        "buff": {
+          "stat": "defPct",
+          "amount": 0.45,
+          "durationSec": 4
+        },
+        "vfxId": "berserkers_call"
       },
       {
         "id": "axe_counter_helix",
         "name": "Counter Helix",
-        "description": "Passive: 28% chance when struck to spin and deal 95% ATK to enemy frontline.",
+        "description": "Passive: Every 4th hit taken spins in a 360° Counter Helix dealing 115% ATK Pure damage to enemy frontline.",
         "kind": "passive",
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "frontline",
         "trigger": "counter_helix",
-        "statMods": { "hpPct": 0.1 }
+        "statMods": {
+          "hpPct": 0.1
+        },
+        "vfxId": "counter_helix"
       },
       {
         "id": "axe_battle_hunger",
@@ -553,21 +700,34 @@
         "unlockLevel": 25,
         "unlockStar": 3,
         "target": "self",
-        "statMods": { "atkPct": 0.16, "lifesteal": 0.12 }
+        "statMods": {
+          "atkPct": 0.16,
+          "lifesteal": 0.12
+        }
       },
       {
         "id": "axe_culling_blade",
         "name": "Culling Blade",
-        "description": "On cast, executes lowest HP enemy for 165% ATK (240% if under 35% HP).",
+        "description": "On cast, executes lowest HP enemy with Pure damage (260% under 35% HP). On kill: +60 Energy, +10 Battle DEF, +20% Ally SPD.",
         "kind": "cast_rider",
         "unlockLevel": 40,
         "unlockStar": 4,
         "target": "lowest_hp_enemy",
         "atkMult": 1.65,
         "ignoreDefPct": 0.5,
-        "trigger": "execute_bonus"
+        "trigger": "execute_bonus",
+        "vfxId": "culling_blade"
       }
-    ]
+    ],
+    "primaryAttr": "str",
+    "dotaAttrs": {
+      "str": 25,
+      "agi": 20,
+      "int": 18,
+      "strGain": 2.8,
+      "agiGain": 1.7,
+      "intGain": 1.6
+    }
   },
   {
     "id": "centaur_warrunner",
@@ -593,8 +753,9 @@
       "primary": "#4F46E5",
       "secondary": "#991B1B",
       "glow": "#818CF8",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/centaur_warrunner.webp",
+      "spriteUrl": "./assets/heroes/centaur_warrunner.webp",
+      "modelUrl": "./assets/models/centaur_warrunner.glb"
     },
     "skills": [
       {
@@ -606,7 +767,8 @@
         "unlockStar": 1,
         "target": "frontline",
         "atkMult": 1.55,
-        "stunSec": 1.8
+        "stunSec": 1.8,
+        "vfxId": "hoof_stomp"
       },
       {
         "id": "cw_retaliate",
@@ -616,7 +778,10 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "self",
-        "statMods": { "reflectPct": 0.2, "hpPct": 0.15 }
+        "statMods": {
+          "reflectPct": 0.2,
+          "hpPct": 0.15
+        }
       },
       {
         "id": "cw_double_edge",
@@ -626,7 +791,8 @@
         "unlockLevel": 25,
         "unlockStar": 3,
         "target": "highest_atk_enemy",
-        "atkMult": 1.45
+        "atkMult": 1.45,
+        "vfxId": "culling_blade"
       },
       {
         "id": "cw_stampede",
@@ -636,9 +802,23 @@
         "unlockLevel": 40,
         "unlockStar": 4,
         "target": "all_allies",
-        "buff": { "stat": "dmgReducePct", "amount": 0.15, "durationSec": 4 }
+        "buff": {
+          "stat": "dmgReducePct",
+          "amount": 0.15,
+          "durationSec": 4
+        },
+        "vfxId": "stampede"
       }
-    ]
+    ],
+    "primaryAttr": "str",
+    "dotaAttrs": {
+      "str": 27,
+      "agi": 15,
+      "int": 15,
+      "strGain": 4,
+      "agiGain": 1,
+      "intGain": 1.6
+    }
   },
   {
     "id": "witch_doctor",
@@ -664,8 +844,9 @@
       "primary": "#7C3AED",
       "secondary": "#10B981",
       "glow": "#C4B5FD",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/witch_doctor.webp",
+      "spriteUrl": "./assets/heroes/witch_doctor.webp",
+      "modelUrl": "./assets/models/witch_doctor.glb"
     },
     "skills": [
       {
@@ -678,7 +859,8 @@
         "target": "random_enemies",
         "targetCount": 3,
         "atkMult": 1.15,
-        "stunSec": 1.1
+        "stunSec": 1.1,
+        "vfxId": "paralyzing_cask"
       },
       {
         "id": "wd_voodoo_restoration",
@@ -688,7 +870,8 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "all_allies",
-        "healAtkMult": 1.1
+        "healAtkMult": 1.1,
+        "vfxId": "voodoo_restoration"
       },
       {
         "id": "wd_maledict",
@@ -698,7 +881,10 @@
         "unlockLevel": 25,
         "unlockStar": 3,
         "target": "self",
-        "statMods": { "healBonusPct": 0.16, "atkPct": 0.14 }
+        "statMods": {
+          "healBonusPct": 0.16,
+          "atkPct": 0.14
+        }
       },
       {
         "id": "wd_death_ward",
@@ -711,9 +897,19 @@
         "targetCount": 4,
         "atkMult": 1.2,
         "ignoreDefPct": 0.35,
-        "stunSec": 1.1
+        "stunSec": 1.1,
+        "vfxId": "death_ward"
       }
-    ]
+    ],
+    "primaryAttr": "int",
+    "dotaAttrs": {
+      "str": 18,
+      "agi": 13,
+      "int": 22,
+      "strGain": 2.3,
+      "agiGain": 1.4,
+      "intGain": 3.3
+    }
   },
   {
     "id": "dazzle",
@@ -739,8 +935,9 @@
       "primary": "#EC4899",
       "secondary": "#6366F1",
       "glow": "#F472B6",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/dazzle.webp",
+      "spriteUrl": "./assets/heroes/dazzle.webp",
+      "modelUrl": "./assets/models/dazzle.glb"
     },
     "skills": [
       {
@@ -751,7 +948,8 @@
         "unlockLevel": 1,
         "unlockStar": 1,
         "target": "all_allies",
-        "healAtkMult": 1.2
+        "healAtkMult": 1.2,
+        "vfxId": "shadow_wave"
       },
       {
         "id": "dz_bad_juju",
@@ -761,7 +959,10 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "all_allies",
-        "auraMods": { "defPct": 0.14, "energyGainPct": 0.1 }
+        "auraMods": {
+          "defPct": 0.14,
+          "energyGainPct": 0.1
+        }
       },
       {
         "id": "dz_poison_touch",
@@ -773,7 +974,12 @@
         "target": "random_enemies",
         "targetCount": 2,
         "atkMult": 0.95,
-        "debuff": { "stat": "defPct", "amount": -0.2, "durationSec": 4 }
+        "debuff": {
+          "stat": "defPct",
+          "amount": -0.2,
+          "durationSec": 4
+        },
+        "vfxId": "shadow_wave"
       },
       {
         "id": "dz_shallow_grave",
@@ -784,9 +990,21 @@
         "unlockStar": 4,
         "target": "all_allies",
         "trigger": "shallow_grave",
-        "statMods": { "healBonusPct": 0.18 }
+        "statMods": {
+          "healBonusPct": 0.18
+        },
+        "vfxId": "shallow_grave"
       }
-    ]
+    ],
+    "primaryAttr": "uni",
+    "dotaAttrs": {
+      "str": 18,
+      "agi": 20,
+      "int": 25,
+      "strGain": 2.3,
+      "agiGain": 1.7,
+      "intGain": 2.8
+    }
   },
   {
     "id": "lina",
@@ -812,8 +1030,9 @@
       "primary": "#F97316",
       "secondary": "#6366F1",
       "glow": "#FDBA74",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/lina.webp",
+      "spriteUrl": "./assets/heroes/lina.webp",
+      "modelUrl": "./assets/models/lina.glb"
     },
     "skills": [
       {
@@ -824,7 +1043,8 @@
         "unlockLevel": 1,
         "unlockStar": 1,
         "target": "highest_atk_enemy",
-        "atkMult": 2.5
+        "atkMult": 2.5,
+        "vfxId": "laguna_blade"
       },
       {
         "id": "lina_dragon_slave",
@@ -834,7 +1054,8 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "frontline",
-        "atkMult": 1.15
+        "atkMult": 1.15,
+        "vfxId": "dragon_slave"
       },
       {
         "id": "lina_fiery_soul",
@@ -845,7 +1066,9 @@
         "unlockStar": 3,
         "target": "self",
         "trigger": "fiery_soul",
-        "statMods": { "critChance": 0.08 }
+        "statMods": {
+          "critChance": 0.08
+        }
       },
       {
         "id": "lina_pure_laguna",
@@ -856,9 +1079,19 @@
         "unlockStar": 4,
         "target": "highest_atk_enemy",
         "atkMult": 2.95,
-        "ignoreDefPct": 0.45
+        "ignoreDefPct": 0.45,
+        "vfxId": "laguna_blade"
       }
-    ]
+    ],
+    "primaryAttr": "int",
+    "dotaAttrs": {
+      "str": 20,
+      "agi": 23,
+      "int": 30,
+      "strGain": 2.4,
+      "agiGain": 2.4,
+      "intGain": 3.8
+    }
   },
   {
     "id": "jakiro",
@@ -884,8 +1117,9 @@
       "primary": "#0EA5E9",
       "secondary": "#EA580C",
       "glow": "#7DD3FC",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/jakiro.webp",
+      "spriteUrl": "./assets/heroes/jakiro.webp",
+      "modelUrl": "./assets/models/jakiro.glb"
     },
     "skills": [
       {
@@ -897,7 +1131,12 @@
         "unlockStar": 1,
         "target": "all_enemies",
         "atkMult": 1.3,
-        "debuff": { "stat": "spdPct", "amount": -0.18, "durationSec": 4 }
+        "debuff": {
+          "stat": "spdPct",
+          "amount": -0.18,
+          "durationSec": 4
+        },
+        "vfxId": "dual_breath"
       },
       {
         "id": "jk_ice_path",
@@ -908,7 +1147,8 @@
         "unlockStar": 2,
         "target": "frontline",
         "atkMult": 0.55,
-        "stunSec": 1.5
+        "stunSec": 1.5,
+        "vfxId": "ice_path"
       },
       {
         "id": "jk_liquid_fire",
@@ -918,8 +1158,12 @@
         "unlockLevel": 25,
         "unlockStar": 3,
         "target": "self",
-        "statMods": { "atkPct": 0.16 },
-        "auraMods": { "enemySpdPct": -0.08 }
+        "statMods": {
+          "atkPct": 0.16
+        },
+        "auraMods": {
+          "enemySpdPct": -0.08
+        }
       },
       {
         "id": "jk_macropyre",
@@ -931,9 +1175,23 @@
         "target": "all_enemies",
         "atkMult": 1.65,
         "ignoreDefPct": 0.25,
-        "debuff": { "stat": "spdPct", "amount": -0.22, "durationSec": 4 }
+        "debuff": {
+          "stat": "spdPct",
+          "amount": -0.22,
+          "durationSec": 4
+        },
+        "vfxId": "macropyre"
       }
-    ]
+    ],
+    "primaryAttr": "int",
+    "dotaAttrs": {
+      "str": 25,
+      "agi": 15,
+      "int": 26,
+      "strGain": 3,
+      "agiGain": 1.2,
+      "intGain": 3.2
+    }
   },
   {
     "id": "abaddon",
@@ -959,8 +1217,9 @@
       "primary": "#0D9488",
       "secondary": "#4338CA",
       "glow": "#5EEAD4",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/abaddon.webp",
+      "spriteUrl": "./assets/heroes/abaddon.webp",
+      "modelUrl": "./assets/models/abaddon.glb"
     },
     "skills": [
       {
@@ -971,7 +1230,8 @@
         "unlockLevel": 1,
         "unlockStar": 1,
         "target": "lowest_hp_ally",
-        "shieldMaxHpPct": 0.24
+        "shieldMaxHpPct": 0.24,
+        "vfxId": "aphotic_shield"
       },
       {
         "id": "ab_mist_coil",
@@ -981,7 +1241,8 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "lowest_hp_ally",
-        "healAtkMult": 1.3
+        "healAtkMult": 1.3,
+        "vfxId": "mist_coil"
       },
       {
         "id": "ab_curse_of_avernus",
@@ -991,7 +1252,10 @@
         "unlockLevel": 25,
         "unlockStar": 3,
         "target": "all_allies",
-        "auraMods": { "spdPct": 0.12, "atkPct": 0.1 }
+        "auraMods": {
+          "spdPct": 0.12,
+          "atkPct": 0.1
+        }
       },
       {
         "id": "ab_borrowed_time",
@@ -1002,9 +1266,21 @@
         "unlockStar": 4,
         "target": "self",
         "trigger": "borrowed_time",
-        "statMods": { "hpPct": 0.14 }
+        "statMods": {
+          "hpPct": 0.14
+        },
+        "vfxId": "borrowed_time"
       }
-    ]
+    ],
+    "primaryAttr": "uni",
+    "dotaAttrs": {
+      "str": 22,
+      "agi": 23,
+      "int": 18,
+      "strGain": 2.6,
+      "agiGain": 1.8,
+      "intGain": 1.6
+    }
   },
   {
     "id": "mars",
@@ -1030,8 +1306,9 @@
       "primary": "#B91C1C",
       "secondary": "#6366F1",
       "glow": "#FBBF24",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/mars.webp",
+      "spriteUrl": "./assets/heroes/mars.webp",
+      "modelUrl": "./assets/models/mars.glb"
     },
     "skills": [
       {
@@ -1043,7 +1320,8 @@
         "unlockStar": 1,
         "target": "highest_atk_enemy",
         "atkMult": 1.8,
-        "stunSec": 1.8
+        "stunSec": 1.8,
+        "vfxId": "spear_of_mars"
       },
       {
         "id": "mars_bulwark",
@@ -1053,7 +1331,10 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "self",
-        "statMods": { "dmgReducePct": 0.18, "defPct": 0.14 }
+        "statMods": {
+          "dmgReducePct": 0.18,
+          "defPct": 0.14
+        }
       },
       {
         "id": "mars_gods_rebuke",
@@ -1063,19 +1344,34 @@
         "unlockLevel": 25,
         "unlockStar": 3,
         "target": "frontline",
-        "atkMult": 1.35
+        "atkMult": 1.35,
+        "vfxId": "gods_rebuke"
       },
       {
         "id": "mars_arena_of_blood",
         "name": "Arena of Blood",
-        "description": "On cast, taunts enemy frontline for 2s and grants allies +15% ATK for 4s.",
+        "description": "On cast, summons an Arena of Blood taunting enemy frontline for 2s and granting all allies +15% ATK.",
         "kind": "cast_rider",
         "unlockLevel": 40,
         "unlockStar": 4,
         "target": "all_allies",
-        "buff": { "stat": "atkPct", "amount": 0.15, "durationSec": 4 }
+        "buff": {
+          "stat": "atkPct",
+          "amount": 0.15,
+          "durationSec": 4
+        },
+        "vfxId": "arena_of_blood"
       }
-    ]
+    ],
+    "primaryAttr": "str",
+    "dotaAttrs": {
+      "str": 23,
+      "agi": 20,
+      "int": 21,
+      "strGain": 3.7,
+      "agiGain": 1.7,
+      "intGain": 2.2
+    }
   },
   {
     "id": "juggernaut",
@@ -1101,20 +1397,22 @@
       "primary": "#F59E0B",
       "secondary": "#991B1B",
       "glow": "#FDE68A",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/juggernaut.webp",
+      "spriteUrl": "./assets/heroes/juggernaut.webp",
+      "modelUrl": "./assets/models/juggernaut.glb"
     },
     "skills": [
       {
         "id": "jug_omnislash",
         "name": "Omnislash",
-        "description": "Dashes through 4 random enemies dealing 85% ATK per slash.",
+        "description": "Becomes invulnerable and blinks sequentially across 4 enemies dealing 85% ATK per slash.",
         "kind": "active",
         "unlockLevel": 1,
         "unlockStar": 1,
         "target": "random_enemies",
         "targetCount": 4,
-        "atkMult": 0.85
+        "atkMult": 0.85,
+        "vfxId": "omnislash"
       },
       {
         "id": "jug_blade_dance",
@@ -1124,7 +1422,10 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "self",
-        "statMods": { "critChance": 0.16, "critMult": 0.25 }
+        "statMods": {
+          "critChance": 0.16,
+          "critMult": 0.25
+        }
       },
       {
         "id": "jug_healing_ward",
@@ -1134,17 +1435,22 @@
         "unlockLevel": 25,
         "unlockStar": 3,
         "target": "all_allies",
-        "healMaxHpPct": 0.1
+        "healMaxHpPct": 0.1,
+        "vfxId": "healing_ward"
       },
       {
         "id": "jug_blade_fury",
         "name": "Blade Fury",
-        "description": "Passive: +15% SPD and +12% Lifesteal.",
+        "description": "Passive: +15% SPD, +12% Lifesteal, and every 3rd basic attack unleashes a golden Blade Fury spin.",
         "kind": "passive",
         "unlockLevel": 45,
         "unlockStar": 4,
         "target": "self",
-        "statMods": { "spdPct": 0.15, "lifesteal": 0.12 }
+        "statMods": {
+          "spdPct": 0.15,
+          "lifesteal": 0.12
+        },
+        "vfxId": "blade_fury"
       },
       {
         "id": "jug_swiftslash",
@@ -1156,9 +1462,19 @@
         "target": "random_enemies",
         "targetCount": 5,
         "atkMult": 0.98,
-        "ignoreDefPct": 0.3
+        "ignoreDefPct": 0.3,
+        "vfxId": "omnislash"
       }
-    ]
+    ],
+    "primaryAttr": "agi",
+    "dotaAttrs": {
+      "str": 20,
+      "agi": 34,
+      "int": 14,
+      "strGain": 2.2,
+      "agiGain": 2.8,
+      "intGain": 1.4
+    }
   },
   {
     "id": "omniknight",
@@ -1184,8 +1500,9 @@
       "primary": "#FBBF24",
       "secondary": "#1E3A8A",
       "glow": "#FEF3C7",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/omniknight.webp",
+      "spriteUrl": "./assets/heroes/omniknight.webp",
+      "modelUrl": "./assets/models/omniknight.glb"
     },
     "skills": [
       {
@@ -1196,7 +1513,8 @@
         "unlockLevel": 1,
         "unlockStar": 1,
         "target": "lowest_hp_ally",
-        "healAtkMult": 2.2
+        "healAtkMult": 2.2,
+        "vfxId": "purification"
       },
       {
         "id": "omni_repel",
@@ -1206,7 +1524,12 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "all_allies",
-        "buff": { "stat": "defPct", "amount": 0.2, "durationSec": 4 }
+        "buff": {
+          "stat": "defPct",
+          "amount": 0.2,
+          "durationSec": 4
+        },
+        "vfxId": "guardian_angel"
       },
       {
         "id": "omni_degen_aura",
@@ -1216,7 +1539,10 @@
         "unlockLevel": 25,
         "unlockStar": 3,
         "target": "all_allies",
-        "auraMods": { "enemySpdPct": -0.12, "hpPct": 0.1 }
+        "auraMods": {
+          "enemySpdPct": -0.12,
+          "hpPct": 0.1
+        }
       },
       {
         "id": "omni_guardian_angel",
@@ -1226,9 +1552,19 @@
         "unlockLevel": 45,
         "unlockStar": 4,
         "target": "all_allies",
-        "shieldMaxHpPct": 0.18
+        "shieldMaxHpPct": 0.18,
+        "vfxId": "guardian_angel"
       }
-    ]
+    ],
+    "primaryAttr": "str",
+    "dotaAttrs": {
+      "str": 23,
+      "agi": 15,
+      "int": 16,
+      "strGain": 3.1,
+      "agiGain": 2,
+      "intGain": 2.1
+    }
   },
   {
     "id": "necrophos",
@@ -1254,8 +1590,9 @@
       "primary": "#10B981",
       "secondary": "#D97706",
       "glow": "#6EE7B7",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/necrophos.webp",
+      "spriteUrl": "./assets/heroes/necrophos.webp",
+      "modelUrl": "./assets/models/necrophos.glb"
     },
     "skills": [
       {
@@ -1266,7 +1603,8 @@
         "unlockLevel": 1,
         "unlockStar": 1,
         "target": "all_enemies",
-        "atkMult": 1.2
+        "atkMult": 1.2,
+        "vfxId": "death_pulse"
       },
       {
         "id": "necro_pulse_heal",
@@ -1276,7 +1614,8 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "all_allies",
-        "healAtkMult": 0.95
+        "healAtkMult": 0.95,
+        "vfxId": "death_pulse"
       },
       {
         "id": "necro_heartstopper",
@@ -1287,7 +1626,9 @@
         "unlockStar": 3,
         "target": "all_enemies",
         "trigger": "heartstopper",
-        "statMods": { "hpPct": 0.1 }
+        "statMods": {
+          "hpPct": 0.1
+        }
       },
       {
         "id": "necro_ghost_shroud",
@@ -1297,7 +1638,10 @@
         "unlockLevel": 45,
         "unlockStar": 4,
         "target": "self",
-        "statMods": { "healBonusPct": 0.2, "dmgReducePct": 0.14 }
+        "statMods": {
+          "healBonusPct": 0.2,
+          "dmgReducePct": 0.14
+        }
       },
       {
         "id": "necro_reapers_scythe",
@@ -1309,9 +1653,19 @@
         "target": "lowest_hp_enemy",
         "atkMult": 1.8,
         "stunSec": 1.4,
-        "trigger": "execute_bonus"
+        "trigger": "execute_bonus",
+        "vfxId": "reapers_scythe"
       }
-    ]
+    ],
+    "primaryAttr": "int",
+    "dotaAttrs": {
+      "str": 18,
+      "agi": 12,
+      "int": 21,
+      "strGain": 2.5,
+      "agiGain": 1.3,
+      "intGain": 2.7
+    }
   },
   {
     "id": "magnus",
@@ -1337,8 +1691,9 @@
       "primary": "#D97706",
       "secondary": "#1E293B",
       "glow": "#FCD34D",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/magnus.webp",
+      "spriteUrl": "./assets/heroes/magnus.webp",
+      "modelUrl": "./assets/models/magnus.glb"
     },
     "skills": [
       {
@@ -1350,7 +1705,8 @@
         "unlockStar": 1,
         "target": "all_enemies",
         "atkMult": 1.4,
-        "stunSec": 1.8
+        "stunSec": 1.8,
+        "vfxId": "reverse_polarity"
       },
       {
         "id": "mag_empower",
@@ -1360,7 +1716,9 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "all_allies",
-        "auraMods": { "atkPct": 0.18 }
+        "auraMods": {
+          "atkPct": 0.18
+        }
       },
       {
         "id": "mag_shockwave",
@@ -1370,7 +1728,8 @@
         "unlockLevel": 25,
         "unlockStar": 3,
         "target": "frontline",
-        "atkMult": 1.3
+        "atkMult": 1.3,
+        "vfxId": "shockwave"
       },
       {
         "id": "mag_skewer",
@@ -1382,9 +1741,21 @@
         "target": "all_enemies",
         "atkMult": 1.7,
         "stunSec": 2.2,
-        "statMods": { "hpPct": 0.15 }
+        "statMods": {
+          "hpPct": 0.15
+        },
+        "vfxId": "reverse_polarity"
       }
-    ]
+    ],
+    "primaryAttr": "uni",
+    "dotaAttrs": {
+      "str": 25,
+      "agi": 15,
+      "int": 19,
+      "strGain": 3.1,
+      "agiGain": 1.8,
+      "intGain": 2.1
+    }
   },
   {
     "id": "tidehunter",
@@ -1410,8 +1781,9 @@
       "primary": "#0F766E",
       "secondary": "#D97706",
       "glow": "#5EEAD4",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/tidehunter.webp",
+      "spriteUrl": "./assets/heroes/tidehunter.webp",
+      "modelUrl": "./assets/models/tidehunter.glb"
     },
     "skills": [
       {
@@ -1423,7 +1795,8 @@
         "unlockStar": 1,
         "target": "all_enemies",
         "atkMult": 1.35,
-        "stunSec": 2.0
+        "stunSec": 2,
+        "vfxId": "ravage"
       },
       {
         "id": "th_kraken_shell",
@@ -1433,7 +1806,10 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "self",
-        "statMods": { "dmgReducePct": 0.2, "hpPct": 0.16 }
+        "statMods": {
+          "dmgReducePct": 0.2,
+          "hpPct": 0.16
+        }
       },
       {
         "id": "th_anchor_smash",
@@ -1444,7 +1820,12 @@
         "unlockStar": 3,
         "target": "frontline",
         "atkMult": 1.25,
-        "debuff": { "stat": "atkPct", "amount": -0.25, "durationSec": 4 }
+        "debuff": {
+          "stat": "atkPct",
+          "amount": -0.25,
+          "durationSec": 4
+        },
+        "vfxId": "anchor_smash"
       },
       {
         "id": "th_gush",
@@ -1455,9 +1836,23 @@
         "unlockStar": 4,
         "target": "frontline",
         "atkMult": 0.65,
-        "debuff": { "stat": "defPct", "amount": -0.3, "durationSec": 5 }
+        "debuff": {
+          "stat": "defPct",
+          "amount": -0.3,
+          "durationSec": 5
+        },
+        "vfxId": "ravage"
       }
-    ]
+    ],
+    "primaryAttr": "str",
+    "dotaAttrs": {
+      "str": 27,
+      "agi": 15,
+      "int": 18,
+      "strGain": 3.5,
+      "agiGain": 1.5,
+      "intGain": 1.7
+    }
   },
   {
     "id": "luna",
@@ -1483,8 +1878,9 @@
       "primary": "#F59E0B",
       "secondary": "#1D4ED8",
       "glow": "#93C5FD",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/luna.webp",
+      "spriteUrl": "./assets/heroes/luna.webp",
+      "modelUrl": "./assets/models/luna.glb"
     },
     "skills": [
       {
@@ -1496,7 +1892,8 @@
         "unlockStar": 1,
         "target": "random_enemies",
         "targetCount": 4,
-        "atkMult": 1.1
+        "atkMult": 1.1,
+        "vfxId": "eclipse"
       },
       {
         "id": "luna_lunar_blessing",
@@ -1506,7 +1903,9 @@
         "unlockLevel": 10,
         "unlockStar": 2,
         "target": "all_allies",
-        "auraMods": { "atkPct": 0.18 }
+        "auraMods": {
+          "atkPct": 0.18
+        }
       },
       {
         "id": "luna_moon_glaives",
@@ -1517,7 +1916,10 @@
         "unlockStar": 3,
         "target": "random_enemies",
         "trigger": "moon_glaives",
-        "statMods": { "spdPct": 0.1 }
+        "statMods": {
+          "spdPct": 0.1
+        },
+        "vfxId": "moon_glaives"
       },
       {
         "id": "luna_lucent_stun",
@@ -1528,7 +1930,8 @@
         "unlockStar": 4,
         "target": "highest_atk_enemy",
         "atkMult": 1.25,
-        "stunSec": 1.2
+        "stunSec": 1.2,
+        "vfxId": "lucent_beam"
       },
       {
         "id": "luna_total_eclipse",
@@ -1540,9 +1943,19 @@
         "target": "random_enemies",
         "targetCount": 5,
         "atkMult": 1.3,
-        "ignoreDefPct": 0.25
+        "ignoreDefPct": 0.25,
+        "vfxId": "eclipse"
       }
-    ]
+    ],
+    "primaryAttr": "agi",
+    "dotaAttrs": {
+      "str": 21,
+      "agi": 24,
+      "int": 23,
+      "strGain": 2.2,
+      "agiGain": 3.4,
+      "intGain": 1.9
+    }
   },
   {
     "id": "sniper",
@@ -1568,8 +1981,9 @@
       "primary": "#F59E0B",
       "secondary": "#475569",
       "glow": "#FDE047",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/sniper.webp",
+      "spriteUrl": "./assets/heroes/sniper.webp",
+      "modelUrl": "./assets/models/sniper.glb"
     },
     "skills": [
       {
@@ -1581,7 +1995,8 @@
         "unlockStar": 1,
         "target": "lowest_hp_enemy",
         "atkMult": 2.75,
-        "ignoreDefPct": 0.4
+        "ignoreDefPct": 0.4,
+        "vfxId": "assassinate"
       },
       {
         "id": "snp_headshot",
@@ -1592,7 +2007,9 @@
         "unlockStar": 2,
         "target": "single_enemy",
         "trigger": "headshot",
-        "statMods": { "critChance": 0.12 }
+        "statMods": {
+          "critChance": 0.12
+        }
       },
       {
         "id": "snp_shrapnel",
@@ -1603,7 +2020,12 @@
         "unlockStar": 3,
         "target": "all_enemies",
         "atkMult": 0.9,
-        "debuff": { "stat": "spdPct", "amount": -0.18, "durationSec": 4 }
+        "debuff": {
+          "stat": "spdPct",
+          "amount": -0.18,
+          "durationSec": 4
+        },
+        "vfxId": "shrapnel"
       },
       {
         "id": "snp_take_aim",
@@ -1613,9 +2035,21 @@
         "unlockLevel": 45,
         "unlockStar": 4,
         "target": "self",
-        "statMods": { "atkPct": 0.22, "critMult": 0.25 }
+        "statMods": {
+          "atkPct": 0.22,
+          "critMult": 0.25
+        }
       }
-    ]
+    ],
+    "primaryAttr": "agi",
+    "dotaAttrs": {
+      "str": 19,
+      "agi": 27,
+      "int": 15,
+      "strGain": 2,
+      "agiGain": 3.2,
+      "intGain": 2.6
+    }
   },
   {
     "id": "enigma",
@@ -1641,8 +2075,9 @@
       "primary": "#8B5CF6",
       "secondary": "#F59E0B",
       "glow": "#DDD6FE",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/enigma.webp",
+      "spriteUrl": "./assets/heroes/enigma.webp",
+      "modelUrl": "./assets/models/enigma.glb"
     },
     "skills": [
       {
@@ -1655,7 +2090,8 @@
         "target": "all_enemies",
         "atkMult": 1.45,
         "ignoreDefPct": 0.35,
-        "stunSec": 2.2
+        "stunSec": 2.2,
+        "vfxId": "black_hole"
       },
       {
         "id": "en_midnight_pulse",
@@ -1666,7 +2102,8 @@
         "unlockStar": 2,
         "target": "all_enemies",
         "atkMult": 0.75,
-        "energyDrain": 18
+        "energyDrain": 18,
+        "vfxId": "midnight_pulse"
       },
       {
         "id": "en_malefice",
@@ -1677,7 +2114,8 @@
         "unlockStar": 3,
         "target": "highest_atk_enemy",
         "atkMult": 1.2,
-        "stunSec": 1.4
+        "stunSec": 1.4,
+        "vfxId": "black_hole"
       },
       {
         "id": "en_eidolon_surge",
@@ -1687,7 +2125,10 @@
         "unlockLevel": 45,
         "unlockStar": 4,
         "target": "self",
-        "statMods": { "energyGainPct": 0.18, "hpPct": 0.16 }
+        "statMods": {
+          "energyGainPct": 0.18,
+          "hpPct": 0.16
+        }
       },
       {
         "id": "en_cosmic_singularity",
@@ -1699,9 +2140,19 @@
         "target": "all_enemies",
         "atkMult": 1.8,
         "ignoreDefPct": 0.5,
-        "stunSec": 2.5
+        "stunSec": 2.5,
+        "vfxId": "black_hole"
       }
-    ]
+    ],
+    "primaryAttr": "uni",
+    "dotaAttrs": {
+      "str": 21,
+      "agi": 14,
+      "int": 19,
+      "strGain": 2.5,
+      "agiGain": 1,
+      "intGain": 3.6
+    }
   },
   {
     "id": "faceless_void",
@@ -1727,20 +2178,22 @@
       "primary": "#F43F5E",
       "secondary": "#6D28D9",
       "glow": "#FDA4AF",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/faceless_void.webp",
+      "spriteUrl": "./assets/heroes/faceless_void.webp",
+      "modelUrl": "./assets/models/faceless_void.glb"
     },
     "skills": [
       {
         "id": "fv_chronosphere",
         "name": "Chronosphere",
-        "description": "Freezes all enemies in time for 2.1s and strikes 3 random foes for 140% ATK.",
+        "description": "Freezes all enemies inside a 2.5s Chronosphere dome (unable to act or charge attacks), strikes foes for 140% ATK, and grants Void +45% SPD.",
         "kind": "active",
         "unlockLevel": 1,
         "unlockStar": 1,
         "target": "all_enemies",
         "atkMult": 1.4,
-        "stunSec": 2.1
+        "stunSec": 2.5,
+        "vfxId": "chronosphere"
       },
       {
         "id": "fv_time_lock",
@@ -1751,7 +2204,10 @@
         "unlockStar": 2,
         "target": "single_enemy",
         "trigger": "time_lock",
-        "statMods": { "spdPct": 0.1 }
+        "statMods": {
+          "spdPct": 0.1
+        },
+        "vfxId": "time_lock"
       },
       {
         "id": "fv_time_walk",
@@ -1761,7 +2217,10 @@
         "unlockLevel": 30,
         "unlockStar": 3,
         "target": "self",
-        "statMods": { "evasion": 0.2 }
+        "statMods": {
+          "evasion": 0.2
+        },
+        "vfxId": "time_walk"
       },
       {
         "id": "fv_time_dilation",
@@ -1771,21 +2230,38 @@
         "unlockLevel": 50,
         "unlockStar": 4,
         "target": "all_enemies",
-        "debuff": { "stat": "spdPct", "amount": -0.25, "durationSec": 4 }
+        "debuff": {
+          "stat": "spdPct",
+          "amount": -0.25,
+          "durationSec": 4
+        },
+        "vfxId": "chronosphere"
       },
       {
         "id": "fv_claszureme_frenzy",
         "name": "Chrono Mastery",
-        "description": "Upgrades Chronosphere to 180% ATK, 2.5s freeze, and +18% Crit Chance.",
+        "description": "Upgrades Chronosphere to 180% ATK, 2.8s time-freeze, Void +45% SPD, and +18% Crit Chance.",
         "kind": "active_upgrade",
         "unlockLevel": 70,
         "unlockStar": 5,
         "target": "all_enemies",
         "atkMult": 1.8,
-        "stunSec": 2.5,
-        "statMods": { "critChance": 0.18 }
+        "stunSec": 2.8,
+        "statMods": {
+          "critChance": 0.18
+        },
+        "vfxId": "chronosphere"
       }
-    ]
+    ],
+    "primaryAttr": "agi",
+    "dotaAttrs": {
+      "str": 20,
+      "agi": 19,
+      "int": 15,
+      "strGain": 2.4,
+      "agiGain": 3,
+      "intGain": 1.5
+    }
   },
   {
     "id": "drow_ranger",
@@ -1811,8 +2287,9 @@
       "primary": "#E11D48",
       "secondary": "#1E40AF",
       "glow": "#93C5FD",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/drow_ranger.webp",
+      "spriteUrl": "./assets/heroes/drow_ranger.webp",
+      "modelUrl": "./assets/models/drow_ranger.glb"
     },
     "skills": [
       {
@@ -1825,7 +2302,12 @@
         "target": "random_enemies",
         "targetCount": 4,
         "atkMult": 1.45,
-        "debuff": { "stat": "spdPct", "amount": -0.2, "durationSec": 3 }
+        "debuff": {
+          "stat": "spdPct",
+          "amount": -0.2,
+          "durationSec": 3
+        },
+        "vfxId": "multishot"
       },
       {
         "id": "dr_precision_aura",
@@ -1835,7 +2317,11 @@
         "unlockLevel": 15,
         "unlockStar": 2,
         "target": "all_allies",
-        "auraMods": { "atkPct": 0.24, "spdPct": 0.14, "rangedOnly": true }
+        "auraMods": {
+          "atkPct": 0.24,
+          "spdPct": 0.14,
+          "rangedOnly": true
+        }
       },
       {
         "id": "dr_gust",
@@ -1846,7 +2332,8 @@
         "unlockStar": 3,
         "target": "frontline",
         "atkMult": 1.2,
-        "stunSec": 1.3
+        "stunSec": 1.3,
+        "vfxId": "gust"
       },
       {
         "id": "dr_marksmanship",
@@ -1857,7 +2344,9 @@
         "unlockStar": 4,
         "target": "self",
         "trigger": "marksmanship",
-        "statMods": { "critChance": 0.12 }
+        "statMods": {
+          "critChance": 0.12
+        }
       },
       {
         "id": "dr_glacier_volley",
@@ -1869,9 +2358,19 @@
         "target": "random_enemies",
         "targetCount": 5,
         "atkMult": 1.75,
-        "ignoreDefPct": 0.35
+        "ignoreDefPct": 0.35,
+        "vfxId": "multishot"
       }
-    ]
+    ],
+    "primaryAttr": "agi",
+    "dotaAttrs": {
+      "str": 16,
+      "agi": 20,
+      "int": 15,
+      "strGain": 1.9,
+      "agiGain": 2.9,
+      "intGain": 1.4
+    }
   },
   {
     "id": "phantom_assassin",
@@ -1887,7 +2386,7 @@
       "def": 24,
       "spd": 128,
       "critChance": 0.25,
-      "critMult": 2.0,
+      "critMult": 2,
       "energyGain": 1.06
     },
     "visual": {
@@ -1897,8 +2396,9 @@
       "primary": "#F43F5E",
       "secondary": "#0F766E",
       "glow": "#FDA4AF",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/phantom_assassin.webp",
+      "spriteUrl": "./assets/heroes/phantom_assassin.webp",
+      "modelUrl": "./assets/models/phantom_assassin.glb"
     },
     "skills": [
       {
@@ -1910,7 +2410,12 @@
         "unlockStar": 1,
         "target": "lowest_hp_enemy",
         "atkMult": 2.6,
-        "buff": { "stat": "spdPct", "amount": 0.35, "durationSec": 4 }
+        "buff": {
+          "stat": "spdPct",
+          "amount": 0.35,
+          "durationSec": 4
+        },
+        "vfxId": "phantom_strike"
       },
       {
         "id": "pa_blur",
@@ -1920,7 +2425,9 @@
         "unlockLevel": 15,
         "unlockStar": 2,
         "target": "self",
-        "statMods": { "evasion": 0.28 }
+        "statMods": {
+          "evasion": 0.28
+        }
       },
       {
         "id": "pa_coup_de_grace",
@@ -1930,7 +2437,11 @@
         "unlockLevel": 30,
         "unlockStar": 3,
         "target": "self",
-        "statMods": { "critChance": 0.16, "critMult": 0.85 }
+        "statMods": {
+          "critChance": 0.16,
+          "critMult": 0.85
+        },
+        "vfxId": "coup_de_grace"
       },
       {
         "id": "pa_stifling_dagger",
@@ -1941,7 +2452,12 @@
         "unlockStar": 4,
         "target": "highest_atk_enemy",
         "atkMult": 1.65,
-        "debuff": { "stat": "spdPct", "amount": -0.25, "durationSec": 4 }
+        "debuff": {
+          "stat": "spdPct",
+          "amount": -0.25,
+          "durationSec": 4
+        },
+        "vfxId": "stifling_dagger"
       },
       {
         "id": "pa_methodical_kill",
@@ -1953,9 +2469,21 @@
         "target": "lowest_hp_enemy",
         "atkMult": 3.15,
         "ignoreDefPct": 0.45,
-        "statMods": { "lifesteal": 0.18 }
+        "statMods": {
+          "lifesteal": 0.18
+        },
+        "vfxId": "phantom_strike"
       }
-    ]
+    ],
+    "primaryAttr": "agi",
+    "dotaAttrs": {
+      "str": 19,
+      "agi": 23,
+      "int": 15,
+      "strGain": 2.2,
+      "agiGain": 3.4,
+      "intGain": 1.4
+    }
   },
   {
     "id": "tinker",
@@ -1981,8 +2509,9 @@
       "primary": "#FB7185",
       "secondary": "#CA8A04",
       "glow": "#FDE047",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/tinker.webp",
+      "spriteUrl": "./assets/heroes/tinker.webp",
+      "modelUrl": "./assets/models/tinker.glb"
     },
     "skills": [
       {
@@ -1995,7 +2524,8 @@
         "target": "random_enemies",
         "targetCount": 3,
         "atkMult": 1.55,
-        "ignoreDefPct": 0.3
+        "ignoreDefPct": 0.3,
+        "vfxId": "heat_seeking_missile"
       },
       {
         "id": "tk_laser",
@@ -2006,7 +2536,12 @@
         "unlockStar": 2,
         "target": "highest_atk_enemy",
         "atkMult": 1.65,
-        "debuff": { "stat": "atkPct", "amount": -0.25, "durationSec": 4 }
+        "debuff": {
+          "stat": "atkPct",
+          "amount": -0.25,
+          "durationSec": 4
+        },
+        "vfxId": "laser_beam"
       },
       {
         "id": "tk_defense_matrix",
@@ -2016,7 +2551,8 @@
         "unlockLevel": 30,
         "unlockStar": 3,
         "target": "lowest_hp_ally",
-        "shieldMaxHpPct": 0.22
+        "shieldMaxHpPct": 0.22,
+        "vfxId": "defense_matrix"
       },
       {
         "id": "tk_march",
@@ -2026,7 +2562,8 @@
         "unlockLevel": 50,
         "unlockStar": 4,
         "target": "all_enemies",
-        "atkMult": 0.95
+        "atkMult": 0.95,
+        "vfxId": "march_machines"
       },
       {
         "id": "tk_rearm",
@@ -2037,9 +2574,20 @@
         "unlockStar": 5,
         "target": "self",
         "energyRefund": 38,
-        "statMods": { "atkPct": 0.16 }
+        "statMods": {
+          "atkPct": 0.16
+        }
       }
-    ]
+    ],
+    "primaryAttr": "int",
+    "dotaAttrs": {
+      "str": 19,
+      "agi": 17,
+      "int": 30,
+      "strGain": 2.3,
+      "agiGain": 1.4,
+      "intGain": 3.3
+    }
   },
   {
     "id": "invoker",
@@ -2065,8 +2613,9 @@
       "primary": "#F43F5E",
       "secondary": "#7C3AED",
       "glow": "#FBBF24",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/invoker.webp",
+      "spriteUrl": "./assets/heroes/invoker.webp",
+      "modelUrl": "./assets/models/invoker.glb"
     },
     "skills": [
       {
@@ -2077,7 +2626,8 @@
         "unlockLevel": 1,
         "unlockStar": 1,
         "target": "all_enemies",
-        "atkMult": 1.5
+        "atkMult": 1.5,
+        "vfxId": "chaos_meteor"
       },
       {
         "id": "inv_tornado",
@@ -2088,7 +2638,8 @@
         "unlockStar": 2,
         "target": "frontline",
         "atkMult": 1.05,
-        "stunSec": 1.6
+        "stunSec": 1.6,
+        "vfxId": "tornado"
       },
       {
         "id": "inv_emp",
@@ -2099,7 +2650,8 @@
         "unlockStar": 3,
         "target": "all_enemies",
         "atkMult": 0.65,
-        "energyDrain": 22
+        "energyDrain": 22,
+        "vfxId": "emp"
       },
       {
         "id": "inv_alacrity",
@@ -2109,7 +2661,12 @@
         "unlockLevel": 50,
         "unlockStar": 4,
         "target": "all_allies",
-        "buff": { "stat": "atkPct", "amount": 0.16, "durationSec": 4 }
+        "buff": {
+          "stat": "atkPct",
+          "amount": 0.16,
+          "durationSec": 4
+        },
+        "vfxId": "alacrity"
       },
       {
         "id": "inv_cataclysm",
@@ -2121,9 +2678,21 @@
         "target": "all_enemies",
         "atkMult": 1.9,
         "ignoreDefPct": 0.35,
-        "statMods": { "energyGainPct": 0.18 }
+        "statMods": {
+          "energyGainPct": 0.18
+        },
+        "vfxId": "sun_strike"
       }
-    ]
+    ],
+    "primaryAttr": "int",
+    "dotaAttrs": {
+      "str": 19,
+      "agi": 14,
+      "int": 19,
+      "strGain": 2.6,
+      "agiGain": 1.8,
+      "intGain": 4
+    }
   },
   {
     "id": "wraith_king",
@@ -2149,8 +2718,9 @@
       "primary": "#E11D48",
       "secondary": "#059669",
       "glow": "#34D399",
-      "portraitUrl": "",
-      "spriteUrl": ""
+      "portraitUrl": "./assets/portraits/wraith_king.webp",
+      "spriteUrl": "./assets/heroes/wraith_king.webp",
+      "modelUrl": "./assets/models/wraith_king.glb"
     },
     "skills": [
       {
@@ -2161,8 +2731,9 @@
         "unlockLevel": 1,
         "unlockStar": 1,
         "target": "highest_atk_enemy",
-        "atkMult": 2.0,
-        "stunSec": 1.8
+        "atkMult": 2,
+        "stunSec": 1.8,
+        "vfxId": "wraithfire_blast"
       },
       {
         "id": "wk_vampiric_spirit",
@@ -2172,7 +2743,9 @@
         "unlockLevel": 15,
         "unlockStar": 2,
         "target": "all_allies",
-        "auraMods": { "lifesteal": 0.18 }
+        "auraMods": {
+          "lifesteal": 0.18
+        }
       },
       {
         "id": "wk_mortal_strike",
@@ -2183,7 +2756,9 @@
         "unlockStar": 3,
         "target": "self",
         "trigger": "mortal_strike",
-        "statMods": { "critMult": 0.4 }
+        "statMods": {
+          "critMult": 0.4
+        }
       },
       {
         "id": "wk_bone_guard",
@@ -2193,7 +2768,10 @@
         "unlockLevel": 50,
         "unlockStar": 4,
         "target": "self",
-        "statMods": { "hpPct": 0.2, "defPct": 0.2 }
+        "statMods": {
+          "hpPct": 0.2,
+          "defPct": 0.2
+        }
       },
       {
         "id": "wk_reincarnation",
@@ -2203,8 +2781,18 @@
         "unlockLevel": 70,
         "unlockStar": 5,
         "target": "self",
-        "trigger": "reincarnation"
+        "trigger": "reincarnation",
+        "vfxId": "reincarnation"
       }
-    ]
+    ],
+    "primaryAttr": "str",
+    "dotaAttrs": {
+      "str": 22,
+      "agi": 16,
+      "int": 18,
+      "strGain": 3.2,
+      "agiGain": 1.7,
+      "intGain": 1.6
+    }
   }
 ]

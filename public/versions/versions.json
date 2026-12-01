@@ -1,0 +1,31 @@
+{
+  "project": "Ancient Clash: AFK",
+  "current": "v0.1.0",
+  "versions": [
+    {
+      "version": "v0.1.0",
+      "date": "2026-12-01",
+      "commit": "5e046a6",
+      "tag": "v0.1.0",
+      "title": "First Playable Baseline",
+      "path": "./v0.1.0/index.html",
+      "summary": "Initial modular Vite + TypeScript release with 30 Dota-inspired units, tick-based 5v5 arena, AFK bounty chest, summon/pity/exchange ladder, and responsive mobile + desktop UI.",
+      "highlights": [
+        "30 units (6 R, 10 SR, 8 SSR, 6 UR) with data-driven skills & unlock thresholds",
+        "Deterministic 100ms-tick 5v5 Canvas arena with 1x/2x speed & telemetry",
+        "AFK elapsed-time rewards (12h cap), localStorage persistence, safe reset",
+        "Summon pity (10/30/80), ★5 overflow shards, editable 100/10/10 exchange ladder"
+      ],
+      "metrics": {
+        "tests": "18 passed (5 files)",
+        "jsBundleKb": 130.55,
+        "cssBundleKb": 15.31
+      },
+      "screenshots": [
+        { "label": "Desktop Battle Arena", "src": "./v0.1.0/screenshots/desktop-battle.png" },
+        { "label": "Mobile Squad Formation", "src": "./v0.1.0/screenshots/mobile-squad.png" },
+        { "label": "Mobile Balance Config", "src": "./v0.1.0/screenshots/mobile-config.png" }
+      ]
+    }
+  ]
+}

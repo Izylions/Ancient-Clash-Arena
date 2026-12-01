@@ -79,6 +79,12 @@ const saveBadge = document.createElement('span');
 saveBadge.className = 'save-indicator';
 saveBadge.textContent = 'Saved';
 
+const historyLink = document.createElement('a');
+historyLink.className = 'history-link';
+historyLink.href = './versions/';
+historyLink.textContent = 'History · v0.1.0';
+historyLink.title = 'Open Chronological Version History & Side-by-Side Comparator';
+
 resourceStrip.append(
   goldPill.pill,
   xpPill.pill,
@@ -86,6 +92,7 @@ resourceStrip.append(
   shardsPill.pill,
   stagePill.pill,
   saveBadge,
+  historyLink,
 );
 headerInner.append(brandBlock, resourceStrip);
 topHeader.appendChild(headerInner);

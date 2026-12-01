@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B1120" />
+    <title>Ancient Clash: AFK — Chronological Version History &amp; Comparator</title>
+    <style>
+      :root {
+        --bg-void: #0b1120;
+        --bg-slate: #0f172a;
+        --bg-card: #18181b;
+        --bg-elevated: #1e293b;
+        --border-stone: #334155;
+        --border-bright: #475569;
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent-gold: #f59e0b;
+        --accent-gold-bright: #fbbf24;
+        --accent-emerald: #10b981;
+        --accent-arcane: #6366f1;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: radial-gradient(circle at 20% 0%, #172554 0%, #0b1120 48%, #090d16 100%);
+        color: var(--text-primary);
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        line-height: 1.45;
+        min-height: 100vh;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      select:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent-gold-bright);
+        outline-offset: 2px;
+      }
+
+      .top-bar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(11, 17, 32, 0.94);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-stone);
+      }
+
+      .top-inner {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .crest {
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        background: linear-gradient(135deg, #10b981 0%, #0f172a 50%, #f43f5e 100%);
+        border: 1px solid var(--accent-gold);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 14px;
+        color: #fde68a;
+      }
+
+      .title {
+        margin: 0;
+        font-size: 1.08rem;
+        font-weight: 700;
+      }
+
+      .subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 6px 13px;
+        border-radius: 7px;
+        border: 1px solid var(--border-bright);
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        font-size: 0.84rem;
+        font-weight: 600;
+      }
+
+      .btn:hover {
+        background: #273549;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+        border-color: var(--accent-gold);
+        color: #fffbeb;
+      }
+
+      .btn-emerald {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        border-color: var(--accent-emerald);
+        color: #ecfdf5;
+      }
+
+      .btn-active {
+        border-color: var(--accent-gold-bright);
+        background: rgba(245, 158, 11, 0.16);
+        color: #fde68a;
+      }
+
+      .btn-sm {
+        min-height: 30px;
+        padding: 4px 10px;
+        font-size: 0.78rem;
+      }
+
+      .container {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .panel {
+        background: linear-gradient(180deg, rgba(24, 24, 27, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+        border: 1px solid var(--border-stone);
+        border-radius: 10px;
+        padding: 14px;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      }
+
+      .panel-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(51, 65, 85, 0.65);
+      }
+
+      .panel-title {
+        margin: 0;
+        font-size: 1.02rem;
+        font-weight: 700;
+      }
+
+      .controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .compare-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      @media (min-width: 980px) {
+        .compare-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .pane-card {
+        background: var(--bg-slate);
+        border: 1px solid var(--border-stone);
+        border-radius: 9px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .pane-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .pane-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--accent-gold-bright);
+      }
+
+      .pane-select {
+        flex: 1;
+        min-width: 170px;
+        background: #090e1a;
+        border: 1px solid var(--border-stone);
+        border-radius: 6px;
+        padding: 6px 9px;
+        font-size: 0.84rem;
+      }
+
+      .frame-stage {
+        width: 100%;
+        background: #070b14;
+        border: 1px solid var(--border-stone);
+        border-radius: 7px;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        padding: 0;
+      }
+
+      .frame-stage iframe {
+        width: 100%;
+        height: 580px;
+        border: 0;
+        background: #0b1120;
+      }
+
+      .frame-stage.mobile-mode {
+        padding: 12px;
+        background: repeating-linear-gradient(
+          -45deg,
+          #090e1a,
+          #090e1a 10px,
+          #0f172a 10px,
+          #0f172a 20px
+        );
+      }
+
+      .frame-stage.mobile-mode iframe {
+        width: 390px;
+        max-width: 100%;
+        height: 700px;
+        border: 2px solid var(--border-bright);
+        border-radius: 14px;
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+      }
+
+      .timeline-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .version-card {
+        background: var(--bg-slate);
+        border: 1px solid var(--border-stone);
+        border-left: 4px solid var(--accent-gold);
+        border-radius: 8px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .version-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .version-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        border: 1px solid var(--border-bright);
+        background: var(--bg-elevated);
+      }
+
+      .badge-ver {
+        background: #451a03;
+        border-color: var(--accent-gold);
+        color: #fde68a;
+      }
+
+      .badge-commit {
+        background: #1e1b4b;
+        border-color: var(--accent-arcane);
+        color: #c7d2fe;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .highlights {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--text-secondary);
+        font-size: 0.86rem;
+      }
+
+      .metrics-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .shot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 10px;
+      }
+
+      .shot-btn {
+        background: #090e1a;
+        border: 1px solid var(--border-stone);
+        border-radius: 7px;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        text-align: left;
+      }
+
+      .shot-btn:hover {
+        border-color: var(--accent-gold);
+      }
+
+      .shot-btn img {
+        width: 100%;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 4px;
+        display: block;
+      }
+
+      .shot-caption {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(2, 6, 23, 0.88);
+        backdrop-filter: blur(4px);
+        display: grid;
+        place-items: center;
+        padding: 18px;
+      }
+
+      .lightbox-inner {
+        max-width: min(1100px, 100%);
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .lightbox-inner img {
+        max-width: 100%;
+        max-height: 80vh;
+        border-radius: 8px;
+        border: 1px solid var(--border-bright);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top-bar">
+      <div class="top-inner">
+        <div class="brand">
+          <div class="crest">AC</div>
+          <div>
+            <h1 class="title">Ancient Clash: AFK — Version History &amp; Comparator</h1>
+            <div class="subtitle">Chronological playable archive for side-by-side UI &amp; gameplay comparison</div>
+          </div>
+        </div>
+        <div class="controls-row">
+          <a class="btn btn-emerald" href="../index.html">Back to Latest Game</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="panel" aria-labelledby="compare-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="compare-heading" class="panel-title">Side-by-Side Live Comparator</h2>
+            <div class="subtitle">Compare the starting baseline (v0.1.0) against the latest live build or any archived milestone</div>
+          </div>
+          <div class="controls-row">
+            <button id="mode-desktop" type="button" class="btn btn-sm btn-active">Desktop Split</button>
+            <button id="mode-mobile" type="button" class="btn btn-sm">Mobile Split (390px)</button>
+            <button id="reload-panes" type="button" class="btn btn-sm">Reload Panes</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="pane-card">
+            <div class="pane-toolbar">
+              <span class="pane-label">Left Pane (Baseline)</span>
+              <select id="left-select" class="pane-select" aria-label="Left comparator version"></select>
+              <a id="left-open" class="btn btn-sm" href="./v0.1.0/index.html" target="_blank" rel="noopener">Open Fullscreen</a>
+            </div>
+            <div id="left-stage" class="frame-stage">
+              <iframe id="left-frame" title="Left Version Preview" src="./v0.1.0/index.html"></iframe>
+            </div>
+          </div>
+
+          <div class="pane-card">
+            <div class="pane-toolbar">
+              <span class="pane-label">Right Pane (Current / Target)</span>
+              <select id="right-select" class="pane-select" aria-label="Right comparator version"></select>
+              <a id="right-open" class="btn btn-sm" href="../index.html" target="_blank" rel="noopener">Open Fullscreen</a>
+            </div>
+            <div id="right-stage" class="frame-stage">
+              <iframe id="right-frame" title="Right Version Preview" src="../index.html"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="timeline-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="timeline-heading" class="panel-title">Chronological Release Timeline</h2>
+            <div id="timeline-subtitle" class="subtitle">Loading archived milestones...</div>
+          </div>
+          <button id="order-toggle" type="button" class="btn btn-sm">Order: Oldest First</button>
+        </div>
+        <div id="timeline-list" class="timeline-list"></div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const leftSelect = document.getElementById('left-select');
+        const rightSelect = document.getElementById('right-select');
+        const leftFrame = document.getElementById('left-frame');
+        const rightFrame = document.getElementById('right-frame');
+        const leftOpen = document.getElementById('left-open');
+        const rightOpen = document.getElementById('right-open');
+        const leftStage = document.getElementById('left-stage');
+        const rightStage = document.getElementById('right-stage');
+        const modeDesktopBtn = document.getElementById('mode-desktop');
+        const modeMobileBtn = document.getElementById('mode-mobile');
+        const reloadBtn = document.getElementById('reload-panes');
+        const orderToggleBtn = document.getElementById('order-toggle');
+        const timelineList = document.getElementById('timeline-list');
+        const timelineSubtitle = document.getElementById('timeline-subtitle');
+
+        let oldestFirst = true;
+        let manifestVersions = [];
+
+        function setPaneSource(side, path) {
+          const frame = side === 'left' ? leftFrame : rightFrame;
+          const openLink = side === 'left' ? leftOpen : rightOpen;
+          const select = side === 'left' ? leftSelect : rightSelect;
+          frame.src = path;
+          openLink.href = path;
+          select.value = path;
+        }
+
+        function openLightbox(src, caption) {
+          const overlay = document.createElement('div');
+          overlay.className = 'lightbox';
+          overlay.setAttribute('role', 'dialog');
+          overlay.setAttribute('aria-modal', 'true');
+
+          const inner = document.createElement('div');
+          inner.className = 'lightbox-inner';
+
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = caption;
+
+          const bar = document.createElement('div');
+          bar.className = 'controls-row';
+          const cap = document.createElement('span');
+          cap.className = 'subtitle';
+          cap.textContent = caption;
+
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.className = 'btn btn-sm';
+          closeBtn.textContent = 'Close';
+          closeBtn.addEventListener('click', () => overlay.remove());
+
+          bar.append(cap, closeBtn);
+          inner.append(img, bar);
+          overlay.appendChild(inner);
+          overlay.addEventListener('click', (ev) => {
+            if (ev.target === overlay) overlay.remove();
+          });
+          document.body.appendChild(overlay);
+          closeBtn.focus();
+        }
+
+        function renderTimeline() {
+          const ordered = oldestFirst ? [...manifestVersions] : [...manifestVersions].reverse();
+          timelineSubtitle.textContent =
+            ordered.length + ' milestone' + (ordered.length === 1 ? '' : 's') + ' recorded';
+
+          timelineList.replaceChildren();
+          for (const item of ordered) {
+            const card = document.createElement('article');
+            card.className = 'version-card';
+
+            const top = document.createElement('div');
+            top.className = 'version-top';
+
+            const heading = document.createElement('div');
+            heading.className = 'version-heading';
+
+            const verBadge = document.createElement('span');
+            verBadge.className = 'badge badge-ver tabular-nums';
+            verBadge.textContent = item.version;
+
+            const dateBadge = document.createElement('span');
+            dateBadge.className = 'badge tabular-nums';
+            dateBadge.textContent = item.date;
+
+            const commitBadge = document.createElement('span');
+            commitBadge.className = 'badge badge-commit';
+            commitBadge.textContent = item.commit;
+
+            const nameEl = document.createElement('strong');
+            nameEl.textContent = item.title;
+
+            heading.append(verBadge, dateBadge, commitBadge, nameEl);
+
+            const actions = document.createElement('div');
+            actions.className = 'controls-row';
+
+            const loadLeft = document.createElement('button');
+            loadLeft.type = 'button';
+            loadLeft.className = 'btn btn-sm';
+            loadLeft.textContent = 'Load Left';
+            loadLeft.addEventListener('click', () => setPaneSource('left', item.path));
+
+            const loadRight = document.createElement('button');
+            loadRight.type = 'button';
+            loadRight.className = 'btn btn-sm';
+            loadRight.textContent = 'Load Right';
+            loadRight.addEventListener('click', () => setPaneSource('right', item.path));
+
+            const playBtn = document.createElement('a');
+            playBtn.className = 'btn btn-sm btn-primary';
+            playBtn.href = item.path;
+            playBtn.target = '_blank';
+            playBtn.rel = 'noopener';
+            playBtn.textContent = 'Play ' + item.version;
+
+            actions.append(loadLeft, loadRight, playBtn);
+            top.append(heading, actions);
+
+            const summary = document.createElement('div');
+            summary.className = 'subtitle';
+            summary.style.fontSize = '0.88rem';
+            summary.style.color = '#e2e8f0';
+            summary.textContent = item.summary;
+
+            const ul = document.createElement('ul');
+            ul.className = 'highlights';
+            for (const line of item.highlights || []) {
+              const li = document.createElement('li');
+              li.textContent = line;
+              ul.appendChild(li);
+            }
+
+            const metrics = document.createElement('div');
+            metrics.className = 'metrics-row tabular-nums';
+            if (item.metrics) {
+              const m1 = document.createElement('span');
+              m1.textContent = 'Tests: ' + item.metrics.tests;
+              const m2 = document.createElement('span');
+              m2.textContent = 'JS: ' + item.metrics.jsBundleKb + ' kB';
+              const m3 = document.createElement('span');
+              m3.textContent = 'CSS: ' + item.metrics.cssBundleKb + ' kB';
+              metrics.append(m1, m2, m3);
+            }
+
+            card.append(top, summary, ul, metrics);
+
+            if (Array.isArray(item.screenshots) && item.screenshots.length > 0) {
+              const shotGrid = document.createElement('div');
+              shotGrid.className = 'shot-grid';
+              for (const shot of item.screenshots) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'shot-btn';
+                const img = document.createElement('img');
+                img.src = shot.src;
+                img.alt = item.version + ' — ' + shot.label;
+                img.loading = 'lazy';
+                const cap = document.createElement('span');
+                cap.className = 'shot-caption';
+                cap.textContent = shot.label;
+                btn.append(img, cap);
+                btn.addEventListener('click', () =>
+                  openLightbox(shot.src, item.version + ' — ' + shot.label),
+                );
+                shotGrid.appendChild(btn);
+              }
+              card.appendChild(shotGrid);
+            }
+
+            timelineList.appendChild(card);
+          }
+        }
+
+        function populateSelectors() {
+          const options = [
+            { label: 'Latest Live Build (main)', path: '../index.html' },
+            ...manifestVersions.map((v) => ({
+              label: v.version + ' — ' + v.title + ' (' + v.date + ')',
+              path: v.path,
+            })),
+          ];
+
+          for (const sel of [leftSelect, rightSelect]) {
+            sel.replaceChildren();
+            for (const optData of options) {
+              const opt = document.createElement('option');
+              opt.value = optData.path;
+              opt.textContent = optData.label;
+              sel.appendChild(opt);
+            }
+          }
+
+          const baselinePath = manifestVersions[0] ? manifestVersions[0].path : './v0.1.0/index.html';
+          setPaneSource('left', baselinePath);
+          setPaneSource('right', '../index.html');
+        }
+
+        leftSelect.addEventListener('change', () => setPaneSource('left', leftSelect.value));
+        rightSelect.addEventListener('change', () => setPaneSource('right', rightSelect.value));
+
+        modeDesktopBtn.addEventListener('click', () => {
+          leftStage.classList.remove('mobile-mode');
+          rightStage.classList.remove('mobile-mode');
+          modeDesktopBtn.classList.add('btn-active');
+          modeMobileBtn.classList.remove('btn-active');
+        });
+
+        modeMobileBtn.addEventListener('click', () => {
+          leftStage.classList.add('mobile-mode');
+          rightStage.classList.add('mobile-mode');
+          modeMobileBtn.classList.add('btn-active');
+          modeDesktopBtn.classList.remove('btn-active');
+        });
+
+        reloadBtn.addEventListener('click', () => {
+          leftFrame.src = leftFrame.src;
+          rightFrame.src = rightFrame.src;
+        });
+
+        orderToggleBtn.addEventListener('click', () => {
+          oldestFirst = !oldestFirst;
+          orderToggleBtn.textContent = oldestFirst ? 'Order: Oldest First' : 'Order: Newest First';
+          renderTimeline();
+        });
+
+        fetch('./versions.json')
+          .then((res) => res.json())
+          .then((data) => {
+            manifestVersions = Array.isArray(data.versions) ? data.versions : [];
+            populateSelectors();
+            renderTimeline();
+          })
+          .catch(() => {
+            timelineSubtitle.textContent = 'Could not load versions.json';
+          });
+      })();
+    </script>
+  </body>
+</html>

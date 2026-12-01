@@ -60,3 +60,16 @@ npm run build
 2. In your GitHub repository settings, go to **Settings -> Pages** and set **Source** to **GitHub Actions**.
 3. Pushing to `main` triggers `.github/workflows/deploy.yml`, which runs `npm run typecheck`, `npm test`, `npm run build`, and deploys `dist/` to GitHub Pages.
 4. For manual static hosting, build with `npm run build` and upload the `dist/` directory (`vite.config.ts` uses `base: './'`).
+
+## Version History & Side-by-Side Comparison
+
+- **Changelog**: [`CHANGELOG.md`](CHANGELOG.md)
+- **Git Baseline Tag**: `v0.1.0` (frozen branch `archive/v0.1.0`, commit `5e046a6`)
+- **Live Comparator & Timeline**: `./versions/` (hosted at `https://izylions.github.io/Ancient-Clash-Arena/versions/`)
+- **Playable Frozen `v0.1.0`**: `./versions/v0.1.0/` (hosted at `https://izylions.github.io/Ancient-Clash-Arena/versions/v0.1.0/`)
+
+Archive future milestones after running `npm run build`:
+
+```bash
+npm run snapshot -- v0.2.0 "Release Title" "Summary of UI and gameplay updates"
+```

@@ -1,0 +1,471 @@
+{
+  "version": 1,
+  "storageKey": "ancient_clash_afk_save_v1",
+  "squadSize": 5,
+  "frontlineSlots": [0, 1],
+  "backlineSlots": [2, 3, 4],
+  "combat": {
+    "tickMs": 100,
+    "maxDurationSec": 90,
+    "maxEnergy": 100,
+    "energyPerAttack": 18,
+    "energyOnHitTaken": 8,
+    "armorFormulaK": 100,
+    "synergies": {
+      "vanguard": {
+        "id": "vanguard",
+        "name": "Iron Vanguard",
+        "description": "2+ Tanks: +14% DEF and +10% Max HP to all allies.",
+        "bonus": { "defPct": 0.14, "hpPct": 0.1 }
+      },
+      "arcane_tempo": {
+        "id": "arcane_tempo",
+        "name": "Arcane Tempo",
+        "description": "2+ Support or Control: +18% Energy Gain to all allies.",
+        "bonus": { "energyGain": 0.18 }
+      },
+      "sustaining_grace": {
+        "id": "sustaining_grace",
+        "name": "Sustaining Grace",
+        "description": "Tank + Healer: +15% Heal Power and +8% Max HP to all allies.",
+        "bonus": { "healPower": 0.15, "hpPct": 0.08 }
+      },
+      "arcane_barrage": {
+        "id": "arcane_barrage",
+        "name": "Spellstorm Barrage",
+        "description": "2+ AoE Casters: +14% Skill Damage to all allies.",
+        "bonus": { "skillPower": 0.14 }
+      },
+      "precision_core": {
+        "id": "precision_core",
+        "name": "Precision Core",
+        "description": "2+ DPS: +10% Crit Chance and +15% Crit Damage to all allies.",
+        "bonus": { "critChance": 0.1, "critMult": 0.15 }
+      },
+      "tactical_balance": {
+        "id": "tactical_balance",
+        "name": "Five-Role Discipline",
+        "description": "4+ Distinct Roles: +12% ATK, +12% HP, and +10% SPD.",
+        "bonus": { "atkPct": 0.12, "hpPct": 0.12, "spdPct": 0.1 }
+      }
+    }
+  },
+  "progression": {
+    "maxLevel": 100,
+    "maxStar": 5,
+    "levelCapByStar": {
+      "1": 30,
+      "2": 45,
+      "3": 65,
+      "4": 85,
+      "5": 100
+    },
+    "levelGrowthPerLevel": {
+      "hp": 0.075,
+      "atk": 0.065,
+      "def": 0.055,
+      "spd": 0.004
+    },
+    "starMultipliers": {
+      "1": 1.0,
+      "2": 1.24,
+      "3": 1.54,
+      "4": 1.92,
+      "5": 2.38
+    },
+    "powerSpikeModifiers": {
+      "fodder": { "early": 1.0, "mid": 0.95, "late": 0.9 },
+      "early": { "early": 1.1, "mid": 1.04, "late": 1.0 },
+      "mid": { "early": 0.98, "mid": 1.08, "late": 1.05 },
+      "late": { "early": 0.92, "mid": 1.03, "late": 1.14 }
+    },
+    "copiesToAscend": {
+      "2": 2,
+      "3": 4,
+      "4": 8,
+      "5": 14
+    },
+    "levelUpCost": {
+      "baseGold": 60,
+      "goldGrowth": 1.13,
+      "baseXp": 40,
+      "xpGrowth": 1.14
+    }
+  },
+  "summon": {
+    "ticketCostSingle": 1,
+    "ticketCostTen": 10,
+    "goldPerTicket": 250,
+    "rates": {
+      "R": 0.6,
+      "SR": 0.28,
+      "SSR": 0.095,
+      "UR": 0.025
+    },
+    "pity": {
+      "srOrHigherEvery": 10,
+      "ssrPityThreshold": 30,
+      "urPityThreshold": 80
+    },
+    "overflowShardsByRarity": {
+      "R": 10,
+      "SR": 45,
+      "SSR": 180,
+      "UR": 600
+    }
+  },
+  "exchange": {
+    "ladder": {
+      "R_TO_SR": { "from": "R", "to": "SR", "cost": 100, "output": 1 },
+      "SR_TO_SSR": { "from": "SR", "to": "SSR", "cost": 10, "output": 1 },
+      "SSR_TO_UR": { "from": "SSR", "to": "UR", "cost": 10, "output": 1 }
+    },
+    "shardShop": {
+      "SR": 150,
+      "SSR": 600,
+      "UR": 2000,
+      "TICKET": 80
+    }
+  },
+  "afk": {
+    "maxOfflineHours": 12,
+    "baseGoldPerMinute": 42,
+    "goldPerStage": 16,
+    "baseXpPerMinute": 34,
+    "xpPerStage": 13,
+    "ticketEveryMinutesBase": 25,
+    "ticketMinIntervalMinutes": 8,
+    "shardPerHourBase": 12,
+    "shardPerHourPerStage": 3
+  },
+  "starter": {
+    "ownedUnits": ["axe", "melee_creep", "ogre_magi", "crystal_maiden", "dazzle", "ranged_creep"],
+    "squad": ["axe", "melee_creep", "ogre_magi", "crystal_maiden", "dazzle"],
+    "gold": 1200,
+    "xp": 800,
+    "tickets": 15,
+    "shards": 100
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "name": "Radiant Safe Lane",
+      "zone": "Lane Skirmish",
+      "enemies": [
+        { "unitId": "melee_creep", "level": 1, "star": 1 },
+        { "unitId": "melee_creep", "level": 1, "star": 1 },
+        { "unitId": "ranged_creep", "level": 1, "star": 1 },
+        { "unitId": "ranged_creep", "level": 1, "star": 1 },
+        { "unitId": "siege_cart", "level": 1, "star": 1 }
+      ],
+      "firstClearGold": 250,
+      "firstClearTickets": 2,
+      "clearGold": 90,
+      "clearXp": 65
+    },
+    {
+      "stage": 2,
+      "name": "Small Camp Ambush",
+      "zone": "Jungle Edge",
+      "enemies": [
+        { "unitId": "melee_creep", "level": 3, "star": 1 },
+        { "unitId": "alpha_wolf", "level": 3, "star": 1 },
+        { "unitId": "ranged_creep", "level": 3, "star": 1 },
+        { "unitId": "ranged_creep", "level": 3, "star": 1 },
+        { "unitId": "siege_cart", "level": 3, "star": 1 }
+      ],
+      "firstClearGold": 320,
+      "firstClearTickets": 2,
+      "clearGold": 115,
+      "clearXp": 85
+    },
+    {
+      "stage": 3,
+      "name": "Wolf Pack Den",
+      "zone": "Medium Camp",
+      "enemies": [
+        { "unitId": "centaur_brute", "level": 5, "star": 1 },
+        { "unitId": "alpha_wolf", "level": 5, "star": 1 },
+        { "unitId": "alpha_wolf", "level": 5, "star": 1 },
+        { "unitId": "ranged_creep", "level": 5, "star": 1 },
+        { "unitId": "siege_cart", "level": 5, "star": 1 }
+      ],
+      "firstClearGold": 400,
+      "firstClearTickets": 2,
+      "clearGold": 140,
+      "clearXp": 105
+    },
+    {
+      "stage": 4,
+      "name": "Centaur Stomping Ground",
+      "zone": "Large Camp",
+      "enemies": [
+        { "unitId": "centaur_brute", "level": 8, "star": 1 },
+        { "unitId": "centaur_brute", "level": 8, "star": 1 },
+        { "unitId": "alpha_wolf", "level": 8, "star": 1 },
+        { "unitId": "ranged_creep", "level": 8, "star": 1 },
+        { "unitId": "siege_cart", "level": 8, "star": 1 }
+      ],
+      "firstClearGold": 480,
+      "firstClearTickets": 3,
+      "clearGold": 170,
+      "clearXp": 125
+    },
+    {
+      "stage": 5,
+      "name": "Ancient Granite Altar",
+      "zone": "Ancient Camp",
+      "enemies": [
+        { "unitId": "ancient_golem", "level": 11, "star": 2 },
+        { "unitId": "centaur_brute", "level": 11, "star": 1 },
+        { "unitId": "alpha_wolf", "level": 11, "star": 2 },
+        { "unitId": "siege_cart", "level": 11, "star": 2 },
+        { "unitId": "ogre_magi", "level": 11, "star": 1 }
+      ],
+      "firstClearGold": 600,
+      "firstClearTickets": 5,
+      "clearGold": 210,
+      "clearXp": 155
+    },
+    {
+      "stage": 6,
+      "name": "River Bounty Rune",
+      "zone": "River Crossing",
+      "enemies": [
+        { "unitId": "axe", "level": 14, "star": 2 },
+        { "unitId": "ancient_golem", "level": 14, "star": 2 },
+        { "unitId": "crystal_maiden", "level": 14, "star": 1 },
+        { "unitId": "lina", "level": 14, "star": 1 },
+        { "unitId": "witch_doctor", "level": 14, "star": 1 }
+      ],
+      "firstClearGold": 720,
+      "firstClearTickets": 3,
+      "clearGold": 250,
+      "clearXp": 185
+    },
+    {
+      "stage": 7,
+      "name": "Frostfire Ridge",
+      "zone": "Mid River",
+      "enemies": [
+        { "unitId": "centaur_warrunner", "level": 18, "star": 2 },
+        { "unitId": "mars", "level": 18, "star": 2 },
+        { "unitId": "jakiro", "level": 18, "star": 2 },
+        { "unitId": "crystal_maiden", "level": 18, "star": 2 },
+        { "unitId": "dazzle", "level": 18, "star": 2 }
+      ],
+      "firstClearGold": 850,
+      "firstClearTickets": 3,
+      "clearGold": 295,
+      "clearXp": 220
+    },
+    {
+      "stage": 8,
+      "name": "Dire Watchtower",
+      "zone": "Dire Outpost",
+      "enemies": [
+        { "unitId": "abaddon", "level": 22, "star": 2 },
+        { "unitId": "axe", "level": 22, "star": 2 },
+        { "unitId": "lina", "level": 22, "star": 2 },
+        { "unitId": "witch_doctor", "level": 22, "star": 2 },
+        { "unitId": "jakiro", "level": 22, "star": 2 }
+      ],
+      "firstClearGold": 1000,
+      "firstClearTickets": 4,
+      "clearGold": 345,
+      "clearXp": 260
+    },
+    {
+      "stage": 9,
+      "name": "Shattered Barracks",
+      "zone": "Dire Tier-2",
+      "enemies": [
+        { "unitId": "tidehunter", "level": 26, "star": 2 },
+        { "unitId": "centaur_warrunner", "level": 26, "star": 2 },
+        { "unitId": "sniper", "level": 26, "star": 2 },
+        { "unitId": "omniknight", "level": 26, "star": 2 },
+        { "unitId": "crystal_maiden", "level": 26, "star": 3 }
+      ],
+      "firstClearGold": 1200,
+      "firstClearTickets": 4,
+      "clearGold": 400,
+      "clearXp": 300
+    },
+    {
+      "stage": 10,
+      "name": "Roshan's Cavern Gate",
+      "zone": "Roshan Pit",
+      "enemies": [
+        { "unitId": "mars", "level": 31, "star": 3 },
+        { "unitId": "magnus", "level": 31, "star": 2 },
+        { "unitId": "juggernaut", "level": 31, "star": 2 },
+        { "unitId": "luna", "level": 31, "star": 2 },
+        { "unitId": "dazzle", "level": 31, "star": 3 }
+      ],
+      "firstClearGold": 1500,
+      "firstClearTickets": 6,
+      "clearGold": 470,
+      "clearXp": 350
+    },
+    {
+      "stage": 11,
+      "name": "Plague Bastion",
+      "zone": "Deep Jungle",
+      "enemies": [
+        { "unitId": "tidehunter", "level": 36, "star": 3 },
+        { "unitId": "abaddon", "level": 36, "star": 3 },
+        { "unitId": "necrophos", "level": 36, "star": 2 },
+        { "unitId": "witch_doctor", "level": 36, "star": 3 },
+        { "unitId": "sniper", "level": 36, "star": 3 }
+      ],
+      "firstClearGold": 1750,
+      "firstClearTickets": 4,
+      "clearGold": 540,
+      "clearXp": 400
+    },
+    {
+      "stage": 12,
+      "name": "Silvermoon Shrine",
+      "zone": "Ancient Path",
+      "enemies": [
+        { "unitId": "omniknight", "level": 41, "star": 3 },
+        { "unitId": "magnus", "level": 41, "star": 3 },
+        { "unitId": "luna", "level": 41, "star": 3 },
+        { "unitId": "enigma", "level": 41, "star": 2 },
+        { "unitId": "lina", "level": 41, "star": 3 }
+      ],
+      "firstClearGold": 2050,
+      "firstClearTickets": 4,
+      "clearGold": 620,
+      "clearXp": 460
+    },
+    {
+      "stage": 13,
+      "name": "Singularity Bridge",
+      "zone": "High Ground",
+      "enemies": [
+        { "unitId": "tidehunter", "level": 47, "star": 3 },
+        { "unitId": "juggernaut", "level": 47, "star": 3 },
+        { "unitId": "enigma", "level": 47, "star": 3 },
+        { "unitId": "necrophos", "level": 47, "star": 3 },
+        { "unitId": "omniknight", "level": 47, "star": 3 }
+      ],
+      "firstClearGold": 2400,
+      "firstClearTickets": 5,
+      "clearGold": 710,
+      "clearXp": 530
+    },
+    {
+      "stage": 14,
+      "name": "Veil of Shadows",
+      "zone": "Dire High Ground",
+      "enemies": [
+        { "unitId": "abaddon", "level": 53, "star": 4 },
+        { "unitId": "phantom_assassin", "level": 53, "star": 2 },
+        { "unitId": "drow_ranger", "level": 53, "star": 2 },
+        { "unitId": "dazzle", "level": 53, "star": 4 },
+        { "unitId": "jakiro", "level": 53, "star": 4 }
+      ],
+      "firstClearGold": 2800,
+      "firstClearTickets": 5,
+      "clearGold": 810,
+      "clearXp": 600
+    },
+    {
+      "stage": 15,
+      "name": "Keen Clockwork Foundry",
+      "zone": "Inner Citadel",
+      "enemies": [
+        { "unitId": "centaur_warrunner", "level": 59, "star": 4 },
+        { "unitId": "magnus", "level": 59, "star": 4 },
+        { "unitId": "tinker", "level": 59, "star": 3 },
+        { "unitId": "sniper", "level": 59, "star": 4 },
+        { "unitId": "omniknight", "level": 59, "star": 4 }
+      ],
+      "firstClearGold": 3300,
+      "firstClearTickets": 8,
+      "clearGold": 920,
+      "clearXp": 680
+    },
+    {
+      "stage": 16,
+      "name": "Chrono Rift",
+      "zone": "Sanctum Rim",
+      "enemies": [
+        { "unitId": "wraith_king", "level": 66, "star": 3 },
+        { "unitId": "faceless_void", "level": 66, "star": 3 },
+        { "unitId": "enigma", "level": 66, "star": 4 },
+        { "unitId": "luna", "level": 66, "star": 4 },
+        { "unitId": "witch_doctor", "level": 66, "star": 4 }
+      ],
+      "firstClearGold": 3900,
+      "firstClearTickets": 6,
+      "clearGold": 1050,
+      "clearXp": 780
+    },
+    {
+      "stage": 17,
+      "name": "Arsenal of the Magus",
+      "zone": "Sanctum Court",
+      "enemies": [
+        { "unitId": "tidehunter", "level": 73, "star": 4 },
+        { "unitId": "mars", "level": 73, "star": 4 },
+        { "unitId": "invoker", "level": 73, "star": 3 },
+        { "unitId": "tinker", "level": 73, "star": 4 },
+        { "unitId": "necrophos", "level": 73, "star": 4 }
+      ],
+      "firstClearGold": 4600,
+      "firstClearTickets": 6,
+      "clearGold": 1200,
+      "clearXp": 890
+    },
+    {
+      "stage": 18,
+      "name": "Bone Throne Bastion",
+      "zone": "Throne Steps",
+      "enemies": [
+        { "unitId": "wraith_king", "level": 80, "star": 4 },
+        { "unitId": "axe", "level": 80, "star": 5 },
+        { "unitId": "phantom_assassin", "level": 80, "star": 4 },
+        { "unitId": "drow_ranger", "level": 80, "star": 4 },
+        { "unitId": "omniknight", "level": 80, "star": 5 }
+      ],
+      "firstClearGold": 5400,
+      "firstClearTickets": 7,
+      "clearGold": 1360,
+      "clearXp": 1010
+    },
+    {
+      "stage": 19,
+      "name": "Twin Ancients Vanguard",
+      "zone": "Inner Sanctum",
+      "enemies": [
+        { "unitId": "wraith_king", "level": 88, "star": 5 },
+        { "unitId": "faceless_void", "level": 88, "star": 4 },
+        { "unitId": "invoker", "level": 88, "star": 4 },
+        { "unitId": "enigma", "level": 88, "star": 5 },
+        { "unitId": "dazzle", "level": 88, "star": 5 }
+      ],
+      "firstClearGold": 6400,
+      "firstClearTickets": 8,
+      "clearGold": 1550,
+      "clearXp": 1150
+    },
+    {
+      "stage": 20,
+      "name": "Heart of the Ancient",
+      "zone": "Ancient Core",
+      "enemies": [
+        { "unitId": "wraith_king", "level": 95, "star": 5 },
+        { "unitId": "faceless_void", "level": 95, "star": 5 },
+        { "unitId": "phantom_assassin", "level": 95, "star": 5 },
+        { "unitId": "invoker", "level": 95, "star": 5 },
+        { "unitId": "drow_ranger", "level": 95, "star": 5 }
+      ],
+      "firstClearGold": 8000,
+      "firstClearTickets": 12,
+      "clearGold": 1800,
+      "clearXp": 1350
+    }
+  ]
+}

@@ -1,0 +1,2210 @@
+[
+  {
+    "id": "melee_creep",
+    "name": "Melee Creep",
+    "title": "Radiant Footman",
+    "rarity": "R",
+    "role": "tank",
+    "range": "melee",
+    "powerSpike": "fodder",
+    "stats": {
+      "hp": 960,
+      "atk": 68,
+      "def": 34,
+      "spd": 95,
+      "critChance": 0.06,
+      "critMult": 1.5,
+      "energyGain": 1.0
+    },
+    "visual": {
+      "silhouette": "creep_soldier",
+      "weapon": "short_blade",
+      "aura": "emerald",
+      "primary": "#10B981",
+      "secondary": "#1E293B",
+      "glow": "#34D399",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "mc_shield_bash",
+        "name": "Lane Guard Bash",
+        "description": "Strikes the front target for 155% ATK and gains a 12% Max HP shield.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "single_enemy",
+        "atkMult": 1.55,
+        "shieldMaxHpPct": 0.12
+      },
+      {
+        "id": "mc_armor_drill",
+        "name": "Barracks Plating",
+        "description": "Passive: +16% Max HP and +15% DEF.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "self",
+        "statMods": { "hpPct": 0.16, "defPct": 0.15 }
+      }
+    ]
+  },
+  {
+    "id": "ranged_creep",
+    "name": "Ranged Creep",
+    "title": "Lane Arcanist",
+    "rarity": "R",
+    "role": "dps",
+    "range": "ranged",
+    "powerSpike": "fodder",
+    "stats": {
+      "hp": 650,
+      "atk": 88,
+      "def": 16,
+      "spd": 104,
+      "critChance": 0.1,
+      "critMult": 1.55,
+      "energyGain": 1.05
+    },
+    "visual": {
+      "silhouette": "creep_mage",
+      "weapon": "arcane_orb",
+      "aura": "slate",
+      "primary": "#38BDF8",
+      "secondary": "#0F766E",
+      "glow": "#6EE7B7",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "rc_mana_bolt",
+        "name": "Mana Bolt",
+        "description": "Fires an arcane bolt at the lowest HP enemy for 185% ATK.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "lowest_hp_enemy",
+        "atkMult": 1.85
+      },
+      {
+        "id": "rc_focus_aura",
+        "name": "Caster Tempo",
+        "description": "Passive: +14% ATK and +10% Energy Gain.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "self",
+        "statMods": { "atkPct": 0.14, "energyGainPct": 0.1 }
+      }
+    ]
+  },
+  {
+    "id": "siege_cart",
+    "name": "Siege Cart",
+    "title": "Iron Ballista",
+    "rarity": "R",
+    "role": "aoe",
+    "range": "ranged",
+    "powerSpike": "fodder",
+    "stats": {
+      "hp": 780,
+      "atk": 92,
+      "def": 26,
+      "spd": 82,
+      "critChance": 0.08,
+      "critMult": 1.5,
+      "energyGain": 0.95
+    },
+    "visual": {
+      "silhouette": "siege_engine",
+      "weapon": "catapult",
+      "aura": "flame",
+      "primary": "#64748B",
+      "secondary": "#B45309",
+      "glow": "#F59E0B",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "sc_shrapnel_shot",
+        "name": "Siege Volley",
+        "description": "Launches boulder shots at 3 enemies for 125% ATK each.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "random_enemies",
+        "targetCount": 3,
+        "atkMult": 1.25
+      },
+      {
+        "id": "sc_fortified_hull",
+        "name": "Fortified Frame",
+        "description": "Passive: -12% damage taken and +10% HP.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "self",
+        "statMods": { "dmgReducePct": 0.12, "hpPct": 0.1 }
+      },
+      {
+        "id": "sc_demolition_shells",
+        "name": "Heavy Shells",
+        "description": "Upgrades Siege Volley to 150% ATK and ignores 25% DEF.",
+        "kind": "active_upgrade",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "random_enemies",
+        "targetCount": 3,
+        "atkMult": 1.5,
+        "ignoreDefPct": 0.25
+      }
+    ]
+  },
+  {
+    "id": "alpha_wolf",
+    "name": "Alpha Wolf",
+    "title": "Jungle Pack Leader",
+    "rarity": "R",
+    "role": "dps",
+    "range": "melee",
+    "powerSpike": "fodder",
+    "stats": {
+      "hp": 740,
+      "atk": 94,
+      "def": 22,
+      "spd": 116,
+      "critChance": 0.16,
+      "critMult": 1.65,
+      "energyGain": 1.05
+    },
+    "visual": {
+      "silhouette": "wolf_beast",
+      "weapon": "claws",
+      "aura": "crimson",
+      "primary": "#94A3B8",
+      "secondary": "#334155",
+      "glow": "#F87171",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "aw_feral_bite",
+        "name": "Feral Rend",
+        "description": "Savagely bites the enemy for 195% ATK with 15% lifesteal.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "single_enemy",
+        "atkMult": 1.95
+      },
+      {
+        "id": "aw_pack_aura",
+        "name": "Packleader Aura",
+        "description": "Aura: Grants all allies +12% ATK.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "auraMods": { "atkPct": 0.12 }
+      },
+      {
+        "id": "aw_critical_fangs",
+        "name": "Critical Fangs",
+        "description": "Passive: +12% Crit Chance and +25% Crit Damage.",
+        "kind": "passive",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "self",
+        "statMods": { "critChance": 0.12, "critMult": 0.25 }
+      }
+    ]
+  },
+  {
+    "id": "centaur_brute",
+    "name": "Centaur Brute",
+    "title": "Large Camp Enforcer",
+    "rarity": "R",
+    "role": "control",
+    "range": "melee",
+    "powerSpike": "fodder",
+    "stats": {
+      "hp": 990,
+      "atk": 76,
+      "def": 32,
+      "spd": 96,
+      "critChance": 0.08,
+      "critMult": 1.5,
+      "energyGain": 1.0
+    },
+    "visual": {
+      "silhouette": "centaur_warrior",
+      "weapon": "halberd",
+      "aura": "nature",
+      "primary": "#059669",
+      "secondary": "#78350F",
+      "glow": "#34D399",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "cb_war_stomp",
+        "name": "War Stomp",
+        "description": "Slams enemy frontline for 135% ATK and stuns for 1.5s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "frontline",
+        "atkMult": 1.35,
+        "stunSec": 1.5
+      },
+      {
+        "id": "cb_cloak_aura",
+        "name": "Cloak Aura",
+        "description": "Aura: Grants all allies +10% DEF.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "auraMods": { "defPct": 0.1 }
+      },
+      {
+        "id": "cb_tremor_stomp",
+        "name": "Tremor Stomp",
+        "description": "Upgrades War Stomp to 165% ATK and 2.1s stun.",
+        "kind": "active_upgrade",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "frontline",
+        "atkMult": 1.65,
+        "stunSec": 2.1
+      }
+    ]
+  },
+  {
+    "id": "ancient_golem",
+    "name": "Ancient Golem",
+    "title": "Granite Sentinel",
+    "rarity": "R",
+    "role": "tank",
+    "range": "melee",
+    "powerSpike": "fodder",
+    "stats": {
+      "hp": 1150,
+      "atk": 66,
+      "def": 42,
+      "spd": 84,
+      "critChance": 0.05,
+      "critMult": 1.5,
+      "energyGain": 0.98
+    },
+    "visual": {
+      "silhouette": "stone_golem",
+      "weapon": "rock_fists",
+      "aura": "slate",
+      "primary": "#475569",
+      "secondary": "#10B981",
+      "glow": "#6EE7B7",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "ag_boulder_toss",
+        "name": "Hurl Boulder",
+        "description": "Hurls granite at the highest-ATK enemy for 165% ATK and 1.4s stun.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "highest_atk_enemy",
+        "atkMult": 1.65,
+        "stunSec": 1.4
+      },
+      {
+        "id": "ag_granite_aura",
+        "name": "Granite Aura",
+        "description": "Aura: Grants all allies +12% Max HP.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "auraMods": { "hpPct": 0.12 }
+      },
+      {
+        "id": "ag_bedrock_shell",
+        "name": "Bedrock Shell",
+        "description": "Passive: +20% DEF and reflects 12% incoming damage.",
+        "kind": "passive",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "self",
+        "statMods": { "defPct": 0.2, "reflectPct": 0.12 }
+      }
+    ]
+  },
+  {
+    "id": "ogre_magi",
+    "name": "Ogre Magi",
+    "title": "Two-Headed Pyromancer",
+    "rarity": "SR",
+    "role": "support",
+    "range": "melee",
+    "powerSpike": "early",
+    "stats": {
+      "hp": 1060,
+      "atk": 84,
+      "def": 32,
+      "spd": 98,
+      "critChance": 0.1,
+      "critMult": 1.55,
+      "energyGain": 1.08
+    },
+    "visual": {
+      "silhouette": "two_headed_mage",
+      "weapon": "club_staff",
+      "aura": "flame",
+      "primary": "#6366F1",
+      "secondary": "#EA580C",
+      "glow": "#A5B4FC",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "om_fireblast",
+        "name": "Fireblast",
+        "description": "Blasts an enemy for 195% ATK and stuns for 1.5s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "single_enemy",
+        "atkMult": 1.95,
+        "stunSec": 1.5
+      },
+      {
+        "id": "om_bloodlust",
+        "name": "Bloodlust",
+        "description": "On cast, surges all allies' SPD by +22% for 5s.",
+        "kind": "cast_rider",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "buff": { "stat": "spdPct", "amount": 0.22, "durationSec": 5 }
+      },
+      {
+        "id": "om_ignite",
+        "name": "Ignite",
+        "description": "On cast, scorches 2 enemies for 95% ATK and -18% SPD for 4s.",
+        "kind": "cast_rider",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "random_enemies",
+        "targetCount": 2,
+        "atkMult": 0.95,
+        "debuff": { "stat": "spdPct", "amount": -0.18, "durationSec": 4 }
+      },
+      {
+        "id": "om_multicast",
+        "name": "Multicast",
+        "description": "Passive: 35% chance on skill cast to multicast Fireblast a second time.",
+        "kind": "passive",
+        "unlockLevel": 40,
+        "unlockStar": 4,
+        "target": "self",
+        "trigger": "multicast",
+        "statMods": { "energyGainPct": 0.12 }
+      }
+    ]
+  },
+  {
+    "id": "crystal_maiden",
+    "name": "Crystal Maiden",
+    "title": "Keeper of Icewrack",
+    "rarity": "SR",
+    "role": "support",
+    "range": "ranged",
+    "powerSpike": "early",
+    "stats": {
+      "hp": 770,
+      "atk": 96,
+      "def": 20,
+      "spd": 104,
+      "critChance": 0.1,
+      "critMult": 1.55,
+      "energyGain": 1.15
+    },
+    "visual": {
+      "silhouette": "frost_sorceress",
+      "weapon": "frost_staff",
+      "aura": "frost",
+      "primary": "#38BDF8",
+      "secondary": "#4F46E5",
+      "glow": "#BAE6FD",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "cm_crystal_nova",
+        "name": "Crystal Nova",
+        "description": "Chills all enemies for 125% ATK and reduces their SPD by 20% for 4s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "all_enemies",
+        "atkMult": 1.25,
+        "debuff": { "stat": "spdPct", "amount": -0.2, "durationSec": 4 }
+      },
+      {
+        "id": "cm_arcane_aura",
+        "name": "Arcane Aura",
+        "description": "Aura: Boosts all allies' Energy Gain by +24%.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "auraMods": { "energyGainPct": 0.24 }
+      },
+      {
+        "id": "cm_frostbite",
+        "name": "Frostbite",
+        "description": "On cast, encases the highest-ATK enemy for 105% ATK and 1.8s stun.",
+        "kind": "cast_rider",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "highest_atk_enemy",
+        "atkMult": 1.05,
+        "stunSec": 1.8
+      },
+      {
+        "id": "cm_freezing_field",
+        "name": "Freezing Field",
+        "description": "Upgrades Crystal Nova to 160% ATK and grants +15% DEF.",
+        "kind": "active_upgrade",
+        "unlockLevel": 40,
+        "unlockStar": 4,
+        "target": "all_enemies",
+        "atkMult": 1.6,
+        "debuff": { "stat": "spdPct", "amount": -0.25, "durationSec": 4 },
+        "statMods": { "defPct": 0.15 }
+      }
+    ]
+  },
+  {
+    "id": "axe",
+    "name": "Axe",
+    "title": "Red Mist Berserker",
+    "rarity": "SR",
+    "role": "tank",
+    "range": "melee",
+    "powerSpike": "early",
+    "stats": {
+      "hp": 1160,
+      "atk": 84,
+      "def": 38,
+      "spd": 102,
+      "critChance": 0.1,
+      "critMult": 1.6,
+      "energyGain": 1.06
+    },
+    "visual": {
+      "silhouette": "berserker_brute",
+      "weapon": "great_axe",
+      "aura": "crimson",
+      "primary": "#DC2626",
+      "secondary": "#4338CA",
+      "glow": "#FCA5A5",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "axe_berserkers_call",
+        "name": "Berserker's Call",
+        "description": "Taunts enemy frontline for 2.6s, boosts own DEF +45% for 4s, and deals 120% ATK.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "frontline",
+        "atkMult": 1.2,
+        "tauntSec": 2.6,
+        "buff": { "stat": "defPct", "amount": 0.45, "durationSec": 4 }
+      },
+      {
+        "id": "axe_counter_helix",
+        "name": "Counter Helix",
+        "description": "Passive: 28% chance when struck to spin and deal 95% ATK to enemy frontline.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "frontline",
+        "trigger": "counter_helix",
+        "statMods": { "hpPct": 0.1 }
+      },
+      {
+        "id": "axe_battle_hunger",
+        "name": "Battle Hunger",
+        "description": "Passive: +16% ATK and +12% Lifesteal.",
+        "kind": "passive",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "self",
+        "statMods": { "atkPct": 0.16, "lifesteal": 0.12 }
+      },
+      {
+        "id": "axe_culling_blade",
+        "name": "Culling Blade",
+        "description": "On cast, executes lowest HP enemy for 165% ATK (240% if under 35% HP).",
+        "kind": "cast_rider",
+        "unlockLevel": 40,
+        "unlockStar": 4,
+        "target": "lowest_hp_enemy",
+        "atkMult": 1.65,
+        "ignoreDefPct": 0.5,
+        "trigger": "execute_bonus"
+      }
+    ]
+  },
+  {
+    "id": "centaur_warrunner",
+    "name": "Centaur Warrunner",
+    "title": "Arena Champion",
+    "rarity": "SR",
+    "role": "tank",
+    "range": "melee",
+    "powerSpike": "early",
+    "stats": {
+      "hp": 1240,
+      "atk": 80,
+      "def": 40,
+      "spd": 96,
+      "critChance": 0.08,
+      "critMult": 1.55,
+      "energyGain": 1.02
+    },
+    "visual": {
+      "silhouette": "centaur_warrior",
+      "weapon": "great_axe",
+      "aura": "slate",
+      "primary": "#4F46E5",
+      "secondary": "#991B1B",
+      "glow": "#818CF8",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "cw_hoof_stomp",
+        "name": "Hoof Stomp",
+        "description": "Crushes enemy frontline for 155% ATK and stuns for 1.8s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "frontline",
+        "atkMult": 1.55,
+        "stunSec": 1.8
+      },
+      {
+        "id": "cw_retaliate",
+        "name": "Retaliate",
+        "description": "Passive: Reflects 20% of incoming damage and adds +15% Max HP.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "self",
+        "statMods": { "reflectPct": 0.2, "hpPct": 0.15 }
+      },
+      {
+        "id": "cw_double_edge",
+        "name": "Double Edge",
+        "description": "On cast, cleaves highest-ATK enemy for 145% ATK.",
+        "kind": "cast_rider",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "highest_atk_enemy",
+        "atkMult": 1.45
+      },
+      {
+        "id": "cw_stampede",
+        "name": "Stampede",
+        "description": "On cast, grants all allies +25% SPD and -15% damage taken for 4s.",
+        "kind": "cast_rider",
+        "unlockLevel": 40,
+        "unlockStar": 4,
+        "target": "all_allies",
+        "buff": { "stat": "dmgReducePct", "amount": 0.15, "durationSec": 4 }
+      }
+    ]
+  },
+  {
+    "id": "witch_doctor",
+    "name": "Witch Doctor",
+    "title": "Voodoo Restorationist",
+    "rarity": "SR",
+    "role": "healer",
+    "range": "ranged",
+    "powerSpike": "early",
+    "stats": {
+      "hp": 810,
+      "atk": 92,
+      "def": 22,
+      "spd": 104,
+      "critChance": 0.1,
+      "critMult": 1.55,
+      "energyGain": 1.12
+    },
+    "visual": {
+      "silhouette": "voodoo_mystic",
+      "weapon": "voodoo_totem",
+      "aura": "arcane",
+      "primary": "#7C3AED",
+      "secondary": "#10B981",
+      "glow": "#C4B5FD",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "wd_paralyzing_cask",
+        "name": "Paralyzing Cask",
+        "description": "Bounces a cursed cask across 3 enemies for 115% ATK and 1.1s stun.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "random_enemies",
+        "targetCount": 3,
+        "atkMult": 1.15,
+        "stunSec": 1.1
+      },
+      {
+        "id": "wd_voodoo_restoration",
+        "name": "Voodoo Restoration",
+        "description": "On cast, heals all allies for 110% ATK.",
+        "kind": "cast_rider",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "healAtkMult": 1.1
+      },
+      {
+        "id": "wd_maledict",
+        "name": "Maledict",
+        "description": "Passive: +16% Heal Power and +14% ATK.",
+        "kind": "passive",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "self",
+        "statMods": { "healBonusPct": 0.16, "atkPct": 0.14 }
+      },
+      {
+        "id": "wd_death_ward",
+        "name": "Death Ward",
+        "description": "Upgrades Cask into a Death Ward barrage: 4 strikes at 120% ATK ignoring 35% DEF.",
+        "kind": "active_upgrade",
+        "unlockLevel": 40,
+        "unlockStar": 4,
+        "target": "random_enemies",
+        "targetCount": 4,
+        "atkMult": 1.2,
+        "ignoreDefPct": 0.35,
+        "stunSec": 1.1
+      }
+    ]
+  },
+  {
+    "id": "dazzle",
+    "name": "Dazzle",
+    "title": "Shadow Priest",
+    "rarity": "SR",
+    "role": "healer",
+    "range": "ranged",
+    "powerSpike": "early",
+    "stats": {
+      "hp": 830,
+      "atk": 90,
+      "def": 24,
+      "spd": 106,
+      "critChance": 0.08,
+      "critMult": 1.5,
+      "energyGain": 1.14
+    },
+    "visual": {
+      "silhouette": "shadow_priest",
+      "weapon": "shadow_wand",
+      "aura": "shadow",
+      "primary": "#EC4899",
+      "secondary": "#6366F1",
+      "glow": "#F472B6",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "dz_shadow_wave",
+        "name": "Shadow Wave",
+        "description": "Heals all allies for 120% ATK and lashes enemy frontline for 110% ATK.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "all_allies",
+        "healAtkMult": 1.2
+      },
+      {
+        "id": "dz_bad_juju",
+        "name": "Bad Juju",
+        "description": "Aura: Grants all allies +14% DEF and +10% Energy Gain.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "auraMods": { "defPct": 0.14, "energyGainPct": 0.1 }
+      },
+      {
+        "id": "dz_poison_touch",
+        "name": "Poison Touch",
+        "description": "On cast, strikes 2 enemies for 95% ATK and reduces DEF by 20% for 4s.",
+        "kind": "cast_rider",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "random_enemies",
+        "targetCount": 2,
+        "atkMult": 0.95,
+        "debuff": { "stat": "defPct", "amount": -0.2, "durationSec": 4 }
+      },
+      {
+        "id": "dz_shallow_grave",
+        "name": "Shallow Grave",
+        "description": "Passive: Once per battle, prevents a lethal blow on an ally and restores 22% HP.",
+        "kind": "passive",
+        "unlockLevel": 40,
+        "unlockStar": 4,
+        "target": "all_allies",
+        "trigger": "shallow_grave",
+        "statMods": { "healBonusPct": 0.18 }
+      }
+    ]
+  },
+  {
+    "id": "lina",
+    "name": "Lina",
+    "title": "Slayer of Ozh",
+    "rarity": "SR",
+    "role": "dps",
+    "range": "ranged",
+    "powerSpike": "early",
+    "stats": {
+      "hp": 745,
+      "atk": 112,
+      "def": 18,
+      "spd": 112,
+      "critChance": 0.16,
+      "critMult": 1.65,
+      "energyGain": 1.08
+    },
+    "visual": {
+      "silhouette": "flame_sorceress",
+      "weapon": "fire_plume",
+      "aura": "flame",
+      "primary": "#F97316",
+      "secondary": "#6366F1",
+      "glow": "#FDBA74",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "lina_laguna_blade",
+        "name": "Laguna Blade",
+        "description": "Searing lightning bolt hits highest-ATK enemy for 250% ATK.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "highest_atk_enemy",
+        "atkMult": 2.5
+      },
+      {
+        "id": "lina_dragon_slave",
+        "name": "Dragon Slave",
+        "description": "On cast, sweeps enemy frontline for 115% ATK.",
+        "kind": "cast_rider",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "frontline",
+        "atkMult": 1.15
+      },
+      {
+        "id": "lina_fiery_soul",
+        "name": "Fiery Soul",
+        "description": "Passive: Each skill cast stacks +14% SPD and +10% ATK (max 3 stacks).",
+        "kind": "passive",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "self",
+        "trigger": "fiery_soul",
+        "statMods": { "critChance": 0.08 }
+      },
+      {
+        "id": "lina_pure_laguna",
+        "name": "Overcharged Laguna",
+        "description": "Upgrades Laguna Blade to 295% ATK and ignores 45% DEF.",
+        "kind": "active_upgrade",
+        "unlockLevel": 40,
+        "unlockStar": 4,
+        "target": "highest_atk_enemy",
+        "atkMult": 2.95,
+        "ignoreDefPct": 0.45
+      }
+    ]
+  },
+  {
+    "id": "jakiro",
+    "name": "Jakiro",
+    "title": "Twin Head Dragon",
+    "rarity": "SR",
+    "role": "aoe",
+    "range": "ranged",
+    "powerSpike": "early",
+    "stats": {
+      "hp": 890,
+      "atk": 98,
+      "def": 26,
+      "spd": 98,
+      "critChance": 0.1,
+      "critMult": 1.55,
+      "energyGain": 1.06
+    },
+    "visual": {
+      "silhouette": "twin_dragon",
+      "weapon": "twin_breath",
+      "aura": "frost",
+      "primary": "#0EA5E9",
+      "secondary": "#EA580C",
+      "glow": "#7DD3FC",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "jk_dual_breath",
+        "name": "Dual Breath",
+        "description": "Bathes all enemies in fire and frost for 130% ATK and -18% SPD for 4s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "all_enemies",
+        "atkMult": 1.3,
+        "debuff": { "stat": "spdPct", "amount": -0.18, "durationSec": 4 }
+      },
+      {
+        "id": "jk_ice_path",
+        "name": "Ice Path",
+        "description": "On cast, freezes enemy frontline for 1.5s.",
+        "kind": "cast_rider",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "frontline",
+        "atkMult": 0.55,
+        "stunSec": 1.5
+      },
+      {
+        "id": "jk_liquid_fire",
+        "name": "Liquid Fire",
+        "description": "Passive: +16% ATK and lowers all enemies' SPD by 8%.",
+        "kind": "passive",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "self",
+        "statMods": { "atkPct": 0.16 },
+        "auraMods": { "enemySpdPct": -0.08 }
+      },
+      {
+        "id": "jk_macropyre",
+        "name": "Macropyre",
+        "description": "Upgrades Dual Breath into Macropyre: 165% ATK to all enemies, ignoring 25% DEF.",
+        "kind": "active_upgrade",
+        "unlockLevel": 40,
+        "unlockStar": 4,
+        "target": "all_enemies",
+        "atkMult": 1.65,
+        "ignoreDefPct": 0.25,
+        "debuff": { "stat": "spdPct", "amount": -0.22, "durationSec": 4 }
+      }
+    ]
+  },
+  {
+    "id": "abaddon",
+    "name": "Abaddon",
+    "title": "Lord of Avernus",
+    "rarity": "SR",
+    "role": "tank",
+    "range": "melee",
+    "powerSpike": "early",
+    "stats": {
+      "hp": 1150,
+      "atk": 82,
+      "def": 37,
+      "spd": 102,
+      "critChance": 0.08,
+      "critMult": 1.55,
+      "energyGain": 1.05
+    },
+    "visual": {
+      "silhouette": "death_knight",
+      "weapon": "runeblade",
+      "aura": "void",
+      "primary": "#0D9488",
+      "secondary": "#4338CA",
+      "glow": "#5EEAD4",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "ab_aphotic_shield",
+        "name": "Aphotic Shield",
+        "description": "Shields lowest HP ally for 24% of Abaddon's Max HP and strikes front enemy for 145% ATK.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "lowest_hp_ally",
+        "shieldMaxHpPct": 0.24
+      },
+      {
+        "id": "ab_mist_coil",
+        "name": "Mist Coil",
+        "description": "On cast, heals lowest HP ally for 130% ATK.",
+        "kind": "cast_rider",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "lowest_hp_ally",
+        "healAtkMult": 1.3
+      },
+      {
+        "id": "ab_curse_of_avernus",
+        "name": "Curse of Avernus",
+        "description": "Aura: Grants all allies +12% SPD and +10% ATK.",
+        "kind": "passive",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "all_allies",
+        "auraMods": { "spdPct": 0.12, "atkPct": 0.1 }
+      },
+      {
+        "id": "ab_borrowed_time",
+        "name": "Borrowed Time",
+        "description": "Passive: Once per battle below 35% HP, restores 32% Max HP and gains +30% Damage Reduction for 4s.",
+        "kind": "passive",
+        "unlockLevel": 40,
+        "unlockStar": 4,
+        "target": "self",
+        "trigger": "borrowed_time",
+        "statMods": { "hpPct": 0.14 }
+      }
+    ]
+  },
+  {
+    "id": "mars",
+    "name": "Mars",
+    "title": "First Son of Heaven",
+    "rarity": "SR",
+    "role": "control",
+    "range": "melee",
+    "powerSpike": "early",
+    "stats": {
+      "hp": 1140,
+      "atk": 88,
+      "def": 38,
+      "spd": 100,
+      "critChance": 0.1,
+      "critMult": 1.6,
+      "energyGain": 1.04
+    },
+    "visual": {
+      "silhouette": "spartan_warlord",
+      "weapon": "spear_shield",
+      "aura": "crimson",
+      "primary": "#B91C1C",
+      "secondary": "#6366F1",
+      "glow": "#FBBF24",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "mars_spear",
+        "name": "Spear of Mars",
+        "description": "Impales highest-ATK enemy for 180% ATK and stuns for 1.8s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "highest_atk_enemy",
+        "atkMult": 1.8,
+        "stunSec": 1.8
+      },
+      {
+        "id": "mars_bulwark",
+        "name": "Bulwark",
+        "description": "Passive: -18% incoming damage and +14% DEF.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "self",
+        "statMods": { "dmgReducePct": 0.18, "defPct": 0.14 }
+      },
+      {
+        "id": "mars_gods_rebuke",
+        "name": "God's Rebuke",
+        "description": "On cast, slams enemy frontline for 135% ATK.",
+        "kind": "cast_rider",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "frontline",
+        "atkMult": 1.35
+      },
+      {
+        "id": "mars_arena_of_blood",
+        "name": "Arena of Blood",
+        "description": "On cast, taunts enemy frontline for 2s and grants allies +15% ATK for 4s.",
+        "kind": "cast_rider",
+        "unlockLevel": 40,
+        "unlockStar": 4,
+        "target": "all_allies",
+        "buff": { "stat": "atkPct", "amount": 0.15, "durationSec": 4 }
+      }
+    ]
+  },
+  {
+    "id": "juggernaut",
+    "name": "Juggernaut",
+    "title": "Masked Isle Duelist",
+    "rarity": "SSR",
+    "role": "dps",
+    "range": "melee",
+    "powerSpike": "mid",
+    "stats": {
+      "hp": 960,
+      "atk": 116,
+      "def": 28,
+      "spd": 120,
+      "critChance": 0.18,
+      "critMult": 1.7,
+      "energyGain": 1.08
+    },
+    "visual": {
+      "silhouette": "samurai_blademaster",
+      "weapon": "katana",
+      "aura": "flame",
+      "primary": "#F59E0B",
+      "secondary": "#991B1B",
+      "glow": "#FDE68A",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "jug_omnislash",
+        "name": "Omnislash",
+        "description": "Dashes through 4 random enemies dealing 85% ATK per slash.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "random_enemies",
+        "targetCount": 4,
+        "atkMult": 0.85
+      },
+      {
+        "id": "jug_blade_dance",
+        "name": "Blade Dance",
+        "description": "Passive: +16% Crit Chance and +25% Crit Damage.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "self",
+        "statMods": { "critChance": 0.16, "critMult": 0.25 }
+      },
+      {
+        "id": "jug_healing_ward",
+        "name": "Healing Ward",
+        "description": "On cast, heals all allies for 10% of their Max HP.",
+        "kind": "cast_rider",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "all_allies",
+        "healMaxHpPct": 0.1
+      },
+      {
+        "id": "jug_blade_fury",
+        "name": "Blade Fury",
+        "description": "Passive: +15% SPD and +12% Lifesteal.",
+        "kind": "passive",
+        "unlockLevel": 45,
+        "unlockStar": 4,
+        "target": "self",
+        "statMods": { "spdPct": 0.15, "lifesteal": 0.12 }
+      },
+      {
+        "id": "jug_swiftslash",
+        "name": "Swiftslash Mastery",
+        "description": "Upgrades Omnislash to 5 slashes at 98% ATK ignoring 30% DEF.",
+        "kind": "active_upgrade",
+        "unlockLevel": 65,
+        "unlockStar": 5,
+        "target": "random_enemies",
+        "targetCount": 5,
+        "atkMult": 0.98,
+        "ignoreDefPct": 0.3
+      }
+    ]
+  },
+  {
+    "id": "omniknight",
+    "name": "Omniknight",
+    "title": "Purist of the Omniscience",
+    "rarity": "SSR",
+    "role": "healer",
+    "range": "melee",
+    "powerSpike": "mid",
+    "stats": {
+      "hp": 1180,
+      "atk": 92,
+      "def": 38,
+      "spd": 100,
+      "critChance": 0.08,
+      "critMult": 1.5,
+      "energyGain": 1.12
+    },
+    "visual": {
+      "silhouette": "holy_paladin",
+      "weapon": "warhammer",
+      "aura": "holy",
+      "primary": "#FBBF24",
+      "secondary": "#1E3A8A",
+      "glow": "#FEF3C7",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "omni_purification",
+        "name": "Purification",
+        "description": "Heals lowest HP ally for 220% ATK and blasts enemy frontline for 115% ATK.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "lowest_hp_ally",
+        "healAtkMult": 2.2
+      },
+      {
+        "id": "omni_repel",
+        "name": "Heavenly Grace",
+        "description": "On cast, grants all allies +20% DEF and +15% ATK for 4s.",
+        "kind": "cast_rider",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "buff": { "stat": "defPct", "amount": 0.2, "durationSec": 4 }
+      },
+      {
+        "id": "omni_degen_aura",
+        "name": "Degen Aura",
+        "description": "Aura: Reduces all enemies' SPD by 12% and grants allies +10% Max HP.",
+        "kind": "passive",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "all_allies",
+        "auraMods": { "enemySpdPct": -0.12, "hpPct": 0.1 }
+      },
+      {
+        "id": "omni_guardian_angel",
+        "name": "Guardian Angel",
+        "description": "On cast, shields all allies for 18% of Omniknight's Max HP.",
+        "kind": "cast_rider",
+        "unlockLevel": 45,
+        "unlockStar": 4,
+        "target": "all_allies",
+        "shieldMaxHpPct": 0.18
+      }
+    ]
+  },
+  {
+    "id": "necrophos",
+    "name": "Necrophos",
+    "title": "Plague Pope",
+    "rarity": "SSR",
+    "role": "aoe",
+    "range": "ranged",
+    "powerSpike": "mid",
+    "stats": {
+      "hp": 960,
+      "atk": 104,
+      "def": 28,
+      "spd": 102,
+      "critChance": 0.1,
+      "critMult": 1.55,
+      "energyGain": 1.12
+    },
+    "visual": {
+      "silhouette": "plague_reaper",
+      "weapon": "scythe",
+      "aura": "emerald",
+      "primary": "#10B981",
+      "secondary": "#D97706",
+      "glow": "#6EE7B7",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "necro_death_pulse",
+        "name": "Death Pulse",
+        "description": "Emits necrotic skulls: deals 120% ATK to all enemies and heals all allies for 85% ATK.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "all_enemies",
+        "atkMult": 1.2
+      },
+      {
+        "id": "necro_pulse_heal",
+        "name": "Soul Mending",
+        "description": "On cast, Death Pulse restores 95% ATK HP to every ally.",
+        "kind": "cast_rider",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "healAtkMult": 0.95
+      },
+      {
+        "id": "necro_heartstopper",
+        "name": "Heartstopper Aura",
+        "description": "Passive: Drains 1.8% Max HP per second from all enemies.",
+        "kind": "passive",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "all_enemies",
+        "trigger": "heartstopper",
+        "statMods": { "hpPct": 0.1 }
+      },
+      {
+        "id": "necro_ghost_shroud",
+        "name": "Ghost Shroud",
+        "description": "Passive: +20% Heal Power and +14% Damage Reduction.",
+        "kind": "passive",
+        "unlockLevel": 45,
+        "unlockStar": 4,
+        "target": "self",
+        "statMods": { "healBonusPct": 0.2, "dmgReducePct": 0.14 }
+      },
+      {
+        "id": "necro_reapers_scythe",
+        "name": "Reaper's Scythe",
+        "description": "On cast, executes lowest HP enemy for 180% ATK (260% under 40% HP) and stuns 1.4s.",
+        "kind": "cast_rider",
+        "unlockLevel": 65,
+        "unlockStar": 5,
+        "target": "lowest_hp_enemy",
+        "atkMult": 1.8,
+        "stunSec": 1.4,
+        "trigger": "execute_bonus"
+      }
+    ]
+  },
+  {
+    "id": "magnus",
+    "name": "Magnus",
+    "title": "Magnoceros Warbringer",
+    "rarity": "SSR",
+    "role": "control",
+    "range": "melee",
+    "powerSpike": "mid",
+    "stats": {
+      "hp": 1190,
+      "atk": 94,
+      "def": 38,
+      "spd": 100,
+      "critChance": 0.1,
+      "critMult": 1.6,
+      "energyGain": 1.06
+    },
+    "visual": {
+      "silhouette": "horn_titan",
+      "weapon": "shockwave_halberd",
+      "aura": "storm",
+      "primary": "#D97706",
+      "secondary": "#1E293B",
+      "glow": "#FCD34D",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "mag_reverse_polarity",
+        "name": "Reverse Polarity",
+        "description": "Pulls and crushes all enemies for 140% ATK and stuns for 1.8s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "all_enemies",
+        "atkMult": 1.4,
+        "stunSec": 1.8
+      },
+      {
+        "id": "mag_empower",
+        "name": "Empower",
+        "description": "Aura: Grants all allies +18% ATK.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "auraMods": { "atkPct": 0.18 }
+      },
+      {
+        "id": "mag_shockwave",
+        "name": "Shockwave",
+        "description": "On cast, blasts enemy frontline for 130% ATK.",
+        "kind": "cast_rider",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "frontline",
+        "atkMult": 1.3
+      },
+      {
+        "id": "mag_skewer",
+        "name": "Horned Skewer",
+        "description": "Upgrades Reverse Polarity to 170% ATK and 2.2s stun; +15% Max HP.",
+        "kind": "active_upgrade",
+        "unlockLevel": 45,
+        "unlockStar": 4,
+        "target": "all_enemies",
+        "atkMult": 1.7,
+        "stunSec": 2.2,
+        "statMods": { "hpPct": 0.15 }
+      }
+    ]
+  },
+  {
+    "id": "tidehunter",
+    "name": "Tidehunter",
+    "title": "Abyssal Leviathan",
+    "rarity": "SSR",
+    "role": "tank",
+    "range": "melee",
+    "powerSpike": "mid",
+    "stats": {
+      "hp": 1340,
+      "atk": 84,
+      "def": 44,
+      "spd": 94,
+      "critChance": 0.08,
+      "critMult": 1.5,
+      "energyGain": 1.04
+    },
+    "visual": {
+      "silhouette": "leviathan_warden",
+      "weapon": "anchor_blade",
+      "aura": "emerald",
+      "primary": "#0F766E",
+      "secondary": "#D97706",
+      "glow": "#5EEAD4",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "th_ravage",
+        "name": "Ravage",
+        "description": "Erupts abyssal tentacles hitting all enemies for 135% ATK and stunning for 2.0s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "all_enemies",
+        "atkMult": 1.35,
+        "stunSec": 2.0
+      },
+      {
+        "id": "th_kraken_shell",
+        "name": "Kraken Shell",
+        "description": "Passive: +20% Damage Reduction and +16% Max HP.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "self",
+        "statMods": { "dmgReducePct": 0.2, "hpPct": 0.16 }
+      },
+      {
+        "id": "th_anchor_smash",
+        "name": "Anchor Smash",
+        "description": "On cast, smashes enemy frontline for 125% ATK and reduces their ATK by 25% for 4s.",
+        "kind": "cast_rider",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "frontline",
+        "atkMult": 1.25,
+        "debuff": { "stat": "atkPct", "amount": -0.25, "durationSec": 4 }
+      },
+      {
+        "id": "th_gush",
+        "name": "Abyssal Gush",
+        "description": "On cast, reduces enemy frontline DEF by 30% for 5s.",
+        "kind": "cast_rider",
+        "unlockLevel": 45,
+        "unlockStar": 4,
+        "target": "frontline",
+        "atkMult": 0.65,
+        "debuff": { "stat": "defPct", "amount": -0.3, "durationSec": 5 }
+      }
+    ]
+  },
+  {
+    "id": "luna",
+    "name": "Luna",
+    "title": "Moon Rider",
+    "rarity": "SSR",
+    "role": "aoe",
+    "range": "ranged",
+    "powerSpike": "mid",
+    "stats": {
+      "hp": 860,
+      "atk": 112,
+      "def": 24,
+      "spd": 118,
+      "critChance": 0.14,
+      "critMult": 1.65,
+      "energyGain": 1.08
+    },
+    "visual": {
+      "silhouette": "moon_rider",
+      "weapon": "moon_glaive",
+      "aura": "storm",
+      "primary": "#F59E0B",
+      "secondary": "#1D4ED8",
+      "glow": "#93C5FD",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "luna_eclipse",
+        "name": "Eclipse",
+        "description": "Calls 4 Lucent Beams on random enemies for 110% ATK each.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "random_enemies",
+        "targetCount": 4,
+        "atkMult": 1.1
+      },
+      {
+        "id": "luna_lunar_blessing",
+        "name": "Lunar Blessing",
+        "description": "Aura: Grants all allies +18% ATK.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "auraMods": { "atkPct": 0.18 }
+      },
+      {
+        "id": "luna_moon_glaives",
+        "name": "Moon Glaives",
+        "description": "Passive: Basic attacks bounce to 1 extra enemy for 55% damage.",
+        "kind": "passive",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "random_enemies",
+        "trigger": "moon_glaives",
+        "statMods": { "spdPct": 0.1 }
+      },
+      {
+        "id": "luna_lucent_stun",
+        "name": "Lucent Beam",
+        "description": "On cast, strikes highest-ATK enemy for 125% ATK and 1.2s stun.",
+        "kind": "cast_rider",
+        "unlockLevel": 45,
+        "unlockStar": 4,
+        "target": "highest_atk_enemy",
+        "atkMult": 1.25,
+        "stunSec": 1.2
+      },
+      {
+        "id": "luna_total_eclipse",
+        "name": "Total Eclipse",
+        "description": "Upgrades Eclipse to 5 beams at 130% ATK ignoring 25% DEF.",
+        "kind": "active_upgrade",
+        "unlockLevel": 65,
+        "unlockStar": 5,
+        "target": "random_enemies",
+        "targetCount": 5,
+        "atkMult": 1.3,
+        "ignoreDefPct": 0.25
+      }
+    ]
+  },
+  {
+    "id": "sniper",
+    "name": "Sniper",
+    "title": "Keen Sharpshooter",
+    "rarity": "SSR",
+    "role": "dps",
+    "range": "ranged",
+    "powerSpike": "mid",
+    "stats": {
+      "hp": 770,
+      "atk": 120,
+      "def": 18,
+      "spd": 116,
+      "critChance": 0.2,
+      "critMult": 1.75,
+      "energyGain": 1.05
+    },
+    "visual": {
+      "silhouette": "marksman_dwarf",
+      "weapon": "long_rifle",
+      "aura": "flame",
+      "primary": "#F59E0B",
+      "secondary": "#475569",
+      "glow": "#FDE047",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "snp_assassinate",
+        "name": "Assassinate",
+        "description": "Locks onto the lowest HP enemy for 275% ATK ignoring 40% DEF.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "lowest_hp_enemy",
+        "atkMult": 2.75,
+        "ignoreDefPct": 0.4
+      },
+      {
+        "id": "snp_headshot",
+        "name": "Headshot",
+        "description": "Passive: 28% chance on basic attack for +55% bonus damage and 0.6s mini-stun.",
+        "kind": "passive",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "single_enemy",
+        "trigger": "headshot",
+        "statMods": { "critChance": 0.12 }
+      },
+      {
+        "id": "snp_shrapnel",
+        "name": "Shrapnel Barrage",
+        "description": "On cast, showers all enemies for 90% ATK and slows SPD by 18% for 4s.",
+        "kind": "cast_rider",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "all_enemies",
+        "atkMult": 0.9,
+        "debuff": { "stat": "spdPct", "amount": -0.18, "durationSec": 4 }
+      },
+      {
+        "id": "snp_take_aim",
+        "name": "Take Aim",
+        "description": "Passive: +22% ATK and +25% Crit Damage.",
+        "kind": "passive",
+        "unlockLevel": 45,
+        "unlockStar": 4,
+        "target": "self",
+        "statMods": { "atkPct": 0.22, "critMult": 0.25 }
+      }
+    ]
+  },
+  {
+    "id": "enigma",
+    "name": "Enigma",
+    "title": "Gravity Fundamental",
+    "rarity": "SSR",
+    "role": "control",
+    "range": "ranged",
+    "powerSpike": "mid",
+    "stats": {
+      "hp": 910,
+      "atk": 102,
+      "def": 26,
+      "spd": 104,
+      "critChance": 0.1,
+      "critMult": 1.55,
+      "energyGain": 1.14
+    },
+    "visual": {
+      "silhouette": "void_entity",
+      "weapon": "gravity_orb",
+      "aura": "void",
+      "primary": "#8B5CF6",
+      "secondary": "#F59E0B",
+      "glow": "#DDD6FE",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "en_black_hole",
+        "name": "Black Hole",
+        "description": "Crushes all enemies in a gravity well for 145% ATK ignoring 35% DEF and stunning for 2.2s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "all_enemies",
+        "atkMult": 1.45,
+        "ignoreDefPct": 0.35,
+        "stunSec": 2.2
+      },
+      {
+        "id": "en_midnight_pulse",
+        "name": "Midnight Pulse",
+        "description": "On cast, drains 18 energy from all enemies and deals 75% ATK.",
+        "kind": "cast_rider",
+        "unlockLevel": 10,
+        "unlockStar": 2,
+        "target": "all_enemies",
+        "atkMult": 0.75,
+        "energyDrain": 18
+      },
+      {
+        "id": "en_malefice",
+        "name": "Malefice",
+        "description": "On cast, locks highest-ATK enemy for 120% ATK and 1.4s stun.",
+        "kind": "cast_rider",
+        "unlockLevel": 25,
+        "unlockStar": 3,
+        "target": "highest_atk_enemy",
+        "atkMult": 1.2,
+        "stunSec": 1.4
+      },
+      {
+        "id": "en_eidolon_surge",
+        "name": "Demonic Conversion",
+        "description": "Passive: +18% Energy Gain and +16% Max HP.",
+        "kind": "passive",
+        "unlockLevel": 45,
+        "unlockStar": 4,
+        "target": "self",
+        "statMods": { "energyGainPct": 0.18, "hpPct": 0.16 }
+      },
+      {
+        "id": "en_cosmic_singularity",
+        "name": "Cosmic Singularity",
+        "description": "Upgrades Black Hole to 180% ATK ignoring 50% DEF and 2.5s stun.",
+        "kind": "active_upgrade",
+        "unlockLevel": 65,
+        "unlockStar": 5,
+        "target": "all_enemies",
+        "atkMult": 1.8,
+        "ignoreDefPct": 0.5,
+        "stunSec": 2.5
+      }
+    ]
+  },
+  {
+    "id": "faceless_void",
+    "name": "Faceless Void",
+    "title": "Claszureme Harvester",
+    "rarity": "UR",
+    "role": "dps",
+    "range": "melee",
+    "powerSpike": "late",
+    "stats": {
+      "hp": 1080,
+      "atk": 124,
+      "def": 32,
+      "spd": 124,
+      "critChance": 0.18,
+      "critMult": 1.75,
+      "energyGain": 1.08
+    },
+    "visual": {
+      "silhouette": "chronos_stalker",
+      "weapon": "time_mace",
+      "aura": "void",
+      "primary": "#F43F5E",
+      "secondary": "#6D28D9",
+      "glow": "#FDA4AF",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "fv_chronosphere",
+        "name": "Chronosphere",
+        "description": "Freezes all enemies in time for 2.1s and strikes 3 random foes for 140% ATK.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "all_enemies",
+        "atkMult": 1.4,
+        "stunSec": 2.1
+      },
+      {
+        "id": "fv_time_lock",
+        "name": "Time Lock",
+        "description": "Passive: 24% chance on basic attack for a bonus strike + 0.8s stun.",
+        "kind": "passive",
+        "unlockLevel": 15,
+        "unlockStar": 2,
+        "target": "single_enemy",
+        "trigger": "time_lock",
+        "statMods": { "spdPct": 0.1 }
+      },
+      {
+        "id": "fv_time_walk",
+        "name": "Time Walk",
+        "description": "Passive: +20% Evasion and heals 12% Max HP on every skill cast.",
+        "kind": "passive",
+        "unlockLevel": 30,
+        "unlockStar": 3,
+        "target": "self",
+        "statMods": { "evasion": 0.2 }
+      },
+      {
+        "id": "fv_time_dilation",
+        "name": "Time Dilation",
+        "description": "On cast, slows all enemies' SPD by 25% for 4s and heals self 14% Max HP.",
+        "kind": "cast_rider",
+        "unlockLevel": 50,
+        "unlockStar": 4,
+        "target": "all_enemies",
+        "debuff": { "stat": "spdPct", "amount": -0.25, "durationSec": 4 }
+      },
+      {
+        "id": "fv_claszureme_frenzy",
+        "name": "Chrono Mastery",
+        "description": "Upgrades Chronosphere to 180% ATK, 2.5s freeze, and +18% Crit Chance.",
+        "kind": "active_upgrade",
+        "unlockLevel": 70,
+        "unlockStar": 5,
+        "target": "all_enemies",
+        "atkMult": 1.8,
+        "stunSec": 2.5,
+        "statMods": { "critChance": 0.18 }
+      }
+    ]
+  },
+  {
+    "id": "drow_ranger",
+    "name": "Drow Ranger",
+    "title": "Traxex of the Mark",
+    "rarity": "UR",
+    "role": "dps",
+    "range": "ranged",
+    "powerSpike": "late",
+    "stats": {
+      "hp": 840,
+      "atk": 130,
+      "def": 20,
+      "spd": 126,
+      "critChance": 0.22,
+      "critMult": 1.8,
+      "energyGain": 1.08
+    },
+    "visual": {
+      "silhouette": "frost_archer",
+      "weapon": "ice_bow",
+      "aura": "frost",
+      "primary": "#E11D48",
+      "secondary": "#1E40AF",
+      "glow": "#93C5FD",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "dr_multishot",
+        "name": "Multishot",
+        "description": "Unleashes frost arrows across 4 enemies for 145% ATK and -20% SPD for 3s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "random_enemies",
+        "targetCount": 4,
+        "atkMult": 1.45,
+        "debuff": { "stat": "spdPct", "amount": -0.2, "durationSec": 3 }
+      },
+      {
+        "id": "dr_precision_aura",
+        "name": "Precision Aura",
+        "description": "Aura: Grants all ranged allies +24% ATK and +14% SPD.",
+        "kind": "passive",
+        "unlockLevel": 15,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "auraMods": { "atkPct": 0.24, "spdPct": 0.14, "rangedOnly": true }
+      },
+      {
+        "id": "dr_gust",
+        "name": "Gust",
+        "description": "On cast, blasts enemy frontline for 120% ATK and stuns for 1.3s.",
+        "kind": "cast_rider",
+        "unlockLevel": 30,
+        "unlockStar": 3,
+        "target": "frontline",
+        "atkMult": 1.2,
+        "stunSec": 1.3
+      },
+      {
+        "id": "dr_marksmanship",
+        "name": "Marksmanship",
+        "description": "Passive: Basic attacks have 35% chance to pierce 100% DEF.",
+        "kind": "passive",
+        "unlockLevel": 50,
+        "unlockStar": 4,
+        "target": "self",
+        "trigger": "marksmanship",
+        "statMods": { "critChance": 0.12 }
+      },
+      {
+        "id": "dr_glacier_volley",
+        "name": "Glacier Volley",
+        "description": "Upgrades Multishot to 5 arrows at 175% ATK ignoring 35% DEF.",
+        "kind": "active_upgrade",
+        "unlockLevel": 70,
+        "unlockStar": 5,
+        "target": "random_enemies",
+        "targetCount": 5,
+        "atkMult": 1.75,
+        "ignoreDefPct": 0.35
+      }
+    ]
+  },
+  {
+    "id": "phantom_assassin",
+    "name": "Phantom Assassin",
+    "title": "Veiled Sisters Blade",
+    "rarity": "UR",
+    "role": "dps",
+    "range": "melee",
+    "powerSpike": "late",
+    "stats": {
+      "hp": 940,
+      "atk": 134,
+      "def": 24,
+      "spd": 128,
+      "critChance": 0.25,
+      "critMult": 2.0,
+      "energyGain": 1.06
+    },
+    "visual": {
+      "silhouette": "phantom_assassin",
+      "weapon": "twin_daggers",
+      "aura": "shadow",
+      "primary": "#F43F5E",
+      "secondary": "#0F766E",
+      "glow": "#FDA4AF",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "pa_phantom_strike",
+        "name": "Phantom Strike",
+        "description": "Blinks behind the lowest HP enemy for 260% ATK and +35% SPD for 4s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "lowest_hp_enemy",
+        "atkMult": 2.6,
+        "buff": { "stat": "spdPct", "amount": 0.35, "durationSec": 4 }
+      },
+      {
+        "id": "pa_blur",
+        "name": "Blur",
+        "description": "Passive: +28% Evasion against incoming attacks.",
+        "kind": "passive",
+        "unlockLevel": 15,
+        "unlockStar": 2,
+        "target": "self",
+        "statMods": { "evasion": 0.28 }
+      },
+      {
+        "id": "pa_coup_de_grace",
+        "name": "Coup de Grace",
+        "description": "Passive: +16% Crit Chance and +85% Crit Damage.",
+        "kind": "passive",
+        "unlockLevel": 30,
+        "unlockStar": 3,
+        "target": "self",
+        "statMods": { "critChance": 0.16, "critMult": 0.85 }
+      },
+      {
+        "id": "pa_stifling_dagger",
+        "name": "Stifling Dagger",
+        "description": "On cast, throws a dagger at highest-ATK enemy for 165% ATK and -25% SPD.",
+        "kind": "cast_rider",
+        "unlockLevel": 50,
+        "unlockStar": 4,
+        "target": "highest_atk_enemy",
+        "atkMult": 1.65,
+        "debuff": { "stat": "spdPct", "amount": -0.25, "durationSec": 4 }
+      },
+      {
+        "id": "pa_methodical_kill",
+        "name": "Veiled Execution",
+        "description": "Upgrades Phantom Strike to 315% ATK ignoring 45% DEF with +18% Lifesteal.",
+        "kind": "active_upgrade",
+        "unlockLevel": 70,
+        "unlockStar": 5,
+        "target": "lowest_hp_enemy",
+        "atkMult": 3.15,
+        "ignoreDefPct": 0.45,
+        "statMods": { "lifesteal": 0.18 }
+      }
+    ]
+  },
+  {
+    "id": "tinker",
+    "name": "Tinker",
+    "title": "Keen Architect",
+    "rarity": "UR",
+    "role": "aoe",
+    "range": "ranged",
+    "powerSpike": "late",
+    "stats": {
+      "hp": 870,
+      "atk": 122,
+      "def": 24,
+      "spd": 110,
+      "critChance": 0.12,
+      "critMult": 1.65,
+      "energyGain": 1.18
+    },
+    "visual": {
+      "silhouette": "clockwork_artificer",
+      "weapon": "laser_pack",
+      "aura": "tech",
+      "primary": "#FB7185",
+      "secondary": "#CA8A04",
+      "glow": "#FDE047",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "tk_heat_seeking_missile",
+        "name": "Heat-Seeking Missiles",
+        "description": "Launches homing rockets at 3 enemies for 155% ATK ignoring 30% DEF.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "random_enemies",
+        "targetCount": 3,
+        "atkMult": 1.55,
+        "ignoreDefPct": 0.3
+      },
+      {
+        "id": "tk_laser",
+        "name": "Laser Beam",
+        "description": "On cast, blasts highest-ATK enemy for 165% ATK and reduces ATK by 25% for 4s.",
+        "kind": "cast_rider",
+        "unlockLevel": 15,
+        "unlockStar": 2,
+        "target": "highest_atk_enemy",
+        "atkMult": 1.65,
+        "debuff": { "stat": "atkPct", "amount": -0.25, "durationSec": 4 }
+      },
+      {
+        "id": "tk_defense_matrix",
+        "name": "Defense Matrix",
+        "description": "On cast, shields lowest HP ally for 22% of Tinker's Max HP.",
+        "kind": "cast_rider",
+        "unlockLevel": 30,
+        "unlockStar": 3,
+        "target": "lowest_hp_ally",
+        "shieldMaxHpPct": 0.22
+      },
+      {
+        "id": "tk_march",
+        "name": "March of the Machines",
+        "description": "On cast, clockwork bots swarm all enemies for 95% ATK.",
+        "kind": "cast_rider",
+        "unlockLevel": 50,
+        "unlockStar": 4,
+        "target": "all_enemies",
+        "atkMult": 0.95
+      },
+      {
+        "id": "tk_rearm",
+        "name": "Rearm",
+        "description": "Passive: Refunds 38 Energy after every cast and adds +16% ATK.",
+        "kind": "passive",
+        "unlockLevel": 70,
+        "unlockStar": 5,
+        "target": "self",
+        "energyRefund": 38,
+        "statMods": { "atkPct": 0.16 }
+      }
+    ]
+  },
+  {
+    "id": "invoker",
+    "name": "Invoker",
+    "title": "Arsenal Magus",
+    "rarity": "UR",
+    "role": "aoe",
+    "range": "ranged",
+    "powerSpike": "late",
+    "stats": {
+      "hp": 910,
+      "atk": 124,
+      "def": 25,
+      "spd": 114,
+      "critChance": 0.14,
+      "critMult": 1.7,
+      "energyGain": 1.16
+    },
+    "visual": {
+      "silhouette": "arcane_invoker",
+      "weapon": "tri_orbs",
+      "aura": "arcane",
+      "primary": "#F43F5E",
+      "secondary": "#7C3AED",
+      "glow": "#FBBF24",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "inv_chaos_meteor",
+        "name": "Chaos Meteor",
+        "description": "Drops a blazing meteor across all enemies for 150% ATK.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "all_enemies",
+        "atkMult": 1.5
+      },
+      {
+        "id": "inv_tornado",
+        "name": "Tornado",
+        "description": "On cast, lifts enemy frontline for 105% ATK and 1.6s stun.",
+        "kind": "cast_rider",
+        "unlockLevel": 15,
+        "unlockStar": 2,
+        "target": "frontline",
+        "atkMult": 1.05,
+        "stunSec": 1.6
+      },
+      {
+        "id": "inv_emp",
+        "name": "EMP Pulse",
+        "description": "On cast, drains 22 Energy from all enemies and restores 14 Energy to self.",
+        "kind": "cast_rider",
+        "unlockLevel": 30,
+        "unlockStar": 3,
+        "target": "all_enemies",
+        "atkMult": 0.65,
+        "energyDrain": 22
+      },
+      {
+        "id": "inv_alacrity",
+        "name": "Alacrity",
+        "description": "On cast, surges all allies' ATK +16% and SPD +16% for 4s.",
+        "kind": "cast_rider",
+        "unlockLevel": 50,
+        "unlockStar": 4,
+        "target": "all_allies",
+        "buff": { "stat": "atkPct", "amount": 0.16, "durationSec": 4 }
+      },
+      {
+        "id": "inv_cataclysm",
+        "name": "Sun Strike Cataclysm",
+        "description": "Upgrades Chaos Meteor to 190% ATK ignoring 35% DEF and boosts Energy Gain +18%.",
+        "kind": "active_upgrade",
+        "unlockLevel": 70,
+        "unlockStar": 5,
+        "target": "all_enemies",
+        "atkMult": 1.9,
+        "ignoreDefPct": 0.35,
+        "statMods": { "energyGainPct": 0.18 }
+      }
+    ]
+  },
+  {
+    "id": "wraith_king",
+    "name": "Wraith King",
+    "title": "Ostarion the Undying",
+    "rarity": "UR",
+    "role": "tank",
+    "range": "melee",
+    "powerSpike": "late",
+    "stats": {
+      "hp": 1390,
+      "atk": 100,
+      "def": 42,
+      "spd": 100,
+      "critChance": 0.14,
+      "critMult": 1.75,
+      "energyGain": 1.06
+    },
+    "visual": {
+      "silhouette": "skeleton_king",
+      "weapon": "greatsword",
+      "aura": "emerald",
+      "primary": "#E11D48",
+      "secondary": "#059669",
+      "glow": "#34D399",
+      "portraitUrl": "",
+      "spriteUrl": ""
+    },
+    "skills": [
+      {
+        "id": "wk_wraithfire_blast",
+        "name": "Wraithfire Blast",
+        "description": "Hurls spectral fire at highest-ATK enemy for 200% ATK and stuns for 1.8s.",
+        "kind": "active",
+        "unlockLevel": 1,
+        "unlockStar": 1,
+        "target": "highest_atk_enemy",
+        "atkMult": 2.0,
+        "stunSec": 1.8
+      },
+      {
+        "id": "wk_vampiric_spirit",
+        "name": "Vampiric Spirit",
+        "description": "Aura: Grants all allies +18% Lifesteal.",
+        "kind": "passive",
+        "unlockLevel": 15,
+        "unlockStar": 2,
+        "target": "all_allies",
+        "auraMods": { "lifesteal": 0.18 }
+      },
+      {
+        "id": "wk_mortal_strike",
+        "name": "Mortal Strike",
+        "description": "Passive: Every 3rd basic attack is a guaranteed critical hit (+40% Crit Damage).",
+        "kind": "passive",
+        "unlockLevel": 30,
+        "unlockStar": 3,
+        "target": "self",
+        "trigger": "mortal_strike",
+        "statMods": { "critMult": 0.4 }
+      },
+      {
+        "id": "wk_bone_guard",
+        "name": "Bone Guard",
+        "description": "Passive: +20% Max HP and +20% DEF.",
+        "kind": "passive",
+        "unlockLevel": 50,
+        "unlockStar": 4,
+        "target": "self",
+        "statMods": { "hpPct": 0.2, "defPct": 0.2 }
+      },
+      {
+        "id": "wk_reincarnation",
+        "name": "Reincarnation",
+        "description": "Passive: Once per battle upon death, resurrects with 100% HP and slows/stuns all enemies for 1.6s.",
+        "kind": "passive",
+        "unlockLevel": 70,
+        "unlockStar": 5,
+        "target": "self",
+        "trigger": "reincarnation"
+      }
+    ]
+  }
+]

@@ -39,7 +39,7 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     const histBadge = document.createElement('a');
     histBadge.className = 'btn btn-sm btn-primary';
     histBadge.href = './versions/';
-    histBadge.textContent = 'Open Side-by-Side History (v0.1.0)';
+    histBadge.textContent = 'Open Side-by-Side History (v0.1.0–v0.4.0)';
     dispHead.append(dispTitle, histBadge);
 
     const dispRow = document.createElement('div');
@@ -53,7 +53,7 @@ export function mountConfigView(root: HTMLElement, ctx: ConfigViewContext): () =
     layoutBtn.addEventListener('click', () => ctx.onToggleWideMode());
     const dispNote = document.createElement('span');
     dispNote.className = 'muted';
-    dispNote.textContent = 'Compare current v0.3.0 against v0.1.0 baseline anytime.';
+    dispNote.textContent = 'Compare current v1.0.0 Story Overhaul against earlier snapshots anytime.';
     dispRow.append(layoutBtn, dispNote);
     displayPanel.append(dispHead, dispRow);
 

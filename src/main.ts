@@ -2,6 +2,7 @@ import unitsJson from './data/units.json';
 import { computeSquadPower } from './engine/progression';
 import { buildEffectiveRules } from './engine/rulesManager';
 import { loadSaveState, resetSaveState, saveGameState } from './engine/storage';
+import { getChapterForStage } from './engine/story';
 import type { GameRules, SaveState, UnitDef } from './types/game';
 import './ui/styles.css';
 import { mountBattleView } from './ui/views/battleView';
@@ -130,7 +131,8 @@ function formatCompact(n: number): string {
 function refreshHeader(): void {
   const power = computeSquadPower(state, rules, units).totalPower;
   const cmdLv = Math.max(1, state.highestClearedStage + 1);
-  subEl.textContent = `Cmd Lv ${cmdLv} · Stage ${state.currentStage}`;
+  const { chapter, subStage } = getChapterForStage(state.currentStage);
+  subEl.textContent = `Cmd Lv ${cmdLv} · Ch ${chapter.chapter}-${subStage}`;
   powerPill.textContent = `PWR ${power.toLocaleString()}`;
   goldPill.val.textContent = formatCompact(state.gold);
   xpPill.val.textContent = formatCompact(state.xp);
@@ -171,6 +173,7 @@ function renderActiveView(): void {
         units,
         wideMode,
         onStateChanged: persistState,
+        onNavigateTab: switchTab,
       });
       break;
     case 'crystal':

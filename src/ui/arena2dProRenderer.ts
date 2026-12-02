@@ -1,51 +1,57 @@
 import type { BattleSimulation } from '../engine/combat';
+import { VfxSystem, type UnitPose, type Vec2 } from '../engine/vfxSystem';
 import type { CombatEvent, CombatUnit, CustomUnitAssets, UnitDef } from '../types/game';
-import { SkillVfxManager } from './skillVfx';
 import { isSafeAssetUrl } from './unitVisuals';
+import {
+  renderUnitCcStatus,
+  renderVfxForegroundLayer,
+  renderVfxGroundLayer,
+} from './vfxRenderer';
 
-interface SpriteMotionState {
-  x: number;
-  y: number;
-  offsetX: number;
-  offsetY: number;
-  flashAlpha: number;
-  spinTimer: number;
-  castLabel: string | null;
-  castLabelTimer: number;
+interface IdleGrindEnemy {
+  slot: number;
+  def: UnitDef;
+  hp: number;
+  maxHp: number;
+  flash: number;
+  enterProgress: number;
 }
 
-interface FloatingNum {
+interface IdleGrindBolt {
+  x: number;
+  y: number;
+  tx: number;
+  ty: number;
+  t: number;
+  dur: number;
+  color: string;
+}
+
+interface IdleGrindSlash {
+  x: number;
+  y: number;
+  t: number;
+  dur: number;
+  color: string;
+}
+
+interface IdleGrindCoin {
+  sx: number;
+  sy: number;
+  tx: number;
+  ty: number;
+  t: number;
+  dur: number;
+  kind: 'gold' | 'xp';
+}
+
+interface IdleGrindPopup {
   x: number;
   y: number;
   text: string;
   color: string;
-  isCrit: boolean;
-  life: number;
-  maxLife: number;
+  t: number;
 }
-
-interface ProjectileTrail {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-  progress: number;
-  color: string;
-  radius: number;
-}
-
-const HEAVY_ULT_VFX = new Set([
-  'chronosphere',
-  'ravage',
-  'black_hole',
-  'reverse_polarity',
-  'culling_blade',
-  'laguna_blade',
-  'reincarnation',
-  'chaos_meteor',
-  'sun_strike',
-  'reapers_scythe',
-]);
 
 export class Arena2DProRenderer {
   private canvas: HTMLCanvasElement;
@@ -54,15 +60,21 @@ export class Arena2DProRenderer {
   private customAssets: Record<string, CustomUnitAssets>;
   private spriteCache = new Map<string, HTMLImageElement | null>();
   private backdropImg: HTMLImageElement;
-  private motions = new Map<string, SpriteMotionState>();
-  private projectiles: ProjectileTrail[] = [];
-  private floatingNums: FloatingNum[] = [];
-  private vfx = new SkillVfxManager();
+  readonly vfx = new VfxSystem();
   private resizeObserver: ResizeObserver;
   private width = 440;
   private height = 340;
   private elapsedTotal = 0;
-  private shakeTimer = 0;
+
+  // Live continuous AFK grind diorama state
+  private idleRosterSig = '';
+  private idleCooldowns: number[] = [];
+  private idleLunges: number[] = [];
+  private idleEnemies: IdleGrindEnemy[] = [];
+  private idleBolts: IdleGrindBolt[] = [];
+  private idleSlashes: IdleGrindSlash[] = [];
+  private idleCoins: IdleGrindCoin[] = [];
+  private idlePopups: IdleGrindPopup[] = [];
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -87,6 +99,12 @@ export class Arena2DProRenderer {
   }
 
   destroy(): void {
+    this.vfx.reset();
+    this.idleEnemies = [];
+    this.idleBolts = [];
+    this.idleSlashes = [];
+    this.idleCoins = [];
+    this.idlePopups = [];
     this.resizeObserver.disconnect();
   }
 
@@ -123,6 +141,11 @@ export class Arena2DProRenderer {
     return { x, y, scale: 0.88 };
   }
 
+  private getUnitVec2 = (u: CombatUnit): Vec2 => {
+    const c = this.getSlotCoord(u.team, u.slot, u.isFrontline);
+    return { x: c.x, y: c.y };
+  };
+
   private getHeroSprite(def: UnitDef): HTMLImageElement | null {
     const url =
       isSafeAssetUrl(this.customAssets[def.id]?.spriteUrl) ??
@@ -142,168 +165,18 @@ export class Arena2DProRenderer {
     return img;
   }
 
-  private ensureMotion(unit: CombatUnit): SpriteMotionState {
-    const pos = this.getSlotCoord(unit.team, unit.slot, unit.isFrontline);
-    let m = this.motions.get(unit.uid);
-    if (!m) {
-      m = {
-        x: pos.x,
-        y: pos.y,
-        offsetX: 0,
-        offsetY: 0,
-        flashAlpha: 0,
-        spinTimer: 0,
-        castLabel: null,
-        castLabelTimer: 0,
-      };
-      this.motions.set(unit.uid, m);
-    } else {
-      m.x = pos.x;
-      m.y = pos.y;
-    }
-    return m;
-  }
-
   resetFx(): void {
-    this.motions.clear();
-    this.projectiles = [];
-    this.floatingNums = [];
     this.vfx.reset();
-    this.shakeTimer = 0;
   }
 
   ingestEvents(events: readonly CombatEvent[], sim: BattleSimulation): void {
-    const byUid = new Map(sim.units.map((u) => [u.uid, u]));
-
-    for (const ev of events) {
-      const src = byUid.get(ev.sourceUid);
-      if (!src) continue;
-      const srcCoord = this.getSlotCoord(src.team, src.slot, src.isFrontline);
-      const srcMot = this.ensureMotion(src);
-
-      if (ev.vfxId && (ev.kind === 'skill' || ev.kind === 'revive' || ev.vfxId === 'counter_helix' || ev.vfxId === 'blade_fury' || ev.vfxId === 'multicast' || ev.vfxId === 'shallow_grave' || ev.vfxId === 'borrowed_time')) {
-        const targetVecs = (ev.targetUids && ev.targetUids.length > 0
-          ? ev.targetUids
-          : ev.targetUid
-            ? [ev.targetUid]
-            : []
-        )
-          .map((uid) => byUid.get(uid))
-          .filter((u): u is CombatUnit => Boolean(u))
-          .map((u) => {
-            const c = this.getSlotCoord(u.team, u.slot, u.isFrontline);
-            return { x: c.x, y: c.y };
-          });
-
-        this.vfx.trigger(
-          ev.vfxId,
-          { x: srcCoord.x, y: srcCoord.y },
-          targetVecs.length > 0 ? targetVecs : [{ x: srcCoord.x, y: srcCoord.y }],
-          ev.durationSec ?? 0.9,
-          src.team,
-          ev.label,
-          ev.multicastCount,
-        );
-
-        if (HEAVY_ULT_VFX.has(ev.vfxId)) {
-          this.shakeTimer = 0.22;
-        }
-        if (ev.vfxId === 'counter_helix' || ev.vfxId === 'blade_fury') {
-          srcMot.spinTimer = 0.55;
-        }
-      }
-
-      if ((ev.kind === 'skill' || ev.vfxId === 'multicast') && ev.label) {
-        srcMot.castLabel = ev.label;
-        srcMot.castLabelTimer = 1.25;
-      }
-
-      if (ev.kind === 'attack' || ev.kind === 'skill' || ev.kind === 'proc') {
-        const tgtForDash = ev.targetUid ? byUid.get(ev.targetUid) : undefined;
-        if (src.range === 'melee' && tgtForDash && tgtForDash.team !== src.team) {
-          const tc = this.getSlotCoord(tgtForDash.team, tgtForDash.slot, tgtForDash.isFrontline);
-          srcMot.offsetX = (tc.x - srcCoord.x) * 0.34;
-          srcMot.offsetY = (tc.y - srcCoord.y) * 0.24;
-        } else {
-          srcMot.offsetX = src.team === 'player' ? 14 : -14;
-        }
-      }
-
-      const tgt = ev.targetUid ? byUid.get(ev.targetUid) : undefined;
-      if (tgt) {
-        const tgtCoord = this.getSlotCoord(tgt.team, tgt.slot, tgt.isFrontline);
-        const tgtMot = this.ensureMotion(tgt);
-
-        if (ev.kind === 'attack' && src.range === 'ranged') {
-          const def = this.unitMap.get(src.unitId);
-          this.projectiles.push({
-            x1: srcCoord.x,
-            y1: srcCoord.y - 10,
-            x2: tgtCoord.x,
-            y2: tgtCoord.y - 10,
-            progress: 0,
-            color: def?.visual.glow ?? '#38BDF8',
-            radius: 4.5,
-          });
-        }
-
-        if (ev.kind === 'attack' || ev.kind === 'skill') {
-          tgtMot.flashAlpha = 0.72;
-        }
-
-        if (ev.amount && ev.amount > 0) {
-          const isHeal = ev.kind === 'heal';
-          const isShield = ev.kind === 'shield';
-          const isStun = ev.kind === 'stun';
-          const isRevive = ev.kind === 'revive';
-          const text = isStun
-            ? ev.label === 'CHRONO FREEZE'
-              ? `CHRONO ${ev.amount.toFixed(1)}s`
-              : `STUN ${ev.amount.toFixed(1)}s`
-            : isHeal
-              ? `+${ev.amount}`
-              : isShield
-                ? `SHD +${ev.amount}`
-                : isRevive
-                  ? `REVIVE +${ev.amount}`
-                  : `-${ev.amount}${ev.isCrit ? '!' : ''}`;
-
-          const color = isHeal
-            ? '#34D399'
-            : isShield
-              ? '#38BDF8'
-              : isStun
-                ? ev.label === 'CHRONO FREEZE'
-                  ? '#E9D5FF'
-                  : '#FDE047'
-                : isRevive
-                  ? '#6EE7B7'
-                  : ev.isCrit
-                    ? '#FBBF24'
-                    : '#F8FAFC';
-
-          this.floatingNums.push({
-            x: tgtCoord.x + (Math.random() - 0.5) * 18,
-            y: tgtCoord.y - 34,
-            text,
-            color,
-            isCrit: Boolean(ev.isCrit),
-            life: 0,
-            maxLife: 0.85,
-          });
-        } else if (ev.kind === 'miss') {
-          this.floatingNums.push({
-            x: tgtCoord.x,
-            y: tgtCoord.y - 34,
-            text: ev.label === 'Invulnerable' ? 'INVULN' : 'DODGE',
-            color: ev.label === 'Invulnerable' ? '#FDE047' : '#CBD5E1',
-            isCrit: false,
-            life: 0,
-            maxLife: 0.7,
-          });
-        }
-      }
-    }
+    this.vfx.ingestEvents(
+      events,
+      sim.units,
+      this.unitMap,
+      this.getUnitVec2,
+      { x: this.width, y: this.height },
+    );
   }
 
   private drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number): void {
@@ -314,7 +187,6 @@ export class Arena2DProRenderer {
       const dw = imgW * scale;
       const dh = imgH * scale;
       ctx.drawImage(this.backdropImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      // Soft battle readability vignette
       const vig = ctx.createLinearGradient(0, 0, 0, h);
       vig.addColorStop(0, 'rgba(6, 10, 20, 0.35)');
       vig.addColorStop(0.5, 'rgba(6, 10, 20, 0.12)');
@@ -339,23 +211,41 @@ export class Arena2DProRenderer {
     y: number,
     scale: number,
     fighter?: CombatUnit,
-    mot?: SpriteMotionState,
     showBars = true,
+    pose?: UnitPose,
   ): void {
     const baseSize = Math.max(48, Math.min(86, Math.min(this.width * 0.19, this.height * 0.25)));
     const size = baseSize * scale;
     const isAlive = fighter ? fighter.alive : true;
-    const knockLift = fighter && fighter.knockupSec > 0 ? Math.sin(fighter.knockupSec * Math.PI) * 28 : 0;
+    const imp = fighter ? this.vfx.getUnitImpulse(fighter.uid) : undefined;
+    const knockLift =
+      fighter && fighter.knockupSec > 0 ? Math.sin(fighter.knockupSec * Math.PI) * 28 : 0;
+    const jumpLift = pose?.jumpY ?? 0;
+    const shadowScale = Math.max(0.55, 1 - jumpLift / 110);
     const breathe = isAlive ? Math.sin(this.elapsedTotal * 3 + x * 0.05) * 0.025 : 0;
-    const spinAng = mot && mot.spinTimer > 0 ? mot.spinTimer * 18 : 0;
-    const drawY = y - knockLift;
+    const spinAng = imp && imp.spinTimer > 0 ? imp.spinTimer * 18 : 0;
+    const jitter =
+      imp && imp.hitStopSec > 0 ? Math.sin(this.elapsedTotal * 120) * 2.5 : 0;
+    const drawY = y - knockLift - jumpLift;
 
     ctx.save();
-    if (!isAlive) ctx.globalAlpha = 0.28;
+    if (!isAlive) {
+      ctx.globalAlpha = 0.28;
+    } else if ((imp && imp.ghostTimer > 0) || (fighter && fighter.invulnerableSec > 0)) {
+      ctx.globalAlpha = 0.62;
+    }
 
-    // Ground pedestal ring
+    // Ground pedestal ring (shrinks smoothly when airborne during leaps)
     ctx.beginPath();
-    ctx.ellipse(x, y + size * 0.42, size * 0.34, size * 0.1, 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      x,
+      y + size * 0.42,
+      size * 0.34 * shadowScale,
+      size * 0.1 * shadowScale,
+      0,
+      0,
+      Math.PI * 2,
+    );
     ctx.fillStyle = team === 'player' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(244, 63, 94, 0.25)';
     ctx.fill();
     ctx.strokeStyle = team === 'player' ? '#10B981' : '#F43F5E';
@@ -365,18 +255,29 @@ export class Arena2DProRenderer {
     // Ult-ready golden ring
     if (fighter && fighter.alive && fighter.energy >= fighter.maxEnergy * 0.95) {
       ctx.beginPath();
-      ctx.ellipse(x, y + size * 0.42, size * 0.4, size * 0.13, 0, 0, Math.PI * 2);
+      ctx.ellipse(
+        x,
+        y + size * 0.42,
+        size * 0.4 * shadowScale,
+        size * 0.13 * shadowScale,
+        0,
+        0,
+        Math.PI * 2,
+      );
       ctx.strokeStyle = '#FDE047';
       ctx.lineWidth = 2.2;
       ctx.stroke();
     }
 
-    // Sprite transform
+    // Sprite transform with full jump, lean tilt, squash/stretch, and breathing
     ctx.save();
-    ctx.translate(x, drawY);
-    if (spinAng > 0) ctx.rotate(spinAng);
+    ctx.translate(x + jitter, drawY);
+    const totalTilt = spinAng + (pose?.tiltRad ?? 0);
+    if (totalTilt !== 0) ctx.rotate(totalTilt);
     const dir = team === 'player' ? 1 : -1;
-    ctx.scale(dir * (1 - breathe * 0.6), 1 + breathe);
+    const sx = pose?.scaleX ?? 1;
+    const sy = pose?.scaleY ?? 1;
+    ctx.scale(dir * sx * (1 - breathe * 0.6), sy * (1 + breathe));
 
     const img = this.getHeroSprite(def);
     if (img && img.complete && img.naturalWidth > 0) {
@@ -406,32 +307,30 @@ export class Arena2DProRenderer {
       }
     }
 
-    // Frozen Chronosphere violet stasis aura
-    if (fighter && fighter.alive && fighter.frozenRemainingSec > 0) {
-      ctx.beginPath();
-      ctx.arc(x, drawY, size * 0.42, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(139, 92, 246, 0.32)';
-      ctx.fill();
-      ctx.strokeStyle = '#E9D5FF';
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-    }
-
-    // Hit flash
-    if (mot && mot.flashAlpha > 0.05) {
+    // Hit flash & debuff element tint
+    if (imp && imp.hitFlash > 0.05) {
       ctx.beginPath();
       ctx.arc(x, drawY, size * 0.35, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 255, 255, ${(mot.flashAlpha * 0.55).toFixed(2)})`;
+      ctx.fillStyle = `rgba(255, 255, 255, ${(imp.hitFlash * 0.52).toFixed(2)})`;
+      ctx.fill();
+    } else if (imp && imp.debuffTintTimer > 0) {
+      const tintColor =
+        imp.debuffTintKind === 'slow'
+          ? 'rgba(56, 189, 248, 0.24)'
+          : imp.debuffTintKind === 'void'
+            ? 'rgba(139, 92, 246, 0.24)'
+            : imp.debuffTintKind === 'burn'
+              ? 'rgba(249, 115, 22, 0.24)'
+              : 'rgba(244, 63, 94, 0.24)';
+      ctx.beginPath();
+      ctx.arc(x, drawY, size * 0.34, 0, Math.PI * 2);
+      ctx.fillStyle = tintColor;
       ctx.fill();
     }
 
-    // Shield bubble
-    if (fighter && fighter.alive && fighter.shield > 0) {
-      ctx.beginPath();
-      ctx.arc(x, drawY, size * 0.44, 0, Math.PI * 2);
-      ctx.strokeStyle = '#38BDF8';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+    // Layered CC, Shield, Stun Stars, Taunt Crest, Armor Break Emblem
+    if (fighter) {
+      renderUnitCcStatus(ctx, fighter, x, drawY, size, this.elapsedTotal);
     }
 
     if (showBars && fighter && fighter.alive) {
@@ -449,27 +348,9 @@ export class Arena2DProRenderer {
       ctx.fillStyle = '#F59E0B';
       ctx.fillRect(barX, hpY + 5.5, Math.round(barW * Math.max(0, Math.min(1, fighter.energy / fighter.maxEnergy))), 2.5);
 
-      // Status pill
-      const statusTxt =
-        fighter.frozenRemainingSec > 0
-          ? 'CHRONO'
-          : fighter.invulnerableSec > 0
-            ? 'OMNI'
-            : fighter.stunRemainingSec > 0
-              ? 'STUN'
-              : fighter.tauntRemainingSec > 0
-                ? 'TAUNT'
-                : null;
-      if (statusTxt) {
-        ctx.font = '800 9px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = statusTxt === 'CHRONO' ? '#E9D5FF' : statusTxt === 'TAUNT' ? '#FDA4AF' : '#FDE047';
-        ctx.fillText(statusTxt, x, hpY - 5);
-      }
-
-      if (mot && mot.castLabel && mot.castLabelTimer > 0) {
+      if (imp && imp.castLabel && imp.castLabelTimer > 0) {
         ctx.font = '700 9.5px Inter, sans-serif';
-        const tw = ctx.measureText(mot.castLabel).width + 10;
+        const tw = ctx.measureText(imp.castLabel).width + 10;
         ctx.fillStyle = 'rgba(11, 17, 32, 0.92)';
         ctx.strokeStyle = '#F59E0B';
         ctx.lineWidth = 1;
@@ -477,7 +358,7 @@ export class Arena2DProRenderer {
         ctx.strokeRect(x - tw / 2, hpY - 22, tw, 14);
         ctx.fillStyle = '#FEF08A';
         ctx.textAlign = 'center';
-        ctx.fillText(mot.castLabel, x, hpY - 12);
+        ctx.fillText(imp.castLabel, x, hpY - 12);
       }
     }
 
@@ -489,54 +370,297 @@ export class Arena2DProRenderer {
     enemyUnits: { def: UnitDef; slot: number }[],
     dtSec: number,
   ): void {
-    this.elapsedTotal += dtSec;
+    const dt = Math.min(0.08, Math.max(0.001, dtSec));
+    this.elapsedTotal += dt;
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
     ctx.clearRect(0, 0, w, h);
     this.drawBackdrop(ctx, w, h);
 
-    // Compact center valley coordinates so all 10 heroes stay clear above Campaign Hub UI dock/chest
     const getDioramaCoord = (team: 'player' | 'enemy', slot: number) => {
       const isPlayer = team === 'player';
       const isFront = slot < 2;
       if (isFront) {
         return {
-          x: isPlayer ? w * 0.37 : w * 0.63,
-          y: slot === 0 ? h * 0.37 : h * 0.56,
+          x: isPlayer ? w * 0.34 : w * 0.66,
+          y: slot === 0 ? h * 0.39 : h * 0.56,
           scale: 0.9,
         };
       }
       const backIdx = Math.max(0, slot - 2);
-      const ySlots = [h * 0.29, h * 0.46, h * 0.63];
+      const ySlots = [h * 0.31, h * 0.47, h * 0.63];
       return {
-        x: isPlayer ? w * 0.16 : w * 0.84,
-        y: ySlots[backIdx] ?? h * 0.46,
+        x: isPlayer ? w * 0.14 : w * 0.86,
+        y: ySlots[backIdx] ?? h * 0.47,
         scale: 0.8,
       };
     };
 
-    const drawList: { def: UnitDef; team: 'player' | 'enemy'; x: number; y: number; scale: number }[] = [];
-    for (const p of playerUnits) {
+    const sig = `${playerUnits.map((p) => p.def.id).join(',')}|${enemyUnits.map((e) => e.def.id).join(',')}`;
+    if (sig !== this.idleRosterSig || this.idleEnemies.length === 0) {
+      this.idleRosterSig = sig;
+      this.idleCooldowns = playerUnits.map((_, i) => 0.25 + i * 0.22);
+      this.idleLunges = playerUnits.map(() => 0);
+      this.idleEnemies = enemyUnits.map((e, i) => ({
+        slot: e.slot,
+        def: e.def,
+        maxHp: 100,
+        hp: 70 + (i % 3) * 15,
+        flash: 0,
+        enterProgress: 1,
+      }));
+      this.idleBolts = [];
+      this.idleSlashes = [];
+      this.idleCoins = [];
+      this.idlePopups = [];
+    }
+
+    const chestTarget = { x: w * 0.5, y: h * 0.77 };
+
+    // Update hero attacks
+    playerUnits.forEach((p, idx) => {
+      this.idleLunges[idx] = (this.idleLunges[idx] ?? 0) * Math.exp(-dt * 9);
+      this.idleCooldowns[idx] = (this.idleCooldowns[idx] ?? 0.5) - dt;
+      if ((this.idleCooldowns[idx] ?? 0) <= 0 && this.idleEnemies.length > 0) {
+        this.idleCooldowns[idx] = 0.85 + ((idx * 37) % 45) / 100;
+        const target = this.idleEnemies[idx % this.idleEnemies.length]!;
+        const pPos = getDioramaCoord('player', p.slot);
+        const ePos = getDioramaCoord('enemy', target.slot);
+        if (p.def.range === 'melee') {
+          this.idleLunges[idx] = Math.min(54, (ePos.x - pPos.x) * 0.48);
+          this.idleSlashes.push({
+            x: ePos.x - 10,
+            y: ePos.y,
+            t: 0,
+            dur: 0.26,
+            color: p.def.visual.glow,
+          });
+          target.flash = 1;
+          target.hp -= 36;
+          this.idlePopups.push({
+            x: ePos.x + ((idx % 2) * 14 - 7),
+            y: ePos.y - 24,
+            text: `-${48 + idx * 17}`,
+            color: '#FDE68A',
+            t: 0,
+          });
+        } else {
+          this.idleLunges[idx] = -8;
+          this.idleBolts.push({
+            x: pPos.x + 12,
+            y: pPos.y - 6,
+            tx: ePos.x,
+            ty: ePos.y - 4,
+            t: 0,
+            dur: 0.28,
+            color: p.def.visual.glow,
+          });
+        }
+      }
+    });
+
+    // Update projectiles
+    for (let i = this.idleBolts.length - 1; i >= 0; i--) {
+      const b = this.idleBolts[i]!;
+      b.t += dt;
+      if (b.t >= b.dur) {
+        this.idleSlashes.push({ x: b.tx, y: b.ty, t: 0, dur: 0.2, color: b.color });
+        const hitIdx = i % Math.max(1, this.idleEnemies.length);
+        const en = this.idleEnemies[hitIdx];
+        if (en) {
+          en.flash = 1;
+          en.hp -= 34;
+          this.idlePopups.push({
+            x: b.tx,
+            y: b.ty - 20,
+            text: `-${62 + hitIdx * 13}`,
+            color: b.color,
+            t: 0,
+          });
+        }
+        this.idleBolts.splice(i, 1);
+      }
+    }
+
+    // Enemy damage, respawn & AFK bounty coin drops flying to chest
+    this.idleEnemies.forEach((en, idx) => {
+      en.flash *= Math.exp(-dt * 12);
+      en.enterProgress = Math.min(1, en.enterProgress + dt * 2.2);
+      if (en.hp <= 0) {
+        const ePos = getDioramaCoord('enemy', en.slot);
+        this.idleCoins.push(
+          { sx: ePos.x - 6, sy: ePos.y, tx: chestTarget.x - 14, ty: chestTarget.y, t: 0, dur: 0.72, kind: 'gold' },
+          { sx: ePos.x + 8, sy: ePos.y - 6, tx: chestTarget.x + 14, ty: chestTarget.y, t: 0, dur: 0.82, kind: 'xp' },
+        );
+        this.idlePopups.push({
+          x: ePos.x,
+          y: ePos.y - 28,
+          text: '+Gold · +XP',
+          color: '#34D399',
+          t: 0,
+        });
+        en.hp = en.maxHp;
+        en.enterProgress = 0;
+        const pool = enemyUnits;
+        if (pool.length > 0) {
+          en.def = pool[(idx + Math.floor(this.elapsedTotal)) % pool.length]!.def;
+        }
+      }
+    });
+
+    // Draw fighters sorted by Y
+    const drawList: {
+      def: UnitDef;
+      team: 'player' | 'enemy';
+      x: number;
+      y: number;
+      scale: number;
+      flash: number;
+      hpPct: number;
+    }[] = [];
+
+    playerUnits.forEach((p, idx) => {
       const c = getDioramaCoord('player', p.slot);
-      drawList.push({ def: p.def, team: 'player', x: c.x, y: c.y, scale: c.scale });
+      drawList.push({
+        def: p.def,
+        team: 'player',
+        x: c.x + (this.idleLunges[idx] ?? 0),
+        y: c.y,
+        scale: c.scale,
+        flash: 0,
+        hpPct: 1,
+      });
+    });
+
+    for (const en of this.idleEnemies) {
+      const c = getDioramaCoord('enemy', en.slot);
+      const slideX = (1 - en.enterProgress) * (w * 0.28);
+      drawList.push({
+        def: en.def,
+        team: 'enemy',
+        x: c.x + slideX,
+        y: c.y,
+        scale: c.scale,
+        flash: en.flash,
+        hpPct: Math.max(0.08, en.hp / en.maxHp),
+      });
     }
-    for (const e of enemyUnits) {
-      const c = getDioramaCoord('enemy', e.slot);
-      drawList.push({ def: e.def, team: 'enemy', x: c.x, y: c.y, scale: c.scale });
-    }
+
     drawList.sort((a, b) => a.y - b.y);
     for (const item of drawList) {
-      this.drawSingleHero(ctx, item.def, item.team, item.x, item.y, item.scale, undefined, undefined, false);
+      this.drawSingleHero(ctx, item.def, item.team, item.x, item.y, item.scale, undefined, false);
+      if (item.team === 'enemy') {
+        const bw = 34;
+        const bx = item.x - bw / 2;
+        const by = item.y - 32 * item.scale;
+        ctx.fillStyle = 'rgba(7,11,20,0.85)';
+        ctx.fillRect(bx - 1, by - 1, bw + 2, 5);
+        ctx.fillStyle = '#EF4444';
+        ctx.fillRect(bx, by, bw * item.hpPct, 3);
+        if (item.flash > 0.08) {
+          ctx.beginPath();
+          ctx.arc(item.x, item.y, 18 * item.scale, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${(item.flash * 0.55).toFixed(2)})`;
+          ctx.fill();
+        }
+      }
+    }
+
+    // Draw bolts
+    for (const b of this.idleBolts) {
+      const u = Math.min(1, b.t / b.dur);
+      const cx = b.x + (b.tx - b.x) * u;
+      const cy = b.y + (b.ty - b.y) * u - Math.sin(u * Math.PI) * 14;
+      const prevU = Math.max(0, u - 0.22);
+      const px = b.x + (b.tx - b.x) * prevU;
+      const py = b.y + (b.ty - b.y) * prevU - Math.sin(prevU * Math.PI) * 14;
+      ctx.save();
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFBEB';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw slashes
+    for (let i = this.idleSlashes.length - 1; i >= 0; i--) {
+      const s = this.idleSlashes[i]!;
+      s.t += dt;
+      if (s.t >= s.dur) {
+        this.idleSlashes.splice(i, 1);
+        continue;
+      }
+      const p = s.t / s.dur;
+      ctx.save();
+      ctx.globalAlpha = 1 - p;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 3.5 * (1 - p * 0.5);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 14 + p * 18, -1.1, 1.1);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw coins & essence flying to AFK chest
+    for (let i = this.idleCoins.length - 1; i >= 0; i--) {
+      const c = this.idleCoins[i]!;
+      c.t += dt;
+      if (c.t >= c.dur) {
+        this.idleCoins.splice(i, 1);
+        continue;
+      }
+      const u = c.t / c.dur;
+      const ease = 1 - (1 - u) * (1 - u);
+      const cx = c.sx + (c.tx - c.sx) * ease;
+      const cy = c.sy + (c.ty - c.sy) * ease - Math.sin(u * Math.PI) * 32;
+      ctx.save();
+      ctx.globalAlpha = u > 0.8 ? (1 - u) * 5 : 0.95;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = c.kind === 'gold' ? '#FBBF24' : '#38BDF8';
+      ctx.fill();
+      ctx.strokeStyle = '#FFFBEB';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw damage/loot popups
+    for (let i = this.idlePopups.length - 1; i >= 0; i--) {
+      const pop = this.idlePopups[i]!;
+      pop.t += dt;
+      if (pop.t >= 0.72) {
+        this.idlePopups.splice(i, 1);
+        continue;
+      }
+      const p = pop.t / 0.72;
+      ctx.save();
+      ctx.globalAlpha = 1 - p;
+      ctx.font = '700 10.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#070B14';
+      ctx.fillText(pop.text, pop.x + 1, pop.y - p * 18 + 1);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y - p * 18);
+      ctx.restore();
     }
   }
 
-  render(sim: BattleSimulation, dtRealSec: number): void {
-    this.elapsedTotal += dtRealSec;
-    this.vfx.update(dtRealSec);
-    if (this.shakeTimer > 0) {
-      this.shakeTimer = Math.max(0, this.shakeTimer - dtRealSec);
-    }
+  render(sim: BattleSimulation, dtRealSec: number, speedScale = 1): void {
+    this.elapsedTotal += dtRealSec * Math.max(0.1, speedScale);
+    const unitByUid = new Map(sim.units.map((u) => [u.uid, u]));
+    this.vfx.update(dtRealSec, speedScale, (uid) => {
+      const u = unitByUid.get(uid);
+      return u ? this.getUnitVec2(u) : undefined;
+    });
 
     const ctx = this.ctx;
     const w = this.width;
@@ -544,80 +668,75 @@ export class Arena2DProRenderer {
     ctx.clearRect(0, 0, w, h);
     ctx.save();
 
-    if (this.shakeTimer > 0) {
-      const mag = (this.shakeTimer / 0.22) * 4;
-      ctx.translate(Math.sin(this.elapsedTotal * 70) * mag, Math.cos(this.elapsedTotal * 65) * mag * 0.6);
+    const shake = this.vfx.getCameraShakeOffset();
+    if (shake.x !== 0 || shake.y !== 0) {
+      ctx.translate(shake.x, shake.y);
     }
 
     this.drawBackdrop(ctx, w, h);
-    this.vfx.renderUnderLayer(ctx, w, h);
+    renderVfxGroundLayer(ctx, this.vfx);
 
-    const sorted = [...sim.units].sort((a, b) => {
-      const ya = this.getSlotCoord(a.team, a.slot, a.isFrontline).y;
-      const yb = this.getSlotCoord(b.team, b.slot, b.isFrontline).y;
-      return ya - yb;
-    });
-
-    for (const unit of sorted) {
-      const def = this.unitMap.get(unit.unitId);
+    // Draw fading ghost afterimages behind live heroes (Time Walk / Omnislash / PA Blink / Axe Leap)
+    const baseSize = Math.max(48, Math.min(86, Math.min(w * 0.19, h * 0.25)));
+    for (const ghost of this.vfx.afterimages) {
+      const def = this.unitMap.get(ghost.unitId);
       if (!def) continue;
-      const coord = this.getSlotCoord(unit.team, unit.slot, unit.isFrontline);
-      const mot = this.ensureMotion(unit);
-      mot.offsetX *= Math.max(0, 1 - dtRealSec * 9);
-      mot.offsetY *= Math.max(0, 1 - dtRealSec * 9);
-      mot.flashAlpha *= Math.max(0, 1 - dtRealSec * 10);
-      mot.spinTimer = Math.max(0, mot.spinTimer - dtRealSec);
-      if (mot.castLabelTimer > 0) {
-        mot.castLabelTimer = Math.max(0, mot.castLabelTimer - dtRealSec);
-        if (mot.castLabelTimer === 0) mot.castLabel = null;
-      }
-
-      let x = coord.x + mot.offsetX;
-      let y = coord.y + mot.offsetY;
-      if (unit.blinkTargetUid) {
-        const bTarget = sim.units.find((u) => u.uid === unit.blinkTargetUid);
-        if (bTarget) {
-          const bc = this.getSlotCoord(bTarget.team, bTarget.slot, bTarget.isFrontline);
-          x = bc.x + (unit.team === 'player' ? -24 : 24);
-          y = bc.y;
-        }
-      }
-
-      this.drawSingleHero(ctx, def, unit.team, x, y, coord.scale, unit, mot, true);
-    }
-
-    this.vfx.renderOverLayer(ctx, w, h);
-
-    // Projectiles
-    this.projectiles = this.projectiles.filter((p) => p.progress < 1);
-    for (const p of this.projectiles) {
-      p.progress = Math.min(1, p.progress + dtRealSec * 4.8);
-      const px = p.x1 + (p.x2 - p.x1) * p.progress;
-      const py = p.y1 + (p.y2 - p.y1) * p.progress;
-      ctx.beginPath();
-      ctx.arc(px, py, p.radius, 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.fill();
-    }
-
-    // Floating Damage / Heal / Dodge
-    this.floatingNums = this.floatingNums.filter((f) => f.life < f.maxLife);
-    for (const f of this.floatingNums) {
-      f.life += dtRealSec;
-      const alpha = Math.max(0, 1 - f.life / f.maxLife);
-      const rise = f.life * 34;
+      const img = this.getHeroSprite(def);
+      const alpha = Math.max(0, 1 - ghost.life / Math.max(0.01, ghost.maxLife)) * 0.46;
+      const gSize = baseSize * 0.94;
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.font = f.isCrit ? '900 15px Inter, sans-serif' : '800 12.5px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.strokeStyle = '#04070E';
-      ctx.lineWidth = 3;
-      ctx.strokeText(f.text, f.x, f.y - rise);
-      ctx.fillStyle = f.color;
-      ctx.fillText(f.text, f.x, f.y - rise);
+      ctx.translate(ghost.x, ghost.y - ghost.jumpY);
+      if (ghost.tiltRad !== 0) ctx.rotate(ghost.tiltRad);
+      ctx.scale(ghost.team === 'player' ? 1 : -1, 1);
+      ctx.beginPath();
+      ctx.arc(0, 0, gSize * 0.38, 0, Math.PI * 2);
+      ctx.fillStyle = `${ghost.color}44`;
+      ctx.fill();
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, -gSize / 2, -gSize / 2, gSize, gSize);
+      }
       ctx.restore();
     }
 
+    const placed = sim.units
+      .map((unit) => {
+        const def = this.unitMap.get(unit.unitId);
+        if (!def) return null;
+        const coord = this.getSlotCoord(unit.team, unit.slot, unit.isFrontline);
+        const imp = this.vfx.getUnitImpulse(unit.uid);
+        const pose = this.vfx.getUnitPose(unit.uid);
+
+        let gx = coord.x + pose.offsetX;
+        let gy = coord.y + pose.offsetY;
+        if (!imp?.anim && unit.blinkTargetUid) {
+          const bTarget = unitByUid.get(unit.blinkTargetUid);
+          if (bTarget) {
+            const bc = this.getSlotCoord(bTarget.team, bTarget.slot, bTarget.isFrontline);
+            gx = bc.x + (unit.team === 'player' ? -24 : 24);
+            gy = bc.y;
+          }
+        }
+        return { unit, def, coord, pose, gx, gy };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null)
+      .sort((a, b) => a.gy - b.gy);
+
+    for (const item of placed) {
+      this.drawSingleHero(
+        ctx,
+        item.def,
+        item.unit.team,
+        item.gx,
+        item.gy,
+        item.coord.scale,
+        item.unit,
+        true,
+        item.pose,
+      );
+    }
+
+    renderVfxForegroundLayer(ctx, this.vfx, w);
     ctx.restore();
   }
 }

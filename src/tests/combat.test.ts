@@ -155,4 +155,37 @@ describe('5v5 Combat Simulation', () => {
     sim.stepTick();
     expect(golem.attackCooldownSec).toBe(prevCd);
   });
+
+  it('emits shield break, block, taunt, and debuff events plus Dazzle Shadow Wave dual heal+damage', () => {
+    const pTeam = [
+      { unitId: 'axe', level: 45, star: 4, slot: 0 },
+      { unitId: 'dazzle', level: 45, star: 4, slot: 2 },
+    ];
+    const eTeam = [{ unitId: 'melee_creep', level: 25, star: 2, slot: 0 }];
+    const sim = new BattleSimulation(pTeam, eTeam, units, rules, 505);
+    sim.autoCastPlayer = false;
+
+    const axe = sim.units.find((u) => u.unitId === 'axe')!;
+    const dazzle = sim.units.find((u) => u.unitId === 'dazzle')!;
+    const creep = sim.units.find((u) => u.unitId === 'melee_creep')!;
+
+    axe.hp = Math.round(axe.maxHp * 0.5);
+    dazzle.energy = dazzle.maxEnergy;
+    const swEvents = sim.triggerManualUlt(dazzle.uid);
+    expect(swEvents.some((e) => e.kind === 'heal')).toBe(true);
+    expect(swEvents.some((e) => e.kind === 'skill' && e.targetUid === creep.uid)).toBe(true);
+    expect(swEvents.some((e) => e.kind === 'debuff' && e.debuffStat === 'defPct')).toBe(true);
+
+    // Taunt + Shield Break check
+    axe.energy = axe.maxEnergy;
+    const axeEvents = sim.triggerManualUlt(axe.uid);
+    expect(axeEvents.some((e) => e.kind === 'taunt' && e.targetUid === creep.uid)).toBe(true);
+
+    creep.shield = 5;
+    creep.hp = creep.maxHp;
+    for (let i = 0; i < 40 && !sim.events.some((e) => e.kind === 'break'); i++) {
+      sim.stepTick();
+    }
+    expect(sim.events.some((e) => e.kind === 'break' && e.shieldBroken)).toBe(true);
+  });
 });

@@ -294,6 +294,62 @@ export interface StageDef {
   firstClearTickets: number;
   clearGold: number;
   clearXp: number;
+  chapter?: number;
+  subStage?: number;
+  chapterStagesTotal?: number;
+  chapterName?: string;
+  isBoss?: boolean;
+  isMidBoss?: boolean;
+  bossUnitId?: string;
+}
+
+export interface ChapterGateReq {
+  minPrevChapterCleared?: number;
+  minRarity?: Rarity;
+  minHeroCount?: number;
+  minHeroLevel?: number;
+  minUrCount?: number;
+  label: string;
+}
+
+export interface ChapterDef {
+  chapter: number;
+  name: string;
+  subtitle: string;
+  themeColor: string;
+  startStage: number;
+  stageCount: number;
+  bossStage: number;
+  midBossStage: number;
+  bossTitle: string;
+  gate: ChapterGateReq | null;
+  midReward: { gold: number; xp: number; shards: number; tickets: number };
+  completionReward: {
+    gold: number;
+    xp: number;
+    shards: number;
+    tickets: number;
+    gearRarity: GearRarity;
+  };
+}
+
+export interface ChapterGateStatus {
+  unlocked: boolean;
+  reasons: string[];
+  progressText: string;
+  currentCount: number;
+  targetCount: number;
+  prevCleared: boolean;
+}
+
+export interface StageLootRoll {
+  gold: number;
+  xp: number;
+  shards: number;
+  tickets: number;
+  gear: GearItem | null;
+  isFirstClear: boolean;
+  isBossClear: boolean;
 }
 
 export interface GameRules {
@@ -444,6 +500,9 @@ export interface SaveState {
   wishlist: WishlistConfig;
   rulesOverrides: RulesOverrides;
   customUnitAssets: Record<string, CustomUnitAssets>;
+  claimedChapterRewards: number[];
+  claimedSubChapterRewards: string[];
+  skipSummonAnim: boolean;
 }
 
 export interface ComputedStats {
@@ -530,12 +589,24 @@ export interface CombatUnit {
   alive: boolean;
 }
 
+export type VfxPrimitiveKind =
+  | 'projectile'
+  | 'melee_slash'
+  | 'aoe_zone'
+  | 'cc_status'
+  | 'heal_shield'
+  | 'floating_text';
+
 export type CombatEventKind =
   | 'attack'
   | 'skill'
   | 'heal'
   | 'shield'
   | 'stun'
+  | 'taunt'
+  | 'debuff'
+  | 'break'
+  | 'block'
   | 'miss'
   | 'death'
   | 'revive'
@@ -557,8 +628,13 @@ export interface CombatEvent {
   label?: string;
   vfxId?: string;
   targetUids?: string[];
+  bounceFromUid?: string;
   durationSec?: number;
   multicastCount?: number;
+  debuffStat?: TimedMod['stat'];
+  buffStat?: TimedMod['stat'];
+  shieldBroken?: boolean;
+  blocked?: boolean;
 }
 
 export interface BattleResult {

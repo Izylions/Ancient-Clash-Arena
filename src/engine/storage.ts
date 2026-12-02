@@ -83,6 +83,9 @@ export function createInitialSave(
     wishlist: { SR: [], SSR: [], UR: [] },
     rulesOverrides: {},
     customUnitAssets: {},
+    claimedChapterRewards: [],
+    claimedSubChapterRewards: [],
+    skipSummonAnim: false,
   };
 }
 
@@ -209,6 +212,26 @@ export function validateAndRepairSave(
     }
   }
 
+  const claimedChapterRewards = Array.isArray(data.claimedChapterRewards)
+    ? Array.from(
+        new Set(
+          data.claimedChapterRewards.filter(
+            (n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 1,
+          ).map((n) => Math.floor(n)),
+        ),
+      )
+    : [];
+
+  const claimedSubChapterRewards = Array.isArray(data.claimedSubChapterRewards)
+    ? Array.from(
+        new Set(
+          data.claimedSubChapterRewards.filter(
+            (s): s is string => typeof s === 'string' && /^\d+-\d+$/.test(s),
+          ),
+        ),
+      )
+    : [];
+
   return {
     version: rules.version,
     gold: Math.floor(sanitizeNumber(data.gold, fresh.gold, 0)),
@@ -234,6 +257,9 @@ export function validateAndRepairSave(
     rulesOverrides:
       data.rulesOverrides && typeof data.rulesOverrides === 'object' ? data.rulesOverrides : {},
     customUnitAssets,
+    claimedChapterRewards,
+    claimedSubChapterRewards,
+    skipSummonAnim: Boolean(data.skipSummonAnim),
   };
 }
 

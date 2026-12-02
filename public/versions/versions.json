@@ -1,6 +1,6 @@
 {
   "project": "Ancient Clash: AFK",
-  "current": "v0.3.0",
+  "current": "v1.0.0",
   "versions": [
     {
       "version": "v0.1.0",
@@ -63,6 +63,92 @@
         {
           "label": "Mobile 5v5 Victory & Ult Cards",
           "src": "./v0.3.0/screenshots/victory-battle-mobile.png"
+        }
+      ]
+    },
+    {
+      "version": "v0.3.5",
+      "date": "2026-12-01",
+      "commit": "0adbed2",
+      "tag": "v0.3.5",
+      "title": "30-Unit Dota 2 VFX & 22/30 Painted Art (Pre-Animation)",
+      "path": "./v0.3.5/index.html",
+      "summary": "Complete 30-unit / 111-skill Dota 2 VFX & trajectory system, live dota2.com attributes, and 22/30 AI-painted hero sprites archived before Hero Action Choreography animations.",
+      "highlights": [
+        "30/30 units & 111/111 skills mapped cleanly across all 6 VFX primitives (projectiles, slashes, layered zones, CC, heals/shields, tabular-nums callouts)",
+        "22/30 AI-painted Dota 2 hero sprites & portraits in AFK Arena dark-ink cel-shaded style (Waves A–D)",
+        "Dota 2-accurate VFX visuals inspected from dota2.com/heroes previews (Shallow Grave, Macropyre, Aphotic Shield, Arena of Blood, Sun Strike, Reincarnation)",
+        "35/35 unit tests pass (7/7 suites) with 1x/2x delta-time sync & zero stale particles"
+      ],
+      "metrics": {
+        "tests": "35 passed (7 files)",
+        "jsBundleKb": 876.95,
+        "cssBundleKb": 23.4
+      },
+      "screenshots": [
+        {
+          "label": "Desktop 5v5 Victory & Painted Portraits",
+          "src": "./v0.3.5/screenshots/desktop-victory-vfx.png"
+        },
+        {
+          "label": "Mobile 9:16 5v5 Victory (Zero Overflow)",
+          "src": "./v0.3.5/screenshots/mobile-916-victory.png"
+        }
+      ]
+    },
+    {
+      "version": "v0.4.0",
+      "date": "2026-12-01",
+      "commit": "0adbed2",
+      "tag": "v0.4.0",
+      "title": "Hero Action Choreography & 22/30 Painted Art",
+      "path": "./v0.4.0/index.html",
+      "summary": "Full melee charge/leap/blink/spin choreography with landing-synced shockwaves, ghost afterimages, and 22/30 AI-painted Dota 2 hero sprites.",
+      "highlights": [
+        "9-mode hero choreography: melee_charge, leap_slam, blink_strike, omnislash_chain, spin_advance, throw_cast, beam_fire, spell_channel, and ranged_shoot",
+        "Ghost afterimages & landing-synced Axe, Centaur, Magnus, and Tidehunter shockwaves with shrinking pedestal shadows",
+        "3D arena melee charge parity with 2D Pro VFX timing",
+        "37/37 unit tests (7 suites) pass & verified live across Mobile (9:16) and Desktop viewports"
+      ],
+      "metrics": {
+        "tests": "37 passed (7 files)",
+        "jsBundleKb": 887.07,
+        "cssBundleKb": 23.4
+      },
+      "screenshots": [
+        {
+          "label": "Live 5v5 Hero Choreography & VFX Victory",
+          "src": "./v0.4.0/screenshots/hero-choreography-victory.png"
+        }
+      ]
+    },
+    {
+      "version": "v1.0.0",
+      "date": "2026-12-02",
+      "commit": "0adbed2",
+      "tag": "v1.0.0",
+      "title": "Story Mode, Live AFK Grind, Tavern Genie & 30/30 Painted Art",
+      "path": "./v1.0.0/index.html",
+      "summary": "Major release featuring 6-chapter Story Mode with Bosses and Unlock Gates, live AFK grind diorama, 5s Auto-Continue, Recommended Squad, Tavern Genie + Pokemon 3D Card Flip, SVG Gear Armory, 30-unit Lore/Showcase Hero Detail, 111-skill Dota 2 VFX, Hero Choreography, and all 30/30 AI-painted sprites.",
+      "highlights": [
+        "6 Story Mode Chapters (1-1 to 6-16 + Endless Ch 7+) with Boss Scroll rewards, random stage drops, Chapter Milestones & rarity/level Unlock Gates",
+        "Full-screen Campaign Hub with live AFK grind skirmish animation feeding the Bounty Chest, 1-click Recommended Squad & 5s Auto-Continue countdown",
+        "Tavern overhaul (Arcane Genie lamp cast + Skip toggle, Pokemon 3D Card Flip with SSR Orange & UR White Prismatic backs, Portrait Wishlist & upgraded Shop/Exchange)",
+        "Custom SVG Gear Armory icons, 30/30 AI-painted Dota 2 hero sprites, 111-skill Dota 2 VFX choreography, 30-unit Lore & Bottom-Center Level Up dock (43/43 tests)"
+      ],
+      "metrics": {
+        "tests": "43 passed (8 files)",
+        "jsBundleKb": 953.97,
+        "cssBundleKb": 40.34
+      },
+      "screenshots": [
+        {
+          "label": "Tavern Mystery Card Flip Reveal (Mobile 9:16)",
+          "src": "./v1.0.0/screenshots/tavern-card-flip-mobile.png"
+        },
+        {
+          "label": "Tinker Hero Showcase, Lore & Dock (Mobile 9:16)",
+          "src": "./v1.0.0/screenshots/hero-detail-tinker-mobile.png"
         }
       ]
     }

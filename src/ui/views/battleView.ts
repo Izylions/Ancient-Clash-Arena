@@ -8,11 +8,22 @@ import {
   getUnitMap,
 } from '../../engine/progression';
 import { createRng } from '../../engine/rng';
+import {
+  STORY_CHAPTERS,
+  claimChapterMilestone,
+  getChapterByNumber,
+  getChapterForStage,
+  getChapterGateStatus,
+  isStageAccessible,
+  recommendBestSquad,
+  rollStageLoot,
+} from '../../engine/story';
 import type { TabId } from '../../main';
-import type { CombatUnit, GameRules, GearItem, SaveState, UnitDef } from '../../types/game';
+import type { CombatUnit, GameRules, StageLootRoll, SaveState, UnitDef } from '../../types/game';
 import { Arena2DProRenderer } from '../arena2dProRenderer';
 import { Arena3DRenderer } from '../arena3dRenderer';
 import { showToast } from '../components/toast';
+import { createGearIcon, createLootIcon, type LootIconKind } from '../gearIcons';
 import { createPortraitContainer } from '../unitVisuals';
 
 export interface BattleViewContext {
@@ -32,9 +43,42 @@ function formatDuration(totalSec: number): string {
   return [hrs, mins, secs].map((n) => String(n).padStart(2, '0')).join(':');
 }
 
+function makeLootChip(kind: LootIconKind, text: string, colorClass = ''): HTMLElement {
+  const chip = document.createElement('span');
+  chip.className = `loot-chip tabular-nums ${colorClass}`.trim();
+  chip.appendChild(createLootIcon(kind, 16));
+  const lbl = document.createElement('span');
+  lbl.textContent = text;
+  chip.appendChild(lbl);
+  return chip;
+}
+
+function hasClaimableChapterChest(state: SaveState): boolean {
+  for (const ch of STORY_CHAPTERS) {
+    const midKey = `${ch.chapter}-${ch.midBossStage - ch.startStage + 1}`;
+    if (
+      state.highestClearedStage >= ch.midBossStage &&
+      !state.claimedSubChapterRewards.includes(midKey)
+    ) {
+      return true;
+    }
+    if (
+      state.highestClearedStage >= ch.bossStage &&
+      !state.claimedChapterRewards.includes(ch.chapter)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function openAfkChestModal(ctx: BattleViewContext, onAfterClaim: () => void): void {
   const { state, rules } = ctx;
   const rewards = calculateAfkRewards(state, Date.now(), rules);
+  const stageScale = Math.max(1, state.highestClearedStage + 1);
+  const goldPerMin = Math.round(rules.afk.baseGoldPerMinute + (stageScale - 1) * rules.afk.goldPerStage);
+  const xpPerMin = Math.round(rules.afk.baseXpPerMinute + (stageScale - 1) * rules.afk.xpPerStage);
+  const shardsPerHr = Math.round(rules.afk.shardPerHourBase + (stageScale - 1) * rules.afk.shardPerHourPerStage);
 
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop';
@@ -49,13 +93,13 @@ function openAfkChestModal(ctx: BattleViewContext, onAfterClaim: () => void): vo
 
   const sub = document.createElement('p');
   sub.className = 'muted';
-  sub.textContent = `Accumulates up to ${rules.afk.maxOfflineHours}h based on Highest Stage (${Math.max(1, state.highestClearedStage)}). Claim 15m+ chests for bonus gear!`;
+  sub.textContent = `Idle skirmish generates +${goldPerMin}G/min, +${xpPerMin} Essence/min, +${shardsPerHr} Crystals/hr (up to ${rules.afk.maxOfflineHours}h). Claim 15m+ chests for bonus Gear!`;
 
   const timerBox = document.createElement('div');
   timerBox.className = 'afk-timer-box';
   const tLbl = document.createElement('span');
   tLbl.className = 'muted';
-  tLbl.textContent = 'Elapsed AFK Time';
+  tLbl.textContent = 'Accumulated Time';
   const tVal = document.createElement('span');
   tVal.className = 'afk-timer-value';
   tVal.textContent = formatDuration(rewards.elapsedSec) + (rewards.capped ? ' (MAX)' : '');
@@ -63,22 +107,28 @@ function openAfkChestModal(ctx: BattleViewContext, onAfterClaim: () => void): vo
 
   const grid = document.createElement('div');
   grid.className = 'afk-loot-grid';
-  const addCell = (lbl: string, val: string, cls: string) => {
+  const addCell = (kind: LootIconKind, lbl: string, val: string, cls: string) => {
     const cell = document.createElement('div');
     cell.className = 'afk-loot-cell';
+    const top = document.createElement('div');
+    top.style.display = 'flex';
+    top.style.alignItems = 'center';
+    top.style.gap = '6px';
+    top.appendChild(createLootIcon(kind, 18));
     const l = document.createElement('span');
     l.className = 'label';
     l.textContent = lbl;
+    top.appendChild(l);
     const v = document.createElement('span');
     v.className = `val ${cls}`;
     v.textContent = val;
-    cell.append(l, v);
+    cell.append(top, v);
     grid.appendChild(cell);
   };
-  addCell('Gold', rewards.gold.toLocaleString(), 'res-gold');
-  addCell('Hero XP', rewards.xp.toLocaleString(), 'res-xp');
-  addCell('Arcane Shards', rewards.shards.toLocaleString(), 'res-shards');
-  addCell('Summon Tickets', rewards.tickets.toLocaleString(), 'res-tickets');
+  addCell('gold', 'Gold', rewards.gold.toLocaleString(), 'res-gold');
+  addCell('xp', 'Level Essence', rewards.xp.toLocaleString(), 'res-xp');
+  addCell('shards', 'Arcane Crystals', rewards.shards.toLocaleString(), 'res-shards');
+  addCell('tickets', 'Summon Scrolls', rewards.tickets.toLocaleString(), 'res-tickets');
 
   const actions = document.createElement('div');
   actions.className = 'modal-actions';
@@ -92,7 +142,7 @@ function openAfkChestModal(ctx: BattleViewContext, onAfterClaim: () => void): vo
   const claimBtn = document.createElement('button');
   claimBtn.type = 'button';
   claimBtn.className = 'btn btn-primary';
-  claimBtn.textContent = 'Claim Rewards';
+  claimBtn.textContent = 'Claim All';
   claimBtn.disabled =
     rewards.gold === 0 && rewards.xp === 0 && rewards.shards === 0 && rewards.tickets === 0;
   claimBtn.addEventListener('click', () => {
@@ -109,7 +159,7 @@ function openAfkChestModal(ctx: BattleViewContext, onAfterClaim: () => void): vo
     }
     ctx.onStateChanged();
     showToast(
-      `Claimed AFK: +${claimed.gold}G, +${claimed.xp} XP, +${claimed.shards} Shards, +${claimed.tickets} Tix${gearNote}`,
+      `Claimed AFK: +${claimed.gold}G, +${claimed.xp} Essence, +${claimed.shards} Crystals, +${claimed.tickets} Scroll(s)${gearNote}`,
       'success',
     );
     backdrop.remove();
@@ -118,6 +168,194 @@ function openAfkChestModal(ctx: BattleViewContext, onAfterClaim: () => void): vo
 
   actions.append(closeBtn, claimBtn);
   card.append(heading, sub, timerBox, grid, actions);
+  backdrop.appendChild(card);
+  backdrop.addEventListener('click', (ev) => {
+    if (ev.target === backdrop) backdrop.remove();
+  });
+  document.body.appendChild(backdrop);
+}
+
+function openChapterMapModal(
+  ctx: BattleViewContext,
+  onSelectStage: () => void,
+): void {
+  const { state, rules, units } = ctx;
+  const activeInfo = getChapterForStage(state.currentStage);
+  let inspectChapter = activeInfo.chapter.chapter;
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+
+  const card = document.createElement('div');
+  card.className = 'modal-card modal-card-wide';
+
+  const renderModal = () => {
+    card.replaceChildren();
+    const ch = getChapterByNumber(inspectChapter);
+    const gate = getChapterGateStatus(ch.chapter, state, units, rules);
+
+    const head = document.createElement('div');
+    head.className = 'panel-header';
+    const heading = document.createElement('h3');
+    heading.style.margin = '0';
+    heading.textContent = 'Story Mode · World Map';
+    const closeTop = document.createElement('button');
+    closeTop.type = 'button';
+    closeTop.className = 'btn btn-sm';
+    closeTop.textContent = '✕';
+    closeTop.setAttribute('aria-label', 'Close map');
+    closeTop.addEventListener('click', () => backdrop.remove());
+    head.append(heading, closeTop);
+
+    // Chapter tabs 1..6 (plus ch 7+ if unlocked/current)
+    const maxTabChapter = Math.max(STORY_CHAPTERS.length, activeInfo.chapter.chapter);
+    const chTabs = document.createElement('div');
+    chTabs.className = 'chapter-tab-strip';
+    for (let cNum = 1; cNum <= maxTabChapter; cNum++) {
+      const cDef = getChapterByNumber(cNum);
+      const cGate = getChapterGateStatus(cNum, state, units, rules);
+      const midKey = `${cDef.chapter}-${cDef.midBossStage - cDef.startStage + 1}`;
+      const hasChest =
+        (state.highestClearedStage >= cDef.midBossStage &&
+          !state.claimedSubChapterRewards.includes(midKey)) ||
+        (state.highestClearedStage >= cDef.bossStage &&
+          !state.claimedChapterRewards.includes(cDef.chapter));
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `chapter-pill-btn ${inspectChapter === cNum ? 'active' : ''} ${cGate.unlocked ? '' : 'locked'}`;
+      btn.textContent = cGate.unlocked ? `Ch ${cNum}` : `🔒 Ch ${cNum}`;
+      if (hasChest) {
+        const dot = document.createElement('span');
+        dot.className = 'notif-dot';
+        btn.appendChild(dot);
+      }
+      btn.addEventListener('click', () => {
+        inspectChapter = cNum;
+        renderModal();
+      });
+      chTabs.appendChild(btn);
+    }
+
+    // Chapter banner
+    const banner = document.createElement('div');
+    banner.className = 'chapter-banner-box';
+    banner.style.borderColor = ch.themeColor;
+    const bTitle = document.createElement('strong');
+    bTitle.style.color = '#FEF3C7';
+    bTitle.textContent = `Chapter ${ch.chapter}: ${ch.name} (${ch.stageCount} Stages)`;
+    const bSub = document.createElement('div');
+    bSub.className = 'muted';
+    bSub.textContent = `${ch.subtitle} · Final Boss: ${ch.bossTitle} (+${ch.completionReward.tickets} Scrolls)`;
+    banner.append(bTitle, bSub);
+
+    if (!gate.unlocked && ch.gate) {
+      const gateAlert = document.createElement('div');
+      gateAlert.className = 'chapter-gate-alert';
+      const gHead = document.createElement('strong');
+      gHead.textContent = `Unlock Requirement: ${ch.gate.label}`;
+      const gReasons = document.createElement('div');
+      gReasons.className = 'muted tabular-nums';
+      gReasons.textContent = gate.reasons.join(' · ');
+      gateAlert.append(gHead, gReasons);
+      banner.appendChild(gateAlert);
+    }
+
+    // Sub-stage node grid
+    const nodeGrid = document.createElement('div');
+    nodeGrid.className = 'chapter-stage-grid';
+    for (let s = ch.startStage; s <= ch.bossStage; s++) {
+      const sub = s - ch.startStage + 1;
+      const isBoss = s === ch.bossStage;
+      const isMid = s === ch.midBossStage;
+      const cleared = s <= state.highestClearedStage;
+      const isCurrent = s === state.currentStage;
+      const access = isStageAccessible(s, state, units, rules);
+
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = `stage-node-btn ${cleared ? 'cleared' : ''} ${isCurrent ? 'current' : ''} ${isBoss ? 'boss' : isMid ? 'midboss' : ''}`;
+      node.disabled = !access.allowed && !cleared;
+      node.innerHTML = `<span class="node-num">${ch.chapter}-${sub}</span><span class="node-tag">${isBoss ? '👑 BOSS' : isMid ? '⚔ ELITE' : cleared ? '✓' : access.allowed ? '▶' : '🔒'}</span>`;
+      node.addEventListener('click', () => {
+        if (!access.allowed && !cleared) {
+          showToast(access.reason ?? 'Stage locked.', 'error');
+          return;
+        }
+        state.currentStage = s;
+        ctx.onStateChanged();
+        backdrop.remove();
+        onSelectStage();
+      });
+      nodeGrid.appendChild(node);
+    }
+
+    // Chapter Milestone Chests (Mid-Chapter + Final Boss Completion)
+    const milestones = document.createElement('div');
+    milestones.className = 'chapter-milestones';
+
+    const midSubNum = ch.midBossStage - ch.startStage + 1;
+    const midKey = `${ch.chapter}-${midSubNum}`;
+    const midCleared = state.highestClearedStage >= ch.midBossStage;
+    const midClaimed = state.claimedSubChapterRewards.includes(midKey);
+
+    const makeMilestoneCard = (
+      titleTxt: string,
+      rewardTxt: string,
+      unlocked: boolean,
+      claimed: boolean,
+      kind: 'mid' | 'complete',
+    ) => {
+      const box = document.createElement('div');
+      box.className = `milestone-card ${unlocked && !claimed ? 'ready' : ''}`;
+      const info = document.createElement('div');
+      const t = document.createElement('strong');
+      t.style.fontSize = '0.78rem';
+      t.textContent = titleTxt;
+      const r = document.createElement('div');
+      r.className = 'muted tabular-nums';
+      r.textContent = rewardTxt;
+      info.append(t, r);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn btn-sm ${claimed ? '' : unlocked ? 'btn-primary' : ''}`;
+      btn.disabled = !unlocked || claimed;
+      btn.textContent = claimed ? 'Claimed ✓' : unlocked ? 'Claim Chest' : 'Locked';
+      btn.addEventListener('click', () => {
+        const res = claimChapterMilestone(state, ch.chapter, kind, units);
+        if (res.ok) ctx.onStateChanged();
+        showToast(res.message, res.ok ? 'success' : 'error');
+        renderModal();
+        onSelectStage();
+      });
+      box.append(info, btn);
+      return box;
+    };
+
+    milestones.append(
+      makeMilestoneCard(
+        `Sub-Chapter Chest (${ch.chapter}-${midSubNum})`,
+        `+${ch.midReward.gold}G · +${ch.midReward.xp} XP · +${ch.midReward.tickets} Scroll(s)`,
+        midCleared,
+        midClaimed,
+        'mid',
+      ),
+      makeMilestoneCard(
+        `Chapter ${ch.chapter} Boss Clear Chest`,
+        `+${ch.completionReward.tickets} Scrolls · +${ch.completionReward.gold}G · ${ch.completionReward.gearRarity.toUpperCase()} Gear`,
+        state.highestClearedStage >= ch.bossStage,
+        state.claimedChapterRewards.includes(ch.chapter),
+        'complete',
+      ),
+    );
+
+    card.append(head, chTabs, banner, nodeGrid, milestones);
+  };
+
+  renderModal();
   backdrop.appendChild(card);
   backdrop.addEventListener('click', (ev) => {
     if (ev.target === backdrop) backdrop.remove();
@@ -135,7 +373,7 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
   let autoCastPlayer = true;
   let isRunning = false;
   let resultHandled = false;
-  let droppedGear: GearItem | null = null;
+  let lastLootRoll: StageLootRoll | null = null;
   let postStatMode: 'damage' | 'heal' | 'taken' = 'damage';
   let sim: BattleSimulation | null = null;
 
@@ -148,6 +386,14 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
   let lastFrameMs = 0;
   let accumulatorMs = 0;
   let afkTimerEl: HTMLElement | null = null;
+  let autoContinueIntervalId: number | null = null;
+
+  const clearAutoContinue = () => {
+    if (autoContinueIntervalId !== null) {
+      window.clearInterval(autoContinueIntervalId);
+      autoContinueIntervalId = null;
+    }
+  };
 
   const buildPlayerTeam = (): CombatSlotInput[] => {
     const team: CombatSlotInput[] = [];
@@ -187,6 +433,7 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
   };
 
   const cleanupRenderers = () => {
+    clearAutoContinue();
     dioramaRenderer?.destroy();
     dioramaRenderer = null;
     renderer2d?.destroy();
@@ -202,6 +449,9 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     cleanupRenderers();
     root.replaceChildren();
     const stageDef = getStageDefinition(state.currentStage, rules, units);
+    const chInfo = getChapterForStage(stageDef.stage);
+    const gate = getChapterGateStatus(chInfo.chapter.chapter, state, units, rules);
+    const access = isStageAccessible(stageDef.stage, state, units, rules);
     const squadPowerInfo = computeSquadPower(state, rules, units);
 
     const wrap = document.createElement('div');
@@ -219,9 +469,30 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
       .map((e, slot) => ({ def: unitMap.get(e.unitId), slot }))
       .filter((x): x is { def: UnitDef; slot: number } => Boolean(x.def));
 
-    // Top Floating Stage Banner
+    // Top Floating Story Banner
     const topBanner = document.createElement('div');
     topBanner.className = 'hub-top-banner';
+
+    const storyHeadRow = document.createElement('div');
+    storyHeadRow.className = 'story-chapter-bar';
+
+    const chBadge = document.createElement('span');
+    chBadge.className = 'story-chapter-pill';
+    chBadge.style.borderColor = chInfo.chapter.themeColor;
+    chBadge.textContent = `Chapter ${chInfo.chapter.chapter} · ${chInfo.chapter.name}`;
+
+    const mapBtn = document.createElement('button');
+    mapBtn.type = 'button';
+    mapBtn.className = 'btn btn-sm btn-primary story-map-btn';
+    mapBtn.textContent = 'Story Map';
+    if (hasClaimableChapterChest(state)) {
+      const dot = document.createElement('span');
+      dot.className = 'notif-dot';
+      mapBtn.appendChild(dot);
+    }
+    mapBtn.addEventListener('click', () => openChapterMapModal(ctx, renderHub));
+
+    storyHeadRow.append(chBadge, mapBtn);
 
     const pillRow = document.createElement('div');
     pillRow.className = 'stage-pill-row';
@@ -240,13 +511,13 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     });
 
     const titleBox = document.createElement('div');
-    titleBox.className = 'stage-title-box';
+    titleBox.className = `stage-title-box ${stageDef.isBoss ? 'boss-stage' : ''}`;
     const stageTitle = document.createElement('h2');
     stageTitle.className = 'stage-title';
-    stageTitle.textContent = `Stage ${stageDef.stage}: ${stageDef.name}`;
+    stageTitle.textContent = `${chInfo.chapter.chapter}-${chInfo.subStage}: ${stageDef.name}${stageDef.isBoss ? ' [BOSS]' : stageDef.isMidBoss ? ' [ELITE]' : ''}`;
     const zoneEl = document.createElement('div');
     zoneEl.className = 'stage-zone tabular-nums';
-    zoneEl.textContent = `${stageDef.zone} · Squad Power ${squadPowerInfo.totalPower.toLocaleString()}`;
+    zoneEl.textContent = `Stage ${chInfo.subStage}/${chInfo.chapter.stageCount} · Squad PWR ${squadPowerInfo.totalPower.toLocaleString()}${stageDef.isBoss ? ` · Boss Scroll x${stageDef.firstClearTickets}` : ''}`;
     titleBox.append(stageTitle, zoneEl);
 
     const nextBtn = document.createElement('button');
@@ -264,6 +535,20 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
 
     pillRow.append(prevBtn, titleBox, nextBtn);
 
+    // Sub-stage progress pips across current Chapter
+    const pipStrip = document.createElement('div');
+    pipStrip.className = 'chapter-pip-strip';
+    for (let s = chInfo.chapter.startStage; s <= chInfo.chapter.bossStage; s++) {
+      const pip = document.createElement('span');
+      const isBoss = s === chInfo.chapter.bossStage;
+      const isMid = s === chInfo.chapter.midBossStage;
+      const isClear = s <= state.highestClearedStage;
+      const isCur = s === stageDef.stage;
+      pip.className = `chapter-pip ${isClear ? 'cleared' : ''} ${isCur ? 'current' : ''} ${isBoss ? 'boss' : isMid ? 'midboss' : ''}`;
+      pip.title = `${chInfo.chapter.chapter}-${s - chInfo.chapter.startStage + 1}`;
+      pipStrip.appendChild(pip);
+    }
+
     const synBar = document.createElement('div');
     synBar.className = 'synergy-bar';
     for (const syn of squadPowerInfo.synergies) {
@@ -272,9 +557,48 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
       chip.textContent = syn.name;
       synBar.appendChild(chip);
     }
-    topBanner.append(pillRow, synBar);
 
-    // Utility buttons bar placed cleanly above AFK Chest inside bottom CTA stack
+    topBanner.append(storyHeadRow, pillRow, pipStrip, synBar);
+
+    // Chapter Unlock Gate banner if locked
+    if (!gate.unlocked && chInfo.chapter.gate) {
+      const gateCard = document.createElement('div');
+      gateCard.className = 'hub-gate-card';
+      const gTitle = document.createElement('strong');
+      gTitle.textContent = `🔒 Chapter ${chInfo.chapter.chapter} Locked`;
+      const gDesc = document.createElement('div');
+      gDesc.className = 'muted tabular-nums';
+      gDesc.textContent = gate.reasons.join(' · ');
+      const gBtns = document.createElement('div');
+      gBtns.className = 'control-group';
+
+      const chestQuick = document.createElement('button');
+      chestQuick.type = 'button';
+      chestQuick.className = 'btn btn-sm btn-primary';
+      chestQuick.textContent = 'AFK Chest';
+      chestQuick.addEventListener('click', () => openAfkChestModal(ctx, renderHub));
+
+      const tavernQuick = document.createElement('button');
+      tavernQuick.type = 'button';
+      tavernQuick.className = 'btn btn-sm btn-arcane';
+      tavernQuick.textContent = 'Tavern';
+      tavernQuick.addEventListener('click', () => ctx.onNavigateTab?.('summon'));
+
+      const heroQuick = document.createElement('button');
+      heroQuick.type = 'button';
+      heroQuick.className = 'btn btn-sm btn-emerald';
+      heroQuick.textContent = 'Heroes';
+      heroQuick.addEventListener('click', () => ctx.onNavigateTab?.('squad'));
+
+      gBtns.append(chestQuick, tavernQuick, heroQuick);
+      gateCard.append(gTitle, gDesc, gBtns);
+      topBanner.appendChild(gateCard);
+    }
+
+    // Bottom Utility Bar + Live AFK Bounty Chest + BEGIN BATTLE CTA
+    const bottomCta = document.createElement('div');
+    bottomCta.className = 'hub-bottom-cta';
+
     const utilRow = document.createElement('div');
     utilRow.className = 'hub-util-row';
 
@@ -307,26 +631,21 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     const histLink = document.createElement('a');
     histLink.className = 'side-util-btn';
     histLink.href = './versions/';
-    histLink.innerHTML = '<span>📜</span><span>History</span>';
+    histLink.innerHTML = '<span>📜</span><span>Versions</span>';
 
     utilRow.append(fastAfkBtn, crystalBtn, formBtn, histLink);
-
-    // Bottom Floating AFK Chest + BEGIN BATTLE CTA
-    const bottomCta = document.createElement('div');
-    bottomCta.className = 'hub-bottom-cta';
 
     const chestBtn = document.createElement('button');
     chestBtn.type = 'button';
     chestBtn.className = 'afk-chest-float';
     const chestIcon = document.createElement('span');
     chestIcon.className = 'afk-chest-icon';
-    chestIcon.innerHTML =
-      '<svg width="28" height="24" viewBox="0 0 28 24" aria-hidden="true"><rect x="2" y="8" width="24" height="14" rx="3" fill="#78350F" stroke="#FDE68A" stroke-width="1.6"/><path d="M2 10 C2 5 6 3 14 3 C22 3 26 5 26 10 Z" fill="#B45309" stroke="#FDE68A" stroke-width="1.6"/><rect x="11" y="9" width="6" height="6" rx="1.5" fill="#FDE047" stroke="#451A03" stroke-width="1"/></svg>';
+    chestIcon.appendChild(createLootIcon('chest', 28));
     const chestMeta = document.createElement('div');
     chestMeta.className = 'afk-chest-meta';
     const chestLbl = document.createElement('span');
     chestLbl.className = 'afk-chest-label';
-    chestLbl.textContent = 'AFK Bounty Chest · Tap to Claim';
+    chestLbl.textContent = 'AFK Bounty Chest · Live Grind';
     afkTimerEl = document.createElement('span');
     afkTimerEl.className = 'afk-chest-timer';
     chestMeta.append(chestLbl, afkTimerEl);
@@ -335,9 +654,17 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
 
     const beginBtn = document.createElement('button');
     beginBtn.type = 'button';
-    beginBtn.className = 'btn btn-primary begin-battle-btn';
-    beginBtn.textContent = 'BEGIN BATTLE';
+    beginBtn.className = `btn ${stageDef.isBoss ? 'btn-danger' : 'btn-primary'} begin-battle-btn`;
+    beginBtn.textContent = !access.allowed
+      ? `LOCKED · ${gate.progressText}`
+      : stageDef.isBoss
+        ? `CHALLENGE BOSS (${chInfo.chapter.chapter}-${chInfo.subStage})`
+        : `BEGIN BATTLE (${chInfo.chapter.chapter}-${chInfo.subStage})`;
     beginBtn.addEventListener('click', () => {
+      if (!access.allowed) {
+        showToast(access.reason ?? 'Meet Chapter unlock requirements first.', 'error');
+        return;
+      }
       screen = 'prep';
       renderPrep();
     });
@@ -349,7 +676,7 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     const refreshHubAfkTimer = () => {
       if (!afkTimerEl) return;
       const rew = calculateAfkRewards(state, Date.now(), rules);
-      afkTimerEl.textContent = `${formatDuration(rew.elapsedSec)} · +${rew.gold.toLocaleString()}G`;
+      afkTimerEl.textContent = `${formatDuration(rew.elapsedSec)} · +${rew.gold.toLocaleString()}G · +${rew.xp.toLocaleString()} XP`;
     };
     refreshHubAfkTimer();
 
@@ -362,6 +689,7 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     cleanupRenderers();
     root.replaceChildren();
     const stageDef = getStageDefinition(state.currentStage, rules, units);
+    const chInfo = getChapterForStage(stageDef.stage);
     const squadPower = computeSquadPower(state, rules, units);
     const enemyPower = computeEnemyPower(state.currentStage);
 
@@ -372,7 +700,7 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     head.className = 'panel-header';
     const title = document.createElement('h2');
     title.className = 'panel-title';
-    title.textContent = `Prepare · Stage ${stageDef.stage}: ${stageDef.name}`;
+    title.textContent = `Prepare · Ch ${chInfo.chapter.chapter}-${chInfo.subStage}: ${stageDef.name}`;
     const backBtn = document.createElement('button');
     backBtn.type = 'button';
     backBtn.className = 'btn btn-sm';
@@ -390,16 +718,30 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     pSide.textContent = `Radiant PWR ${squadPower.totalPower.toLocaleString()}`;
     const vsTxt = document.createElement('span');
     vsTxt.className = 'vs-pill';
-    vsTxt.textContent = 'VS';
+    vsTxt.textContent = stageDef.isBoss ? 'BOSS' : 'VS';
     const eSide = document.createElement('strong');
     eSide.style.color = '#FB7185';
     eSide.textContent = `Dire PWR ${enemyPower.toLocaleString()}`;
     vsBar.append(pSide, vsTxt, eSide);
 
+    // Stage Rewards Preview Strip
+    const dropStrip = document.createElement('div');
+    dropStrip.className = 'prep-drops-row';
+    dropStrip.append(
+      makeLootChip('gold', `~${stageDef.clearGold}+G`, 'res-gold'),
+      makeLootChip('xp', `~${stageDef.clearXp}+ Essence`, 'res-xp'),
+      makeLootChip('shards', stageDef.isBoss ? 'Crystals Guaranteed' : 'Random Crystals', 'res-shards'),
+    );
+    if (stageDef.firstClearTickets > 0 && stageDef.stage > state.highestClearedStage) {
+      dropStrip.appendChild(
+        makeLootChip('tickets', `+${stageDef.firstClearTickets} Scrolls!`, 'res-tickets'),
+      );
+    }
+
     const enemyLbl = document.createElement('div');
     enemyLbl.className = 'slot-tag';
     enemyLbl.style.marginBottom = '5px';
-    enemyLbl.textContent = 'Enemy Lineup';
+    enemyLbl.textContent = stageDef.isBoss ? 'Chapter Boss Formation' : 'Enemy Lineup';
 
     const enemyRow = document.createElement('div');
     enemyRow.className = 'enemy-preview-row';
@@ -420,10 +762,30 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
       enemyRow.appendChild(tile);
     }
 
+    // Player header + Recommended Squad button!
+    const playerHeadRow = document.createElement('div');
+    playerHeadRow.style.display = 'flex';
+    playerHeadRow.style.justifyContent = 'space-between';
+    playerHeadRow.style.alignItems = 'center';
+    playerHeadRow.style.gap = '8px';
+    playerHeadRow.style.marginBottom = '5px';
+
     const playerLbl = document.createElement('div');
     playerLbl.className = 'slot-tag';
-    playerLbl.style.marginBottom = '5px';
-    playerLbl.textContent = 'Your 5v5 Formation (Tap slot, then pick hero below)';
+    playerLbl.textContent = 'Your 5v5 Formation';
+
+    const recBtn = document.createElement('button');
+    recBtn.type = 'button';
+    recBtn.className = 'btn btn-sm btn-arcane';
+    recBtn.textContent = '★ Recommended Squad';
+    recBtn.addEventListener('click', () => {
+      const rec = recommendBestSquad(state, stageDef, rules, units);
+      state.squad = rec.squad;
+      ctx.onStateChanged();
+      showToast(rec.reason, 'success');
+      renderPrep();
+    });
+    playerHeadRow.append(playerLbl, recBtn);
 
     const squadDeck = document.createElement('div');
     squadDeck.className = 'squad-deck';
@@ -463,9 +825,19 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
       squadDeck.appendChild(btn);
     });
 
+    const synBar = document.createElement('div');
+    synBar.className = 'synergy-bar';
+    synBar.style.marginBottom = '8px';
+    for (const syn of squadPower.synergies) {
+      const chip = document.createElement('span');
+      chip.className = 'synergy-chip';
+      chip.textContent = syn.name;
+      synBar.appendChild(chip);
+    }
+
     const pickerLbl = document.createElement('div');
     pickerLbl.className = 'slot-tag';
-    pickerLbl.textContent = `Assign Hero to Slot #${prepSelectedSlot + 1}`;
+    pickerLbl.textContent = `Tap Hero to Assign Slot #${prepSelectedSlot + 1}`;
 
     const pickerStrip = document.createElement('div');
     pickerStrip.className = 'picker-strip';
@@ -502,6 +874,20 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
       pickerStrip.appendChild(chip);
     }
 
+    // Auto-continue 5s option + Launch CTA
+    const autoRow = document.createElement('label');
+    autoRow.className = 'auto-continue-toggle';
+    const autoCheck = document.createElement('input');
+    autoCheck.type = 'checkbox';
+    autoCheck.checked = state.autoNextStage;
+    autoCheck.addEventListener('change', () => {
+      state.autoNextStage = autoCheck.checked;
+      ctx.onStateChanged();
+    });
+    const autoTxt = document.createElement('span');
+    autoTxt.textContent = 'Auto-Continue Next Stage (5s AFK countdown on win)';
+    autoRow.append(autoCheck, autoTxt);
+
     const ctaRow = document.createElement('div');
     ctaRow.style.display = 'flex';
     ctaRow.style.gap = '8px';
@@ -510,7 +896,7 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     const editHeroesBtn = document.createElement('button');
     editHeroesBtn.type = 'button';
     editHeroesBtn.className = 'btn';
-    editHeroesBtn.textContent = 'Upgrade Heroes';
+    editHeroesBtn.textContent = 'Heroes';
     editHeroesBtn.addEventListener('click', () => ctx.onNavigateTab?.('squad'));
 
     const fightBtn = document.createElement('button');
@@ -519,14 +905,32 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     fightBtn.style.flex = '1';
     fightBtn.style.minHeight = '44px';
     fightBtn.style.fontSize = '0.98rem';
-    fightBtn.textContent = 'FIGHT!';
+    fightBtn.textContent = stageDef.isBoss ? 'CHALLENGE BOSS!' : 'FIGHT!';
     fightBtn.addEventListener('click', () => {
+      const acc = isStageAccessible(state.currentStage, state, units, rules);
+      if (!acc.allowed) {
+        showToast(acc.reason ?? 'Stage locked by Chapter Gate.', 'error');
+        return;
+      }
       screen = 'live';
       renderLiveBattle(true);
     });
 
     ctaRow.append(editHeroesBtn, fightBtn);
-    panel.append(head, vsBar, enemyLbl, enemyRow, playerLbl, squadDeck, pickerLbl, pickerStrip, ctaRow);
+    panel.append(
+      head,
+      vsBar,
+      dropStrip,
+      enemyLbl,
+      enemyRow,
+      playerHeadRow,
+      squadDeck,
+      synBar,
+      pickerLbl,
+      pickerStrip,
+      autoRow,
+      ctaRow,
+    );
     root.appendChild(panel);
     onFrameTick = null;
   };
@@ -535,6 +939,7 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     cleanupRenderers();
     root.replaceChildren();
     const stageDef = getStageDefinition(state.currentStage, rules, units);
+    const chInfo = getChapterForStage(stageDef.stage);
     const squadPowerInfo = computeSquadPower(state, rules, units);
 
     sim = new BattleSimulation(
@@ -547,13 +952,12 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     sim.autoCastPlayer = autoCastPlayer;
     isRunning = autoStart;
     resultHandled = false;
-    droppedGear = null;
+    lastLootRoll = null;
     accumulatorMs = 0;
 
     const liveWrap = document.createElement('div');
     liveWrap.className = 'battle-live-wrap';
 
-    // Top Battle HUD
     const topHud = document.createElement('div');
     topHud.className = 'battle-top-hud tabular-nums';
 
@@ -571,6 +975,17 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     const rightControls = document.createElement('div');
     rightControls.className = 'control-group';
 
+    const autoNextBtn = document.createElement('button');
+    autoNextBtn.type = 'button';
+    autoNextBtn.className = `btn btn-sm ${state.autoNextStage ? 'btn-emerald' : ''}`;
+    autoNextBtn.textContent = state.autoNextStage ? '5s Auto: ON' : '5s Auto: OFF';
+    autoNextBtn.addEventListener('click', () => {
+      state.autoNextStage = !state.autoNextStage;
+      autoNextBtn.className = `btn btn-sm ${state.autoNextStage ? 'btn-emerald' : ''}`;
+      autoNextBtn.textContent = state.autoNextStage ? '5s Auto: ON' : '5s Auto: OFF';
+      ctx.onStateChanged();
+    });
+
     const modeBtn = document.createElement('button');
     modeBtn.type = 'button';
     modeBtn.className = 'btn btn-sm';
@@ -581,19 +996,18 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     retreatBtn.className = 'btn btn-sm';
     retreatBtn.textContent = 'Exit';
     retreatBtn.addEventListener('click', () => {
+      clearAutoContinue();
       isRunning = false;
       screen = 'hub';
       renderHub();
     });
 
-    rightControls.append(modeBtn, retreatBtn);
+    rightControls.append(autoNextBtn, modeBtn, retreatBtn);
     topHud.append(radCounter, timerLabel, direCounter, rightControls);
 
-    // Arena Stage Container
     const canvasWrap = document.createElement('div');
     canvasWrap.className = 'arena-canvas-wrap';
 
-    // Floating Left Pause Button
     const floatLeft = document.createElement('div');
     floatLeft.className = 'battle-floating-left';
     const pauseBtn = document.createElement('button');
@@ -603,7 +1017,6 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
     pauseBtn.title = 'Pause / Resume';
     floatLeft.appendChild(pauseBtn);
 
-    // Floating Right AUTO & Speed Buttons
     const floatRight = document.createElement('div');
     floatRight.className = 'battle-floating-right';
 
@@ -655,7 +1068,6 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
 
     initArenaRenderer();
 
-    // Bottom 5 Vertical Hero Ultimate Portrait Cards
     const ultDock = document.createElement('div');
     ultDock.className = 'battle-ult-dock';
 
@@ -736,7 +1148,6 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
       ultCardRefs.set(pu.uid, { btn: card, hpFill, enFill, readyTag, unit: pu });
     }
 
-    // Synergy strip below Ult cards
     const synBar = document.createElement('div');
     synBar.className = 'synergy-bar';
     for (const syn of squadPowerInfo.synergies) {
@@ -755,7 +1166,7 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
       const eAlive = sim.units.filter((u) => u.team === 'enemy' && u.alive).length;
       radCounter.textContent = `Radiant ${pAlive}/5`;
       direCounter.textContent = `Dire ${eAlive}/5`;
-      timerLabel.textContent = `S${stageDef.stage} · ${(rules.combat.maxDurationSec - sim.timeSec).toFixed(1)}s`;
+      timerLabel.textContent = `Ch ${chInfo.chapter.chapter}-${chInfo.subStage} · ${(rules.combat.maxDurationSec - sim.timeSec).toFixed(1)}s`;
 
       for (const ref of ultCardRefs.values()) {
         const u = ref.unit;
@@ -824,43 +1235,166 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
 
     const showOutcome = () => {
       if (!sim) return;
+      clearAutoContinue();
       const won = sim.winner === 'player';
       overlay.className = `arena-overlay ${won ? 'win' : 'loss'}`;
       overlay.style.display = 'flex';
       overlay.replaceChildren();
 
       const heading = document.createElement('h3');
-      heading.textContent = won ? 'VICTORY!' : 'DEFEAT';
+      heading.textContent = won
+        ? stageDef.isBoss
+          ? `CHAPTER ${chInfo.chapter.chapter} BOSS DEFEATED!`
+          : 'VICTORY!'
+        : 'DEFEAT';
 
-      const summary = document.createElement('p');
-      summary.className = 'muted tabular-nums';
-      summary.style.margin = '0';
-      summary.style.textAlign = 'center';
+      const subTime = document.createElement('div');
+      subTime.className = 'muted tabular-nums';
+      subTime.textContent = won
+        ? `Ch ${chInfo.chapter.chapter}-${chInfo.subStage} cleared in ${sim.timeSec.toFixed(1)}s`
+        : `Defeated at ${sim.timeSec.toFixed(1)}s — collect AFK Chest, upgrade Heroes, or try Recommended Squad!`;
+
+      overlay.append(heading, subTime);
 
       if (won) {
         const isFirst = stageDef.stage > state.highestClearedStage;
-        const goldGain = stageDef.clearGold + (isFirst ? stageDef.firstClearGold : 0);
-        const xpGain = stageDef.clearXp;
-        const tixGain = isFirst ? stageDef.firstClearTickets : 0;
         if (!resultHandled) {
           resultHandled = true;
-          state.gold += goldGain;
-          state.xp += xpGain;
-          state.tickets += tixGain;
+          lastLootRoll = rollStageLoot(stageDef, isFirst, createRng(Date.now() + stageDef.stage));
+          state.gold += lastLootRoll.gold;
+          state.xp += lastLootRoll.xp;
+          state.shards += lastLootRoll.shards;
+          state.tickets += lastLootRoll.tickets;
+          if (lastLootRoll.gear) {
+            state.gearInventory[lastLootRoll.gear.id] = lastLootRoll.gear;
+          }
           if (stageDef.stage > state.highestClearedStage) {
             state.highestClearedStage = stageDef.stage;
           }
-          droppedGear = rollStageGearDrop(
-            stageDef.stage,
-            createRng(Date.now() + stageDef.stage),
-            `drop_s${stageDef.stage}_${Date.now()}`,
-          );
-          state.gearInventory[droppedGear.id] = droppedGear;
           ctx.onStateChanged();
         }
-        summary.textContent = `${sim.timeSec.toFixed(1)}s · +${goldGain}G · +${xpGain}XP${tixGain > 0 ? ` · +${tixGain} Tix` : ''}${droppedGear ? ` · ${droppedGear.name}` : ''}`;
-      } else {
-        summary.textContent = `Defeated at ${sim.timeSec.toFixed(1)}s · Level heroes, equip gear, or time your Ults!`;
+
+        if (lastLootRoll) {
+          const lootBox = document.createElement('div');
+          lootBox.className = 'outcome-loot-row';
+          lootBox.append(
+            makeLootChip('gold', `+${lastLootRoll.gold.toLocaleString()}G`, 'res-gold'),
+            makeLootChip('xp', `+${lastLootRoll.xp.toLocaleString()} Essence`, 'res-xp'),
+          );
+          if (lastLootRoll.shards > 0) {
+            lootBox.appendChild(makeLootChip('shards', `+${lastLootRoll.shards} Crystals`, 'res-shards'));
+          }
+          if (lastLootRoll.tickets > 0) {
+            lootBox.appendChild(makeLootChip('tickets', `+${lastLootRoll.tickets} Scroll${lastLootRoll.tickets > 1 ? 's' : ''}`, 'res-tickets'));
+          }
+          if (lastLootRoll.gear) {
+            const gChip = document.createElement('span');
+            gChip.className = 'loot-chip';
+            gChip.appendChild(createGearIcon(lastLootRoll.gear.slot, lastLootRoll.gear.rarity, 20));
+            const gLbl = document.createElement('span');
+            gLbl.textContent = lastLootRoll.gear.name;
+            gChip.appendChild(gLbl);
+            lootBox.appendChild(gChip);
+          }
+          overlay.appendChild(lootBox);
+        }
+
+        if (hasClaimableChapterChest(state)) {
+          const chestNote = document.createElement('div');
+          chestNote.className = 'chapter-chest-notice';
+          chestNote.textContent = '★ Story Milestone Chest unlocked! Claim it in Story Map.';
+          overlay.appendChild(chestNote);
+        }
+      }
+
+      const nextStageNum = stageDef.stage + 1;
+      const nextAccess = won ? isStageAccessible(nextStageNum, state, units, rules) : null;
+      const nextChInfo = getChapterForStage(nextStageNum);
+
+      // 5-second Auto-Continue banner or Chapter Lock notice
+      if (won && nextAccess && !nextAccess.allowed) {
+        const lockBox = document.createElement('div');
+        lockBox.className = 'hub-gate-card';
+        const lTitle = document.createElement('strong');
+        lTitle.textContent = `Chapter ${nextChInfo.chapter.chapter} Gate Reached`;
+        const lDesc = document.createElement('div');
+        lDesc.className = 'muted tabular-nums';
+        lDesc.textContent = `${nextAccess.reason ?? 'Raise stronger heroes to unlock next chapter.'} (Auto-Continue paused)`;
+        const lBtns = document.createElement('div');
+        lBtns.className = 'control-group';
+
+        const tavBtn = document.createElement('button');
+        tavBtn.type = 'button';
+        tavBtn.className = 'btn btn-sm btn-arcane';
+        tavBtn.textContent = 'Summon Heroes';
+        tavBtn.addEventListener('click', () => {
+          clearAutoContinue();
+          ctx.onNavigateTab?.('summon');
+        });
+        const heroBtn = document.createElement('button');
+        heroBtn.type = 'button';
+        heroBtn.className = 'btn btn-sm btn-emerald';
+        heroBtn.textContent = 'Level Heroes';
+        heroBtn.addEventListener('click', () => {
+          clearAutoContinue();
+          ctx.onNavigateTab?.('squad');
+        });
+        lBtns.append(tavBtn, heroBtn);
+        lockBox.append(lTitle, lDesc, lBtns);
+        overlay.appendChild(lockBox);
+      } else if (won && state.autoNextStage && nextAccess?.allowed) {
+        const autoBanner = document.createElement('div');
+        autoBanner.className = 'auto-countdown-box';
+
+        let remainingSec = 5;
+        const cdRow = document.createElement('div');
+        cdRow.style.display = 'flex';
+        cdRow.style.justifyContent = 'space-between';
+        cdRow.style.alignItems = 'center';
+        cdRow.style.gap = '8px';
+
+        const cdText = document.createElement('strong');
+        cdText.className = 'tabular-nums';
+        cdText.textContent = `Auto-continuing to Ch ${nextChInfo.chapter.chapter}-${nextChInfo.subStage} in ${remainingSec}s...`;
+
+        const cancelCdBtn = document.createElement('button');
+        cancelCdBtn.type = 'button';
+        cancelCdBtn.className = 'btn btn-sm';
+        cancelCdBtn.textContent = 'Cancel';
+        cancelCdBtn.addEventListener('click', () => {
+          clearAutoContinue();
+          autoBanner.remove();
+        });
+        cdRow.append(cdText, cancelCdBtn);
+
+        const barTrack = document.createElement('div');
+        barTrack.className = 'progress-track';
+        const barFill = document.createElement('div');
+        barFill.className = 'progress-fill';
+        barFill.style.width = '100%';
+        barFill.style.background = '#10B981';
+        barFill.style.transition = 'width 0.9s linear';
+        barTrack.appendChild(barFill);
+
+        autoBanner.append(cdRow, barTrack);
+        overlay.appendChild(autoBanner);
+
+        autoContinueIntervalId = window.setInterval(() => {
+          if (destroyed || screen !== 'live') {
+            clearAutoContinue();
+            return;
+          }
+          remainingSec -= 1;
+          barFill.style.width = `${Math.max(0, (remainingSec / 5) * 100)}%`;
+          if (remainingSec <= 0) {
+            clearAutoContinue();
+            state.currentStage = nextStageNum;
+            ctx.onStateChanged();
+            renderLiveBattle(true);
+            return;
+          }
+          cdText.textContent = `Auto-continuing to Ch ${nextChInfo.chapter.chapter}-${nextChInfo.subStage} in ${remainingSec}s...`;
+        }, 1000);
       }
 
       const statsBox = document.createElement('div');
@@ -874,42 +1408,52 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
       retryBtn.type = 'button';
       retryBtn.className = 'btn btn-sm';
       retryBtn.textContent = 'Retry';
-      retryBtn.addEventListener('click', () => renderLiveBattle(true));
+      retryBtn.addEventListener('click', () => {
+        clearAutoContinue();
+        renderLiveBattle(true);
+      });
 
       const hubBtn = document.createElement('button');
       hubBtn.type = 'button';
       hubBtn.className = 'btn btn-sm';
       hubBtn.textContent = 'Campaign';
       hubBtn.addEventListener('click', () => {
+        clearAutoContinue();
         screen = 'hub';
         renderHub();
       });
 
       btnRow.append(retryBtn, hubBtn);
 
-      if (won) {
+      if (!won) {
+        const prepBtn = document.createElement('button');
+        prepBtn.type = 'button';
+        prepBtn.className = 'btn btn-arcane btn-sm';
+        prepBtn.textContent = 'Recommended Squad';
+        prepBtn.addEventListener('click', () => {
+          const rec = recommendBestSquad(state, stageDef, rules, units);
+          state.squad = rec.squad;
+          ctx.onStateChanged();
+          showToast(rec.reason, 'success');
+          screen = 'prep';
+          renderPrep();
+        });
+        btnRow.appendChild(prepBtn);
+      } else if (nextAccess?.allowed) {
         const nextStageBtn = document.createElement('button');
         nextStageBtn.type = 'button';
         nextStageBtn.className = 'btn btn-emerald btn-sm';
-        nextStageBtn.textContent = `Next S${stageDef.stage + 1}`;
+        nextStageBtn.textContent = `Next (${nextChInfo.chapter.chapter}-${nextChInfo.subStage})`;
         nextStageBtn.addEventListener('click', () => {
-          state.currentStage += 1;
+          clearAutoContinue();
+          state.currentStage = nextStageNum;
           ctx.onStateChanged();
           renderLiveBattle(true);
         });
         btnRow.appendChild(nextStageBtn);
-
-        if (state.autoNextStage) {
-          window.setTimeout(() => {
-            if (destroyed || screen !== 'live') return;
-            state.currentStage += 1;
-            ctx.onStateChanged();
-            renderLiveBattle(true);
-          }, 1200);
-        }
       }
 
-      overlay.append(heading, summary, statsBox, btnRow);
+      overlay.append(statsBox, btnRow);
     };
 
     pauseBtn.addEventListener('click', () => {
@@ -960,8 +1504,9 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
         pauseBtn.textContent = '▶';
         showOutcome();
       }
-      renderer2d?.render(sim, dtSec);
-      renderer3d?.render(sim, dtSec);
+      const vfxSpeed = isRunning ? state.battleSpeed : sim.finished ? 1 : 0;
+      renderer2d?.render(sim, dtSec, vfxSpeed);
+      renderer3d?.render(sim, dtSec, vfxSpeed);
     };
   };
 
@@ -970,7 +1515,7 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
   const afkInterval = window.setInterval(() => {
     if (screen === 'hub' && afkTimerEl) {
       const rew = calculateAfkRewards(state, Date.now(), rules);
-      afkTimerEl.textContent = `${formatDuration(rew.elapsedSec)} · +${rew.gold.toLocaleString()}G`;
+      afkTimerEl.textContent = `${formatDuration(rew.elapsedSec)} · +${rew.gold.toLocaleString()}G · +${rew.xp.toLocaleString()} XP`;
     }
   }, 1000);
 
@@ -986,6 +1531,7 @@ export function mountBattleView(root: HTMLElement, ctx: BattleViewContext): () =
 
   return () => {
     destroyed = true;
+    clearAutoContinue();
     window.cancelAnimationFrame(rafId);
     window.clearInterval(afkInterval);
     cleanupRenderers();

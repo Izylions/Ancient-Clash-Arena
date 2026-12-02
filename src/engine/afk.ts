@@ -1,36 +1,15 @@
-import type { AfkRewards, GameRules, SaveState, StageDef, StageEnemyDef, UnitDef } from '../types/game';
+import type { AfkRewards, GameRules, SaveState, StageDef, UnitDef } from '../types/game';
+import { getStoryStageDefinition } from './story';
 
 /**
- * Returns stage definition for 1..20 or procedurally scales stages beyond 20.
+ * Returns Story Mode stage definition (Ch 1..6 handcrafted, Ch 7+ endlessly scaled).
  */
 export function getStageDefinition(
   stageNumber: number,
   rules: GameRules,
   units: readonly UnitDef[],
 ): StageDef {
-  const clamped = Math.max(1, Math.floor(stageNumber));
-  const preset = rules.stages.find((s) => s.stage === clamped);
-  if (preset) return preset;
-
-  const extra = clamped - rules.stages.length;
-  const baseStage = rules.stages[(clamped - 1) % rules.stages.length] ?? rules.stages[0];
-  const poolIds = units.filter((u) => u.rarity !== 'R').map((u) => u.id);
-  const enemies: StageEnemyDef[] = (baseStage?.enemies ?? []).map((e, idx) => ({
-    unitId: poolIds[(clamped + idx) % poolIds.length] ?? e.unitId,
-    level: Math.min(rules.progression.maxLevel, 95 + Math.floor(extra / 2)),
-    star: rules.progression.maxStar,
-  }));
-
-  return {
-    stage: clamped,
-    name: `Ancient Endless Wave ${extra}`,
-    zone: 'Endless Sanctum',
-    enemies,
-    firstClearGold: 8000 + extra * 900,
-    firstClearTickets: 5,
-    clearGold: 1800 + extra * 180,
-    clearXp: 1350 + extra * 140,
-  };
+  return getStoryStageDefinition(stageNumber, rules, units);
 }
 
 export function calculateAfkRewards(

@@ -1,3 +1,5 @@
+import { getHeroLore } from '../../data/heroLore';
+import { getStageDefinition } from '../../engine/afk';
 import {
   autoEquipBestGear,
   computeGearBonusStats,
@@ -21,8 +23,11 @@ import {
   levelUpUnit,
   resetHeroProgress,
 } from '../../engine/progression';
+import { recommendBestSquad } from '../../engine/story';
+import type { TabId } from '../../main';
 import type { GameRules, GearSlot, PrimaryAttr, Rarity, SaveState, UnitDef } from '../../types/game';
 import { showConfirmModal, showToast } from '../components/toast';
+import { createGearIcon, createLootIcon } from '../gearIcons';
 import { mountHero3dViewer } from '../hero3dViewer';
 import {
   createAttrBadge,
@@ -39,15 +44,20 @@ export interface SquadViewContext {
   units: readonly UnitDef[];
   wideMode: boolean;
   onStateChanged: () => void;
+  onNavigateTab?: (tab: TabId) => void;
 }
+
+type DetailTab = 'stats' | 'gear' | 'skills';
 
 let selectedSlotIndex = 0;
 let inspectedUnitId = 'axe';
 let showingDetailMobile = false;
+let detailTab: DetailTab = 'stats';
 let attrFilter: 'ALL' | PrimaryAttr = 'ALL';
 let rarityFilter: 'ALL' | Rarity = 'ALL';
 let ownedOnly = false;
 let pendingStatGainText: string | null = null;
+let levelPulseActive = false;
 
 function openGearSlotModal(
   slot: GearSlot,
@@ -68,7 +78,7 @@ function openGearSlotModal(
   card.className = 'modal-card';
 
   const heading = document.createElement('h3');
-  heading.textContent = `${unit.name} · ${slot.toUpperCase()} Gear`;
+  heading.textContent = `${unit.name} · ${slot.toUpperCase()} Slot`;
 
   const sub = document.createElement('p');
   sub.className = 'muted';
@@ -86,24 +96,34 @@ function openGearSlotModal(
   if (candidates.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'muted';
-    empty.textContent = 'No gear for this slot yet. Clear campaign stages or claim 15m+ AFK chests!';
+    empty.textContent = 'No gear for this slot yet. Clear Story stages or claim 15m+ AFK chests!';
     list.appendChild(empty);
   } else {
     for (const item of candidates) {
       const st = getScaledGearStats(item, rules);
       const isEquippedHere = currentId === item.id;
       const otherOwner = ownerMap.get(item.id);
+
       const row = document.createElement('div');
-      row.className = 'exchange-card';
+      row.className = `armory-gear-card gear-rarity-${item.rarity}`;
+
+      const iconCol = document.createElement('div');
+      iconCol.className = 'armory-icon-col';
+      iconCol.appendChild(createGearIcon(item.slot, item.rarity, 44));
+
+      const infoCol = document.createElement('div');
+      infoCol.className = 'armory-info-col';
 
       const top = document.createElement('div');
       top.style.display = 'flex';
       top.style.justifyContent = 'space-between';
       top.style.alignItems = 'center';
+      top.style.gap = '6px';
       const title = document.createElement('strong');
-      title.textContent = `${item.name} (Lv ${item.level}/${rules.gear.maxLevel})`;
+      title.style.fontSize = '0.8rem';
+      title.textContent = `${item.name} (Lv ${item.level})`;
       const rar = document.createElement('span');
-      rar.className = 'badge badge-ssr';
+      rar.className = `badge gear-badge-${item.rarity}`;
       rar.textContent = item.rarity.toUpperCase();
       top.append(title, rar);
 
@@ -157,7 +177,7 @@ function openGearSlotModal(
       upBtn.className = 'btn btn-primary btn-sm';
       upBtn.disabled = item.level >= rules.gear.maxLevel || state.gold < upCost;
       upBtn.textContent =
-        item.level >= rules.gear.maxLevel ? 'Max Level' : `Enhance (${upCost.toLocaleString()}G)`;
+        item.level >= rules.gear.maxLevel ? 'Max' : `Enhance (${upCost.toLocaleString()}G)`;
       upBtn.addEventListener('click', () => {
         const res = upgradeGearItem(state, item.id, rules);
         if (res.ok) ctx.onStateChanged();
@@ -167,7 +187,8 @@ function openGearSlotModal(
       });
       btnRow.appendChild(upBtn);
 
-      row.append(top, statsLine, btnRow);
+      infoCol.append(top, statsLine, btnRow);
+      row.append(iconCol, infoCol);
       list.appendChild(row);
     }
   }
@@ -235,8 +256,9 @@ export function mountSquadView(root: HTMLElement, ctx: SquadViewContext): () => 
 
   const renderDetailSection = (inspected: UnitDef, onRefresh: () => void): HTMLElement => {
     const inspector = document.createElement('section');
-    inspector.className = 'panel';
+    inspector.className = 'panel hero-detail-shell hero-detail-enter';
 
+    const lore = getHeroLore(inspected.id);
     const ownedInspected = state.owned[inspected.id];
     const displayLevel = ownedInspected ? getEffectiveHeroLevel(state, inspected.id, rules) : 1;
     const displayStar = ownedInspected?.star ?? 1;
@@ -254,307 +276,469 @@ export function mountSquadView(root: HTMLElement, ctx: SquadViewContext): () => 
     );
     const unlockedIds = new Set(getUnlockedSkills(inspected, displayLevel, displayStar).map((s) => s.id));
 
-    const detHeader = document.createElement('div');
-    detHeader.className = 'panel-header';
+    // Top Navigation Strip inside Hero Page
+    const topNav = document.createElement('div');
+    topNav.className = 'hero-detail-nav';
 
-    const leftHead = document.createElement('div');
+    const navLeft = document.createElement('div');
+    navLeft.className = 'control-group';
     if (!ctx.wideMode && showingDetailMobile) {
       const backBtn = document.createElement('button');
       backBtn.type = 'button';
       backBtn.className = 'btn btn-sm';
-      backBtn.style.marginBottom = '6px';
-      backBtn.textContent = '‹ Back to Heroes';
+      backBtn.textContent = '‹ Heroes';
       backBtn.addEventListener('click', () => {
         showingDetailMobile = false;
         onRefresh();
       });
-      leftHead.appendChild(backBtn);
+      navLeft.appendChild(backBtn);
     }
-
-    const titleEl = document.createElement('h2');
-    titleEl.className = 'panel-title';
-    titleEl.textContent = inspected.name;
-    const subEl = document.createElement('div');
-    subEl.className = 'muted tabular-nums';
-    subEl.textContent = `${inspected.title} · ${
-      ownedInspected
-        ? `${getAscensionLabel(displayStar, displaySub)} · Lv ${displayLevel}/${getLevelCap(displayStar, rules, displaySub)} · Copies: ${ownedInspected.copies}`
-        : 'Locked'
-    }`;
-    leftHead.append(titleEl, subEl);
-
-    const badgeRow = document.createElement('div');
-    badgeRow.className = 'control-group';
-    badgeRow.append(
-      createAttrBadge(inspected.primaryAttr),
-      createRarityBadge(inspected.rarity),
-      createRoleBadge(inspected.role, inspected.range),
-    );
-    detHeader.append(leftHead, badgeRow);
-
-    // Painted 2D Hero Illustration Flanked by 4 Gear Slots
-    const stageGearWrap = document.createElement('div');
-    stageGearWrap.className = 'hero-stage-gear-wrap';
-
-    const leftGearCol = document.createElement('div');
-    leftGearCol.className = 'gear-col';
-    const rightGearCol = document.createElement('div');
-    rightGearCol.className = 'gear-col';
-
-    const makeGearSlotBtn = (slot: GearSlot) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const gid = ownedInspected?.gear?.[slot];
-      const item = gid ? state.gearInventory[gid] : undefined;
-      btn.className = `gear-slot-card ${item ? `gear-${item.rarity}` : ''}`;
-      btn.disabled = !ownedInspected;
-
-      const sLbl = document.createElement('span');
-      sLbl.className = 'slot-tag';
-      sLbl.textContent = slot;
-
-      const nameLbl = document.createElement('strong');
-      nameLbl.textContent = item ? item.name : 'Empty';
-      const lvLbl = document.createElement('span');
-      lvLbl.className = 'muted tabular-nums';
-      lvLbl.textContent = item ? `Lv ${item.level}` : '+ Equip';
-
-      btn.append(sLbl, nameLbl, lvLbl);
-      btn.addEventListener('click', () => openGearSlotModal(slot, inspected, ctx, onRefresh));
-      return btn;
-    };
-
-    leftGearCol.append(makeGearSlotBtn('weapon'), makeGearSlotBtn('helm'));
-    rightGearCol.append(makeGearSlotBtn('armor'), makeGearSlotBtn('boots'));
-
-    const artWrap = document.createElement('div');
-    artWrap.className = 'hero-art-stage';
-    if (pendingStatGainText) {
-      const pop = document.createElement('div');
-      pop.className = 'stat-gain-pop';
-      pop.textContent = pendingStatGainText;
-      artWrap.appendChild(pop);
+    const curIdx = units.findIndex((u) => u.id === inspected.id);
+    const prevHeroBtn = document.createElement('button');
+    prevHeroBtn.type = 'button';
+    prevHeroBtn.className = 'btn btn-sm';
+    prevHeroBtn.textContent = '◀';
+    prevHeroBtn.setAttribute('aria-label', 'Previous hero');
+    prevHeroBtn.addEventListener('click', () => {
+      const prev = units[(curIdx - 1 + units.length) % units.length]!;
+      inspectedUnitId = prev.id;
       pendingStatGainText = null;
-    }
+      onRefresh();
+    });
+    const nextHeroBtn = document.createElement('button');
+    nextHeroBtn.type = 'button';
+    nextHeroBtn.className = 'btn btn-sm';
+    nextHeroBtn.textContent = '▶';
+    nextHeroBtn.setAttribute('aria-label', 'Next hero');
+    nextHeroBtn.addEventListener('click', () => {
+      const next = units[(curIdx + 1) % units.length]!;
+      inspectedUnitId = next.id;
+      pendingStatGainText = null;
+      onRefresh();
+    });
+    navLeft.append(prevHeroBtn, nextHeroBtn);
 
-    artWrap.appendChild(createFullHeroIllustration(inspected, state.customUnitAssets[inspected.id]));
+    const pwrPill = document.createElement('span');
+    pwrPill.className = 'power-pill tabular-nums';
+    pwrPill.textContent = `PWR ${computed.combatPower.toLocaleString()}`;
 
     const toggle3dBtn = document.createElement('button');
     toggle3dBtn.type = 'button';
     toggle3dBtn.className = 'btn btn-sm';
-    toggle3dBtn.textContent = 'View 3D Model';
+    toggle3dBtn.textContent = '3D View';
     toggle3dBtn.addEventListener('click', () => open3dInspectModal(inspected, ctx));
-    artWrap.appendChild(toggle3dBtn);
 
-    stageGearWrap.append(leftGearCol, artWrap, rightGearCol);
+    const navRight = document.createElement('div');
+    navRight.className = 'control-group';
+    navRight.append(pwrPill, toggle3dBtn);
+    topNav.append(navLeft, navRight);
 
-    // Authentic Dota 2 Primary Attribute Strip
-    const attrStrip = document.createElement('div');
-    attrStrip.className = 'dota-attr-strip tabular-nums';
-    const dotaList: { key: 'str' | 'agi' | 'int'; label: string; base: number; gain: number }[] = [
-      { key: 'str', label: 'STR', base: inspected.dotaAttrs.str, gain: inspected.dotaAttrs.strGain },
-      { key: 'agi', label: 'AGI', base: inspected.dotaAttrs.agi, gain: inspected.dotaAttrs.agiGain },
-      { key: 'int', label: 'INT', base: inspected.dotaAttrs.int, gain: inspected.dotaAttrs.intGain },
-    ];
-    for (const a of dotaList) {
-      const cell = document.createElement('div');
-      const isPrim = inspected.primaryAttr === a.key || inspected.primaryAttr === 'uni';
-      cell.className = `dota-attr-cell ${isPrim ? 'primary' : ''}`;
-      const curVal = Math.round(a.base + (displayLevel - 1) * a.gain * 0.45);
-      cell.innerHTML = `<strong>${a.label} ${curVal}</strong><div class="muted" style="font-size:0.64rem">+${a.gain.toFixed(1)}/lv</div>`;
-      attrStrip.appendChild(cell);
+    // Atmospheric Themed Hero Showcase Stage
+    const showcase = document.createElement('div');
+    showcase.className = `hero-showcase-stage ${levelPulseActive ? 'level-pulse' : ''}`;
+    levelPulseActive = false;
+
+    const bgScene = document.createElement('div');
+    bgScene.className = 'hero-showcase-bg';
+    bgScene.style.backgroundImage = "url('./assets/art/arena_backdrop.webp')";
+    bgScene.style.backgroundPosition = 'center';
+    bgScene.style.backgroundSize = 'cover';
+    const bgOverlay = document.createElement('div');
+    bgOverlay.className = 'hero-showcase-tint';
+    bgOverlay.style.background = `${lore.backdropTint}`;
+    const spotlight = document.createElement('div');
+    spotlight.className = 'hero-showcase-spotlight';
+    spotlight.style.background = `radial-gradient(circle at 50% 48%, ${lore.accentGlow}44 0%, transparent 66%)`;
+    showcase.append(bgScene, bgOverlay, spotlight);
+
+    if (pendingStatGainText) {
+      const pop = document.createElement('div');
+      pop.className = 'stat-gain-pop';
+      pop.textContent = pendingStatGainText;
+      showcase.appendChild(pop);
+      pendingStatGainText = null;
     }
 
-    // Actions Bar
-    const actionBar = document.createElement('div');
-    actionBar.className = 'control-group';
-    actionBar.style.marginBottom = '8px';
+    const art = createFullHeroIllustration(inspected, state.customUnitAssets[inspected.id]);
+    art.classList.add('hero-showcase-art');
+    showcase.appendChild(art);
 
-    if (ownedInspected) {
-      const assignBtn = document.createElement('button');
-      assignBtn.type = 'button';
-      assignBtn.className = 'btn btn-arcane btn-sm';
-      assignBtn.textContent = `Assign Slot #${selectedSlotIndex + 1}`;
-      assignBtn.addEventListener('click', () => {
-        const currentInSlot = state.squad[selectedSlotIndex];
-        const prevSlotOfUnit = state.squad.indexOf(inspected.id);
-        if (prevSlotOfUnit !== -1) {
-          state.squad[prevSlotOfUnit] = currentInSlot ?? null;
-        }
-        state.squad[selectedSlotIndex] = inspected.id;
-        ctx.onStateChanged();
-        showToast(`${inspected.name} assigned to Slot #${selectedSlotIndex + 1}.`, 'success');
+    // Hero Nameplate at Bottom of Showcase
+    const nameplate = document.createElement('div');
+    nameplate.className = 'hero-showcase-nameplate';
+    const nLeft = document.createElement('div');
+    const hName = document.createElement('h2');
+    hName.className = 'hero-showcase-name';
+    hName.textContent = inspected.name;
+    const hTitle = document.createElement('div');
+    hTitle.className = 'hero-showcase-sub tabular-nums';
+    hTitle.textContent = `${inspected.title} · ${lore.realm}`;
+    nLeft.append(hName, hTitle);
+
+    const nRight = document.createElement('div');
+    nRight.className = 'hero-showcase-badges';
+    nRight.append(
+      createAttrBadge(inspected.primaryAttr),
+      createRarityBadge(inspected.rarity),
+      createRoleBadge(inspected.role, inspected.range),
+    );
+    const starBadge = document.createElement('span');
+    starBadge.className = 'star-row';
+    starBadge.textContent = ownedInspected ? formatStars(displayStar, displaySub) : 'Locked';
+    nRight.appendChild(starBadge);
+
+    nameplate.append(nLeft, nRight);
+    showcase.appendChild(nameplate);
+
+    // Clean 3 Sub-Tabs inside Hero Detail
+    const subNav = document.createElement('div');
+    subNav.className = 'subtab-bar';
+    const dTabs: { id: DetailTab; label: string }[] = [
+      { id: 'stats', label: 'Stats & Lore' },
+      { id: 'gear', label: 'Gear (4)' },
+      { id: 'skills', label: `Skills (${unlockedIds.size}/${inspected.skills.length})` },
+    ];
+    for (const dt of dTabs) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `subtab-btn ${detailTab === dt.id ? 'active' : ''}`;
+      btn.textContent = dt.label;
+      btn.addEventListener('click', () => {
+        detailTab = dt.id;
         onRefresh();
       });
+      subNav.appendChild(btn);
+    }
+
+    // Tab Body Container
+    const tabBody = document.createElement('div');
+    tabBody.className = 'hero-detail-body';
+
+    if (detailTab === 'stats') {
+      // Dota 2 Primary Attribute Strip
+      const attrStrip = document.createElement('div');
+      attrStrip.className = 'dota-attr-strip tabular-nums';
+      const dotaList: { key: 'str' | 'agi' | 'int'; label: string; base: number; gain: number }[] = [
+        { key: 'str', label: 'STR', base: inspected.dotaAttrs.str, gain: inspected.dotaAttrs.strGain },
+        { key: 'agi', label: 'AGI', base: inspected.dotaAttrs.agi, gain: inspected.dotaAttrs.agiGain },
+        { key: 'int', label: 'INT', base: inspected.dotaAttrs.int, gain: inspected.dotaAttrs.intGain },
+      ];
+      for (const a of dotaList) {
+        const cell = document.createElement('div');
+        const isPrim = inspected.primaryAttr === a.key || inspected.primaryAttr === 'uni';
+        cell.className = `dota-attr-cell ${isPrim ? 'primary' : ''}`;
+        const curVal = Math.round(a.base + (displayLevel - 1) * a.gain * 0.45);
+        cell.innerHTML = `<strong>${a.label} ${curVal}</strong><div class="muted" style="font-size:0.64rem">+${a.gain.toFixed(1)}/lv</div>`;
+        attrStrip.appendChild(cell);
+      }
+
+      // 8-Stat Grid
+      const statGrid = document.createElement('div');
+      statGrid.className = 'stat-grid tabular-nums';
+      const statEntries: [string, string][] = [
+        ['Max HP', computed.maxHp.toLocaleString()],
+        ['Attack', computed.atk.toLocaleString()],
+        ['Armor (DEF)', computed.def.toLocaleString()],
+        ['Speed', computed.spd.toLocaleString()],
+        ['Crit Rate', `${Math.round(computed.critChance * 100)}%`],
+        ['Crit Mult', `${computed.critMult.toFixed(2)}x`],
+        ['Energy Rate', `${computed.energyGain.toFixed(2)}x`],
+        ['Combat Power', computed.combatPower.toLocaleString()],
+      ];
+      for (const [k, v] of statEntries) {
+        const box = document.createElement('div');
+        box.className = 'stat-box';
+        const lbl = document.createElement('span');
+        lbl.className = 'muted';
+        lbl.textContent = k;
+        const val = document.createElement('strong');
+        val.textContent = v;
+        box.append(lbl, val);
+        statGrid.appendChild(box);
+      }
+
+      // Hero Lore Chronicle Card
+      const loreCard = document.createElement('div');
+      loreCard.className = 'hero-lore-card';
+      const lHead = document.createElement('div');
+      lHead.className = 'hero-lore-head';
+      lHead.innerHTML = `<span>📜 Hero Lore</span><span class="muted">${lore.realm}</span>`;
+      const lQuote = document.createElement('blockquote');
+      lQuote.className = 'hero-lore-quote';
+      lQuote.textContent = lore.quote;
+      const lBio = document.createElement('p');
+      lBio.className = 'hero-lore-bio';
+      lBio.textContent = lore.bio;
+      loreCard.append(lHead, lQuote, lBio);
+
+      // Quick Squad & Refund Utility Row
+      const utilRow = document.createElement('div');
+      utilRow.className = 'control-group';
+      if (ownedInspected) {
+        const assignBtn = document.createElement('button');
+        assignBtn.type = 'button';
+        assignBtn.className = 'btn btn-arcane btn-sm';
+        assignBtn.textContent = `Assign Squad Slot #${selectedSlotIndex + 1}`;
+        assignBtn.addEventListener('click', () => {
+          const currentInSlot = state.squad[selectedSlotIndex];
+          const prevSlotOfUnit = state.squad.indexOf(inspected.id);
+          if (prevSlotOfUnit !== -1) {
+            state.squad[prevSlotOfUnit] = currentInSlot ?? null;
+          }
+          state.squad[selectedSlotIndex] = inspected.id;
+          ctx.onStateChanged();
+          showToast(`${inspected.name} assigned to Slot #${selectedSlotIndex + 1}.`, 'success');
+          onRefresh();
+        });
+
+        const resetCost = rules.progression.resetHeroCostGold;
+        const resetHeroBtn = document.createElement('button');
+        resetHeroBtn.type = 'button';
+        resetHeroBtn.className = 'btn btn-sm';
+        resetHeroBtn.textContent = resetCost === 0 ? 'Reset Lv (Free Refund)' : `Reset (${resetCost}G)`;
+        resetHeroBtn.disabled =
+          ownedInspected.level <= 1 && !Object.values(ownedInspected.gear).some(Boolean);
+        resetHeroBtn.addEventListener('click', async () => {
+          const ok = await showConfirmModal({
+            title: `Reset ${inspected.name}?`,
+            body: 'Restores 100% of spent Gold and Level Essence and returns gear to Armory (keeps Stars & Copies).',
+            confirmLabel: 'Reset & Refund',
+          });
+          if (!ok) return;
+          const res = resetHeroProgress(state, inspected.id, rules);
+          if (res.ok) ctx.onStateChanged();
+          showToast(res.message, res.ok ? 'success' : 'error');
+          onRefresh();
+        });
+        utilRow.append(assignBtn, resetHeroBtn);
+      }
+
+      tabBody.append(attrStrip, statGrid, loreCard, utilRow);
+    } else if (detailTab === 'gear') {
+      const gearHead = document.createElement('div');
+      gearHead.style.display = 'flex';
+      gearHead.style.justifyContent = 'space-between';
+      gearHead.style.alignItems = 'center';
+      gearHead.style.gap = '8px';
+      gearHead.style.marginBottom = '8px';
+
+      const bonusTxt = document.createElement('span');
+      bonusTxt.className = 'muted tabular-nums';
+      bonusTxt.textContent = gearBonus
+        ? `Gear Total: +${gearBonus.hp} HP · +${gearBonus.atk} ATK · +${gearBonus.def} DEF`
+        : 'Unlock hero to equip Gear';
 
       const autoGearBtn = document.createElement('button');
       autoGearBtn.type = 'button';
-      autoGearBtn.className = 'btn btn-sm';
-      autoGearBtn.textContent = 'Auto-Equip';
+      autoGearBtn.className = 'btn btn-sm btn-primary';
+      autoGearBtn.disabled = !ownedInspected;
+      autoGearBtn.textContent = 'Auto-Equip Best';
       autoGearBtn.addEventListener('click', () => {
         const res = autoEquipBestGear(state, inspected.id, rules);
         if (res.ok) ctx.onStateChanged();
         showToast(res.message, res.ok ? 'success' : 'info');
         onRefresh();
       });
+      gearHead.append(bonusTxt, autoGearBtn);
 
+      const gearGrid = document.createElement('div');
+      gearGrid.className = 'hero-gear-grid';
+
+      const slots: GearSlot[] = ['weapon', 'helm', 'armor', 'boots'];
+      for (const slot of slots) {
+        const gid = ownedInspected?.gear?.[slot];
+        const item = gid ? state.gearInventory[gid] : undefined;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `hero-gear-tile ${item ? `gear-rarity-${item.rarity}` : ''}`;
+        btn.disabled = !ownedInspected;
+
+        if (item) {
+          btn.appendChild(createGearIcon(slot, item.rarity, 44));
+        } else {
+          const ghost = document.createElement('div');
+          ghost.className = 'gear-empty-icon';
+          ghost.textContent = slot.toUpperCase().slice(0, 1);
+          btn.appendChild(ghost);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'hero-gear-meta';
+        const nm = document.createElement('strong');
+        nm.textContent = item ? item.name : `Empty ${slot}`;
+        const subLine = document.createElement('span');
+        subLine.className = 'muted tabular-nums';
+        if (item) {
+          const st = getScaledGearStats(item, rules);
+          const bits: string[] = [`Lv${item.level}`];
+          if (st.atk) bits.push(`+${st.atk} ATK`);
+          if (st.hp) bits.push(`+${st.hp} HP`);
+          if (st.spd) bits.push(`+${st.spd} SPD`);
+          subLine.textContent = bits.join(' · ');
+        } else {
+          subLine.textContent = '+ Tap to Equip';
+        }
+        meta.append(nm, subLine);
+        btn.appendChild(meta);
+
+        btn.addEventListener('click', () => openGearSlotModal(slot, inspected, ctx, onRefresh));
+        gearGrid.appendChild(btn);
+      }
+
+      tabBody.append(gearHead, gearGrid);
+    } else {
+      // Skills Sub-Tab
+      const skillList = document.createElement('div');
+      skillList.className = 'skill-list';
+      inspected.skills.forEach((sk, idx) => {
+        const isUnlocked = ownedInspected ? unlockedIds.has(sk.id) : false;
+        const item = document.createElement('div');
+        item.className = `skill-item ${isUnlocked ? '' : 'locked'}`;
+        const sHead = document.createElement('div');
+        sHead.className = 'skill-head';
+        const sLeft = document.createElement('div');
+        sLeft.className = 'control-group';
+        const keyBadge = document.createElement('span');
+        keyBadge.className = 'badge badge-sr';
+        keyBadge.textContent = idx === inspected.skills.length - 1 ? 'ULT' : `S${idx + 1}`;
+        const sName = document.createElement('span');
+        sName.className = 'skill-name';
+        sName.textContent = sk.name;
+        sLeft.append(keyBadge, sName);
+
+        const sStatus = document.createElement('span');
+        sStatus.className = isUnlocked ? 'badge badge-r' : 'badge badge-spike';
+        sStatus.textContent = isUnlocked ? 'Unlocked' : `Lv ${sk.unlockLevel} · ★${sk.unlockStar}`;
+        sHead.append(sLeft, sStatus);
+
+        const sDesc = document.createElement('p');
+        sDesc.className = 'skill-desc';
+        sDesc.textContent = sk.description;
+        item.append(sHead, sDesc);
+        skillList.appendChild(item);
+      });
+      tabBody.appendChild(skillList);
+    }
+
+    // Dedicated Bottom-Center Level Up & Ascend Dock
+    const levelDock = document.createElement('div');
+    levelDock.className = 'hero-levelup-dock';
+
+    if (ownedInspected) {
+      const cap = getLevelCap(ownedInspected.star, rules, ownedInspected.subTier);
       const lvlCost = getLevelUpCost(ownedInspected.level, rules);
-      const lvl1Btn = document.createElement('button');
-      lvl1Btn.type = 'button';
-      lvl1Btn.className = 'btn btn-emerald btn-sm';
-      lvl1Btn.textContent = `Lv +1 (${lvlCost.gold}G/${lvlCost.xp}XP)`;
-      lvl1Btn.addEventListener('click', () => {
-        const before = computeUnitStats(
-          inspected,
-          ownedInspected.level,
-          ownedInspected.star,
-          rules,
-          ownedInspected.subTier,
-          gearBonus,
-        );
-        const res = levelUpUnit(state, inspected.id, 1, rules);
-        if (res.ok) {
-          const after = computeUnitStats(
-            inspected,
-            ownedInspected.level,
-            ownedInspected.star,
-            rules,
-            ownedInspected.subTier,
-            gearBonus,
-          );
-          pendingStatGainText = `+${after.maxHp - before.maxHp} HP · +${after.atk - before.atk} ATK · +${after.def - before.def} DEF`;
-          ctx.onStateChanged();
-        }
-        showToast(res.message, res.ok ? 'success' : 'error');
-        onRefresh();
-      });
-
-      const lvl5Btn = document.createElement('button');
-      lvl5Btn.type = 'button';
-      lvl5Btn.className = 'btn btn-sm';
-      lvl5Btn.textContent = 'Lv +5';
-      lvl5Btn.addEventListener('click', () => {
-        const before = computeUnitStats(
-          inspected,
-          ownedInspected.level,
-          ownedInspected.star,
-          rules,
-          ownedInspected.subTier,
-          gearBonus,
-        );
-        const res = levelUpUnit(state, inspected.id, 5, rules);
-        if (res.ok) {
-          const after = computeUnitStats(
-            inspected,
-            ownedInspected.level,
-            ownedInspected.star,
-            rules,
-            ownedInspected.subTier,
-            gearBonus,
-          );
-          pendingStatGainText = `+${after.maxHp - before.maxHp} HP · +${after.atk - before.atk} ATK · +${after.def - before.def} DEF`;
-          ctx.onStateChanged();
-        }
-        showToast(res.message, res.ok ? 'success' : 'error');
-        onRefresh();
-      });
-
       const nextAsc = getNextAscensionTarget(
         inspected.rarity,
         ownedInspected.star,
         ownedInspected.subTier,
         rules,
       );
+      const canGold = state.gold >= lvlCost.gold;
+      const canXp = state.xp >= lvlCost.xp;
+      const isSynced = displayLevel > ownedInspected.level;
+
+      const topInfo = document.createElement('div');
+      topInfo.className = 'level-dock-info tabular-nums';
+      const lvLabel = document.createElement('strong');
+      lvLabel.textContent = isSynced
+        ? `Crystal Sync Lv ${displayLevel} (Base Lv ${ownedInspected.level}/${cap})`
+        : `Hero Lv ${ownedInspected.level} / ${cap} · ${getAscensionLabel(ownedInspected.star, ownedInspected.subTier)}`;
+
+      const costWrap = document.createElement('div');
+      costWrap.className = 'control-group';
+      const gCostEl = document.createElement('span');
+      gCostEl.className = `dock-cost-pill ${canGold ? 'ok' : 'short'}`;
+      gCostEl.appendChild(createLootIcon('gold', 13));
+      gCostEl.appendChild(document.createTextNode(`${lvlCost.gold.toLocaleString()}`));
+
+      const xCostEl = document.createElement('span');
+      xCostEl.className = `dock-cost-pill ${canXp ? 'ok' : 'short'}`;
+      xCostEl.appendChild(createLootIcon('xp', 13));
+      xCostEl.appendChild(document.createTextNode(`${lvlCost.xp.toLocaleString()}`));
+      costWrap.append(gCostEl, xCostEl);
+      topInfo.append(lvLabel, costWrap);
+
+      const ctaCenterRow = document.createElement('div');
+      ctaCenterRow.className = 'level-dock-buttons';
+
+      const handleLevel = (times: number) => {
+        const before = computeUnitStats(
+          inspected,
+          ownedInspected.level,
+          ownedInspected.star,
+          rules,
+          ownedInspected.subTier,
+          gearBonus,
+        );
+        const res = levelUpUnit(state, inspected.id, times, rules);
+        if (res.ok) {
+          const after = computeUnitStats(
+            inspected,
+            ownedInspected.level,
+            ownedInspected.star,
+            rules,
+            ownedInspected.subTier,
+            gearBonus,
+          );
+          pendingStatGainText = `+${after.maxHp - before.maxHp} HP · +${after.atk - before.atk} ATK · +${after.def - before.def} DEF`;
+          levelPulseActive = true;
+          ctx.onStateChanged();
+        }
+        showToast(res.message, res.ok ? 'success' : 'error');
+        onRefresh();
+      };
+
+      const lvl5Btn = document.createElement('button');
+      lvl5Btn.type = 'button';
+      lvl5Btn.className = 'btn btn-sm';
+      lvl5Btn.textContent = '+5 Lv';
+      lvl5Btn.disabled = ownedInspected.level >= cap;
+      lvl5Btn.addEventListener('click', () => handleLevel(5));
+
+      const mainLvlBtn = document.createElement('button');
+      mainLvlBtn.type = 'button';
+      mainLvlBtn.className = 'btn btn-emerald hero-main-lvl-btn';
+      mainLvlBtn.disabled = ownedInspected.level >= cap || !canGold || !canXp;
+      mainLvlBtn.textContent =
+        ownedInspected.level >= cap ? `CAP Lv ${cap}` : 'LEVEL UP +1';
+      mainLvlBtn.addEventListener('click', () => handleLevel(1));
+
       const ascendBtn = document.createElement('button');
       ascendBtn.type = 'button';
-      ascendBtn.className = 'btn btn-primary btn-sm';
+      const canAsc = Boolean(nextAsc && ownedInspected.copies >= nextAsc.copiesNeeded);
+      ascendBtn.className = `btn btn-sm ${canAsc ? 'btn-primary' : ''}`;
+      ascendBtn.disabled = !canAsc;
       ascendBtn.textContent = nextAsc
-        ? `Ascend ${getAscensionLabel(nextAsc.nextStar, nextAsc.nextSubTier)} (${ownedInspected.copies}/${nextAsc.copiesNeeded})`
-        : `Max ${getAscensionLabel(ownedInspected.star, ownedInspected.subTier)}`;
-      ascendBtn.disabled = !nextAsc || ownedInspected.copies < nextAsc.copiesNeeded;
+        ? `★ ${ownedInspected.copies}/${nextAsc.copiesNeeded}`
+        : 'MAX ★';
+      ascendBtn.title = nextAsc
+        ? `Ascend to ${getAscensionLabel(nextAsc.nextStar, nextAsc.nextSubTier)}`
+        : 'Maximum Ascension Reached';
       ascendBtn.addEventListener('click', () => {
         const res = ascendUnit(state, inspected.id, rules, units);
-        if (res.ok) ctx.onStateChanged();
+        if (res.ok) {
+          levelPulseActive = true;
+          ctx.onStateChanged();
+        }
         showToast(res.message, res.ok ? 'success' : 'error');
         onRefresh();
       });
 
-      const resetCost = rules.progression.resetHeroCostGold;
-      const resetHeroBtn = document.createElement('button');
-      resetHeroBtn.type = 'button';
-      resetHeroBtn.className = 'btn btn-sm';
-      resetHeroBtn.textContent = resetCost === 0 ? 'Reset Lv (Free)' : `Reset (${resetCost}G)`;
-      resetHeroBtn.disabled =
-        ownedInspected.level <= 1 && !Object.values(ownedInspected.gear).some(Boolean);
-      resetHeroBtn.addEventListener('click', async () => {
-        const ok = await showConfirmModal({
-          title: `Reset ${inspected.name}?`,
-          body: 'Restores 100% of spent Gold and Hero XP and unequips gear back to inventory (keeps Stars & Copies).',
-          confirmLabel: 'Reset & Refund',
-        });
-        if (!ok) return;
-        const res = resetHeroProgress(state, inspected.id, rules);
-        if (res.ok) ctx.onStateChanged();
-        showToast(res.message, res.ok ? 'success' : 'error');
-        onRefresh();
-      });
-
-      actionBar.append(assignBtn, autoGearBtn, lvl1Btn, lvl5Btn, ascendBtn, resetHeroBtn);
+      ctaCenterRow.append(lvl5Btn, mainLvlBtn, ascendBtn);
+      levelDock.append(topInfo, ctaCenterRow);
+    } else {
+      const lockInfo = document.createElement('div');
+      lockInfo.className = 'muted';
+      lockInfo.textContent = `${inspected.name} is locked — summon in Arcane Genie Altar or craft in Card Exchange!`;
+      const goTavern = document.createElement('button');
+      goTavern.type = 'button';
+      goTavern.className = 'btn btn-primary hero-main-lvl-btn';
+      goTavern.textContent = 'Go to Tavern';
+      goTavern.addEventListener('click', () => ctx.onNavigateTab?.('summon'));
+      levelDock.append(lockInfo, goTavern);
     }
 
-    // Combat Stats Grid
-    const statGrid = document.createElement('div');
-    statGrid.className = 'stat-grid tabular-nums';
-    const statEntries: [string, string][] = [
-      ['HP', computed.maxHp.toLocaleString()],
-      ['ATK', computed.atk.toLocaleString()],
-      ['DEF', computed.def.toLocaleString()],
-      ['SPD', computed.spd.toLocaleString()],
-      ['Crit Rate', `${Math.round(computed.critChance * 100)}%`],
-      ['Crit Mult', `${computed.critMult.toFixed(2)}x`],
-      ['Energy', `${computed.energyGain.toFixed(2)}x`],
-      ['Power', computed.combatPower.toLocaleString()],
-    ];
-    for (const [k, v] of statEntries) {
-      const box = document.createElement('div');
-      box.className = 'stat-box';
-      const lbl = document.createElement('span');
-      lbl.className = 'muted';
-      lbl.textContent = k;
-      const val = document.createElement('strong');
-      val.textContent = v;
-      box.append(lbl, val);
-      statGrid.appendChild(box);
-    }
-
-    const skillHeader = document.createElement('h3');
-    skillHeader.className = 'panel-title';
-    skillHeader.style.marginTop = '10px';
-    skillHeader.textContent = `Dota 2 Skills (${unlockedIds.size}/${inspected.skills.length})`;
-
-    const skillList = document.createElement('div');
-    skillList.className = 'skill-list';
-    for (const sk of inspected.skills) {
-      const isUnlocked = ownedInspected ? unlockedIds.has(sk.id) : false;
-      const item = document.createElement('div');
-      item.className = `skill-item ${isUnlocked ? '' : 'locked'}`;
-      const sHead = document.createElement('div');
-      sHead.className = 'skill-head';
-      const sName = document.createElement('span');
-      sName.className = 'skill-name';
-      sName.textContent = sk.name;
-      const sStatus = document.createElement('span');
-      sStatus.className = isUnlocked ? 'badge badge-r' : 'badge badge-spike';
-      sStatus.textContent = isUnlocked ? 'Unlocked' : `Lv ${sk.unlockLevel} · ★${sk.unlockStar}`;
-      sHead.append(sName, sStatus);
-      const sDesc = document.createElement('p');
-      sDesc.className = 'skill-desc';
-      sDesc.textContent = sk.description;
-      item.append(sHead, sDesc);
-      skillList.appendChild(item);
-    }
-
-    inspector.append(detHeader, stageGearWrap, attrStrip, actionBar, statGrid, skillHeader, skillList);
+    inspector.append(topNav, showcase, subNav, tabBody, levelDock);
     return inspector;
   };
 
@@ -567,7 +751,7 @@ export function mountSquadView(root: HTMLElement, ctx: SquadViewContext): () => 
       return;
     }
 
-    // Active 5v5 Formation Strip
+    // Active 5v5 Formation Strip + Quick Recommended Squad
     const deckPanel = document.createElement('section');
     deckPanel.className = 'panel';
     const deckHeader = document.createElement('div');
@@ -575,7 +759,20 @@ export function mountSquadView(root: HTMLElement, ctx: SquadViewContext): () => 
     const deckTitle = document.createElement('h2');
     deckTitle.className = 'panel-title';
     deckTitle.textContent = '5v5 Active Formation';
-    deckHeader.appendChild(deckTitle);
+
+    const recBtn = document.createElement('button');
+    recBtn.type = 'button';
+    recBtn.className = 'btn btn-sm btn-arcane';
+    recBtn.textContent = '★ Recommended Squad';
+    recBtn.addEventListener('click', () => {
+      const stageDef = getStageDefinition(state.currentStage, rules, units);
+      const rec = recommendBestSquad(state, stageDef, rules, units);
+      state.squad = rec.squad;
+      ctx.onStateChanged();
+      showToast(rec.reason, 'success');
+      render();
+    });
+    deckHeader.append(deckTitle, recBtn);
 
     const deckGrid = document.createElement('div');
     deckGrid.className = 'squad-deck';
@@ -620,41 +817,7 @@ export function mountSquadView(root: HTMLElement, ctx: SquadViewContext): () => 
     rosterHead.className = 'panel-header';
     const rosterTitle = document.createElement('h2');
     rosterTitle.className = 'panel-title';
-    rosterTitle.textContent = `Hero Roster (${Object.keys(state.owned).length}/${units.length})`;
-    rosterHead.appendChild(rosterTitle);
-
-    const filterBar = document.createElement('div');
-    filterBar.className = 'filter-bar';
-
-    const attrRow = document.createElement('div');
-    attrRow.className = 'attr-filter-pills';
-    (['ALL', 'str', 'agi', 'int', 'uni'] as const).forEach((attr) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `attr-pill-btn ${attrFilter === attr ? 'active' : ''}`;
-      btn.textContent = attr === 'ALL' ? 'ALL' : attr.toUpperCase();
-      btn.addEventListener('click', () => {
-        attrFilter = attr;
-        render();
-      });
-      attrRow.appendChild(btn);
-    });
-
-    const raritySel = document.createElement('select');
-    raritySel.className = 'filter-select';
-    raritySel.setAttribute('aria-label', 'Filter by rarity');
-    (['ALL', 'R', 'SR', 'SSR', 'UR'] as const).forEach((r) => {
-      const opt = document.createElement('option');
-      opt.value = r;
-      opt.textContent = r === 'ALL' ? 'All Rarities' : r;
-      opt.selected = rarityFilter === r;
-      raritySel.appendChild(opt);
-    });
-    raritySel.addEventListener('change', () => {
-      rarityFilter = raritySel.value as 'ALL' | Rarity;
-      render();
-    });
-
+    rosterTitle.textContent = `Hero Gallery (${Object.keys(state.owned).length}/${units.length})`;
     const ownedBtn = document.createElement('button');
     ownedBtn.type = 'button';
     ownedBtn.className = ownedOnly ? 'btn btn-sm btn-emerald' : 'btn btn-sm';
@@ -663,8 +826,41 @@ export function mountSquadView(root: HTMLElement, ctx: SquadViewContext): () => 
       ownedOnly = !ownedOnly;
       render();
     });
+    rosterHead.append(rosterTitle, ownedBtn);
 
-    filterBar.append(attrRow, raritySel, ownedBtn);
+    const filterBar = document.createElement('div');
+    filterBar.className = 'filter-bar';
+
+    // Clean Rarity Filter Pills
+    const rarRow = document.createElement('div');
+    rarRow.className = 'attr-filter-pills';
+    (['ALL', 'UR', 'SSR', 'SR', 'R'] as const).forEach((r) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `attr-pill-btn ${rarityFilter === r ? 'active' : ''}`;
+      btn.textContent = r === 'ALL' ? 'ALL TIERS' : r;
+      btn.addEventListener('click', () => {
+        rarityFilter = r;
+        render();
+      });
+      rarRow.appendChild(btn);
+    });
+
+    const attrRow = document.createElement('div');
+    attrRow.className = 'attr-filter-pills';
+    (['ALL', 'str', 'agi', 'int', 'uni'] as const).forEach((attr) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `attr-pill-btn ${attrFilter === attr ? 'active' : ''}`;
+      btn.textContent = attr === 'ALL' ? 'ALL ATTR' : attr.toUpperCase();
+      btn.addEventListener('click', () => {
+        attrFilter = attr;
+        render();
+      });
+      attrRow.appendChild(btn);
+    });
+
+    filterBar.append(rarRow, attrRow);
 
     const filteredUnits = units.filter((u) => {
       if (attrFilter !== 'ALL' && u.primaryAttr !== attrFilter) return false;
@@ -673,13 +869,21 @@ export function mountSquadView(root: HTMLElement, ctx: SquadViewContext): () => 
       return true;
     });
 
+    const activeSquadSet = new Set(state.squad.filter((id): id is string => Boolean(id)));
     const heroGrid = document.createElement('div');
     heroGrid.className = 'hero-grid';
     for (const u of filteredUnits) {
       const owned = state.owned[u.id];
+      const inSquad = activeSquadSet.has(u.id);
       const card = document.createElement('button');
       card.type = 'button';
       card.className = `hero-card rarity-${u.rarity} ${inspectedUnitId === u.id ? 'selected' : ''} ${owned ? '' : 'locked'}`;
+      if (inSquad) {
+        const tag = document.createElement('span');
+        tag.className = 'squad-ribbon';
+        tag.textContent = 'SQUAD';
+        card.appendChild(tag);
+      }
       card.appendChild(createPortraitContainer(u, state.customUnitAssets[u.id]));
 
       const topRow = document.createElement('div');

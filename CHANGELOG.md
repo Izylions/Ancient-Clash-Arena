@@ -8,6 +8,33 @@ Live side-by-side comparison archive (once pushed to GitHub Pages):
 
 ---
 
+## [1.0.0] - 2026-12-01 — Story Mode Progression, Live AFK Campaign, Tavern Genie & Major UI Overhaul
+
+- **Git Tag**: `v1.0.0`
+
+### Added & Upgraded
+- **Story Mode Chapters, Bosses & Unlock Gates (`src/engine/story.ts`)**: Structured 6 handcrafted Story Chapters (`1-1` to `6-16`, plus Endless Ch 7+) with escalating minion waves, Mid-Chapter Elites, Final Chapter Bosses awarding Summon Scrolls & Gear, random stage drops (Gold, Essence, Crystals, Gear, Scrolls), claimable Mid/Completion Chapter Chests, and rarity/level Unlock Gates (e.g., Chapter 5 requires Chapter 4 Boss cleared + 2 SSR/UR heroes at Lv 50+).
+- **Full-Screen Live AFK Grind Campaign & 5s Auto-Continue (`src/ui/views/battleView.ts`, `src/ui/arena2dProRenderer.ts`)**: Continuous live hero-vs-creep skirmish powering the AFK Bounty Chest with flying Gold & Essence orbs, interactive Story Map modal, 1-click **Recommended Squad** builder in Prepare/Heroes, and toggleable **5-second Auto-Continue countdown** on Victory.
+- **Tavern Overhaul (`src/ui/views/summonView.ts`)**: Segmented sub-tabs (`Altar`, `Wishlist`, `Exchange`, `Shop`), animated SVG **Arcane Genie** lamp spell-cast ceremony (with `Skip Animation` toggle), **Pokemon-style 3D card flip reveal** with tier-colored backs (`SSR` blazing orange, `UR` white prismatic), Portrait + Name Wishlist cards, and upgraded Alchemy Exchange & Shard Shop.
+- **Resonating Crystal & Gear Armory (`src/ui/views/crystalView.ts`, `src/ui/gearIcons.ts`)**: Clean Crystal Core display + visual Portrait Hero Picker modal, plus **16 custom SVG Gear Icons** across all 4 slots and 4 rarities.
+- **Heroes Gallery & Showcase Overhaul (`src/ui/views/squadView.ts`, `src/data/heroLore.ts`)**: Unique Dota-inspired lore, quotes & themed backdrops for all 30 units, smooth entrance transitions, `Stats & Lore` | `Gear` | `Skills` tabs, and a sticky **Bottom-Center `LEVEL UP` / `+5` / `ASCEND` dock**.
+
+---
+
+## [0.4.0] - 2026-12-01 — Hero Action Choreography & 22/30 Painted Art
+
+- **Playable Snapshot**: `./versions/v0.4.0/index.html`
+- Added 9-mode hero choreography (`melee_charge`, `leap_slam`, `blink_strike`, `omnislash_chain`, `spin_advance`, `throw_cast`, `beam_fire`, `spell_channel`, `ranged_shoot`), ghost afterimages, landing-synced shockwaves, and 22/30 AI-painted Dota 2 hero sprites.
+
+---
+
+## [0.3.5] - 2026-12-01 — Complete 30-Unit / 111-Skill Dota 2 VFX System
+
+- **Playable Snapshot**: `./versions/v0.3.5/index.html`
+- Complete 6-primitive VFX engine (`projectile`, `melee_slash`, `aoe_zone`, `cc_status`, `heal_shield`, `floating_text`) covering all 30 units and 111 skills referencing `dota2.com/heroes`.
+
+---
+
 ## [0.3.0] - 2026-12-01 — AFK Arena Mobile UI, Dota 2 Art & Signature VFX
 
 - **Git Tag**: `v0.3.0`

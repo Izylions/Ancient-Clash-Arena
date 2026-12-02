@@ -1,0 +1,149 @@
+[
+  {
+    "id": "dazzle",
+    "name": "Dazzle",
+    "priority": 1,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body standing idle pose facing slightly right: lithe magenta-pink skinned Shadow Priest with white-and-pink skull war-paint face markings, tall feathered purple-pink headdress centered with a glowing pink gem, scaled pink shoulder pauldrons with chains, dark purple ritual robes, holding a curved staff wrapped in white ribbons topped with a luminous magenta-pink crystal orb. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body head-to-boots on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "lina",
+    "name": "Lina",
+    "priority": 1,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body standing idle pose facing slightly right: fair-skinned fierce sorceress with flowing bright fiery orange-red hair, glowing flame-wreathed hands with rising golden-orange fireballs, crimson-and-gold corset gown with high side slits, red diamond choker, dark leather thigh-high boots. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body head-to-boots on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "jakiro",
+    "name": "Jakiro",
+    "priority": 1,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body dynamic standing pose facing slightly right: menacing twin-headed winged pyre-frost dragon; left head pale crystalline ice-blue with frost spikes and glowing eye, right head volcanic dark obsidian-brown with glowing magma cracks and fiery horns; dark scaly body and wide spread wings (icy frost sheen on left wing, fiery orange underside on right). Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body wingtip-to-talons on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "juggernaut",
+    "name": "Juggernaut",
+    "priority": 1,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body ready duelist pose facing slightly right: muscular golden-orange-skinned masked ronin wearing a carved ivory white mask with red tribal markings and glowing yellow eyes, brown fur neck collar, layered crimson-and-black samurai waist armor with white fur sash, grey-red bracers, resting a long glowing fiery-orange notched katana over his shoulder. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body head-to-boots on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "faceless_void",
+    "name": "Faceless Void",
+    "priority": 1,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body standing battle pose facing slightly right: muscular violet-purple humanoid with a wide smooth eyeless hammerhead skull crest and bared lower teeth (NO eyes), spiral purple chest tattoo, dark spiked shoulder pauldrons, layered cosmic bracers, lime-green temporal energy belt clasp, wielding an ornate dark-and-glowing-green time mace. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body head-to-boots on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "invoker",
+    "name": "Invoker",
+    "priority": 1,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body regal floating mage pose facing slightly right: proud elf-like Arsenal Magus with swept-back blonde hair and pointed ears, wearing white-and-gold high-collared wizard robes lined in magenta with gold rune medallions down the front and royal cape, flanked by three orbiting luminous elemental spheres (ice-blue Quas, violet Wex, fiery-orange Exort). Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body head-to-boots on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "phantom_assassin",
+    "name": "Phantom Assassin",
+    "priority": 1,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body lethal assassin stance facing slightly right: pale cyan-blue skinned shadow assassin with glowing pale-green eyes, high dark ponytail, blue-steel open-faced helm, glossy dark teal-blue scale armor with flared collar, dark cloak, wielding a dual-pronged curved glowing silver-cyan phantom glaive-blade. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body head-to-boots on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "drow_ranger",
+    "name": "Drow Ranger",
+    "priority": 1,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body archer stance facing slightly right: lavender-blue-skinned female frost ranger with flowing white hair, glowing pale blue eyes, dark blue hooded leather armor, long midnight-blue cloak, arrow quiver on back, drawing a large ornate silver-and-blue crystalline recurve bow with frost arrow. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body head-to-boots on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "wraith_king",
+    "name": "Wraith King",
+    "priority": 1,
+    "bg": "magenta",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body towering monarch stance facing slightly right: spectral pale mint-green bearded king wreathed in eerie emerald wraith-fire flames, tall ornate gold crown with red ruby gem, gold-trimmed teal breastplate, brown fur mantle, crimson cape and waist sash, holding a massive notched dark-blue-and-gold greatsword. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body crown-to-greaves on a completely flat uniform pure bright magenta (#FF00FF) background."
+  },
+  {
+    "id": "sniper",
+    "name": "Sniper",
+    "priority": 1,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body marksman stance facing slightly right: compact Keen-folk sharpshooter with pinkish-tan skin, pointed ears, bushy white beard, brass multi-lens sniper goggles with glowing green optical lens, red-and-amber coat with studded leather shoulder guards, aiming a hefty wood-and-steel scoped long-barrel rifle. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body head-to-boots on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "centaur_warrunner",
+    "name": "Centaur Warrunner",
+    "priority": 2,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body four-legged centaur warrior pose facing slightly right: massive grey-purple muscular centaur with long curved horns, dark mohawk, braided beard, glowing white eyes, tusks, red-and-teal gladiator shoulder armor, giant bronze bull-head belt buckle, armored equine hindquarters, gripping a huge weathered double-notched battleaxe. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body horns-to-hooves on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "witch_doctor",
+    "name": "Witch Doctor",
+    "priority": 2,
+    "bg": "magenta",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body hunched mystic pose facing slightly right: purple-skinned voodoo troll with pale lavender body paint and white tribal face markings, topknot tied with orange cloth, leather loincloth and chest blowgun, glowing emerald-violet potion flask, leaning on a gnarled wooden staff hung with skulls and beads. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body head-to-toes on a completely flat uniform pure bright magenta (#FF00FF) background."
+  },
+  {
+    "id": "abaddon",
+    "name": "Abaddon",
+    "priority": 2,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body mounted or standing dark knight pose facing slightly right: spectral Lord of Avernus wearing a tattered dark purple hooded cloak with curved horn crest, skull visor with glowing cyan eyes, spiked midnight-blue plate pauldrons, wreathed in eerie pale-cyan Avernus mist, wielding a glowing cyan-edged rune greatsword. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "mars",
+    "name": "Mars",
+    "priority": 2,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body imposing warlord stance facing slightly right: broad-shouldered ash-grey-skinned god of war with glowing yellow eyes, thick fiery orange-red beard, horned red-and-gold crested Spartan helmet, crimson sash with gold sunburst clasp, huge round bronze shield embossed with golden lightning spokes, and blazing fiery-tipped long war spear. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body crest-to-greaves on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "omniknight",
+    "name": "Omniknight",
+    "priority": 2,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body noble paladin pose facing slightly right: human knight with brown shoulder-length hair and full beard, gleaming white-and-gold layered plate armor, crimson-and-white rune tabard, dark red cape, gripping an ornate massive golden warhammer with glowing white-blue holy core. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body head-to-boots on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "necrophos",
+    "name": "Necrophos",
+    "priority": 2,
+    "bg": "magenta",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body levitating plague pope pose facing slightly right: pale sickly-green skin, glowing cyan-green eyes, long greenish-white beard, pointed ears, ornate gold-trimmed dark miter hood and green-and-gold vestments, holding a tall curved glowing emerald-tipped Reaper Scythe surrounded by faint ghostly green wisps. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body hood-to-robes on a completely flat uniform pure bright magenta (#FF00FF) background."
+  },
+  {
+    "id": "magnus",
+    "name": "Magnus",
+    "priority": 2,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body heavy four-legged magnoceros beast pose facing slightly right: towering grey-blue rhino-centaur with thick reddish-brown shaggy fur across shoulders, braided beard, curved ivory tusks, massive strapped steel-blue forehead horn, red-silver gauntlets, carrying a heavy polearm with glowing icy-blue shockwave spearhead. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body horn-to-hooves on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "tidehunter",
+    "name": "Tidehunter",
+    "priority": 2,
+    "bg": "magenta",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body hulking sea-monster stance facing slightly right: huge round-shouldered emerald-green and aqua-teal leviathan with dark aquatic stripes, tiny fierce orange eyes, wide fang-filled jaw, battered leather loincloth, carrying a giant rusty iron ship anchor over one shoulder. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body head-to-feet on a completely flat uniform pure bright magenta (#FF00FF) background."
+  },
+  {
+    "id": "luna",
+    "name": "Luna",
+    "priority": 2,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body heroic moon knight pose facing slightly right: fair-skinned Moon Rider in silver-and-sapphire plate armor, pointed crescent-emblem helmet, flowing royal blue cape, wielding a curved glowing silver-blue moon glaive and crescent shield alongside dark armored panther motif. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body helm-to-boots on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "tinker",
+    "name": "Tinker",
+    "priority": 2,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body artificer inventor pose facing slightly right: pinkish-tan Keen folk with blue beard/mustache, orange-brass engineer helmet with glowing cyan goggles, oversized yellow-steel mechanical exo-pack with glowing blue energy core, articulated shoulder laser cannon arm and triple-missile launcher pod. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body rig-to-boots on a completely flat uniform pure bright green (#00FF00) background."
+  },
+  {
+    "id": "enigma",
+    "name": "Enigma",
+    "priority": 2,
+    "bg": "green",
+    "prompt": "Hand-painted 2D stylized dark fantasy RPG character sprite in AFK Arena crisp dark-ink cel-shaded style matching Dota 2 Axe and Crystal Maiden sprites. Full-body levitating cosmic gravity entity facing slightly right: ethereal deep indigo-violet muscular upper torso with glowing white-violet eyes, featureless lower face, faint white constellation lines, golden-violet bracers summoning a swirling dark singularity Black Hole orb between his hands, lower body tapering into a cosmic violet vortex. Crisp dark ink outlines, painterly shading, no blocky shapes, no text, no floor shadow, centered full-body on a completely flat uniform pure bright green (#00FF00) background."
+  }
+]

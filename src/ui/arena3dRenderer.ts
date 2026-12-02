@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { BattleSimulation } from '../engine/combat';
+import { SKILL_VFX_PRESETS } from '../engine/vfxSystem';
 import type { CombatEvent, CombatUnit, UnitDef } from '../types/game';
 import { instantiateUnitModel } from './modelLoader';
 
@@ -12,6 +13,10 @@ interface Fighter3DEntry {
   activeClipName: string;
   basePos: THREE.Vector3;
   lungeOffset: number;
+  chargeTarget: THREE.Vector3 | null;
+  chargeJump: number;
+  chargeElapsed: number;
+  chargeDuration: number;
   hudEl: HTMLElement;
   hpFill: HTMLElement;
   shieldFill: HTMLElement;
@@ -25,6 +30,7 @@ interface Projectile3D {
   mesh: THREE.Mesh;
   from: THREE.Vector3;
   to: THREE.Vector3;
+  arcHeight: number;
   progress: number;
 }
 
@@ -169,8 +175,16 @@ export class Arena3DRenderer {
       entry.hudEl.remove();
     }
     this.fighters.clear();
-    for (const p of this.projectiles) this.scene.remove(p.mesh);
-    for (const s of this.shockwaves) this.scene.remove(s.mesh);
+    for (const p of this.projectiles) {
+      p.mesh.geometry.dispose();
+      (p.mesh.material as THREE.Material).dispose();
+      this.scene.remove(p.mesh);
+    }
+    for (const s of this.shockwaves) {
+      s.mesh.geometry.dispose();
+      (s.mesh.material as THREE.Material).dispose();
+      this.scene.remove(s.mesh);
+    }
     this.projectiles = [];
     this.shockwaves = [];
     this.fxLayer.replaceChildren();
@@ -265,6 +279,10 @@ export class Arena3DRenderer {
         activeClipName: 'Idle',
         basePos,
         lungeOffset: 0,
+        chargeTarget: null,
+        chargeJump: 0,
+        chargeElapsed: 0,
+        chargeDuration: 0.45,
         hudEl,
         hpFill,
         shieldFill,
@@ -331,28 +349,66 @@ export class Arena3DRenderer {
       const srcUnit = unitMap.get(ev.sourceUid);
 
       if (srcEntry) {
-        if (ev.kind === 'skill' && ev.label) {
+        if ((ev.kind === 'skill' || ev.kind === 'revive') && ev.label) {
           srcEntry.castEl.textContent = ev.label;
           srcEntry.castTimer = 1.15;
         }
+        const preset = ev.vfxId ? SKILL_VFX_PRESETS[ev.vfxId] : undefined;
+        const animKind =
+          ev.kind === 'attack'
+            ? srcUnit?.range === 'melee'
+              ? 'melee_charge'
+              : 'ranged_shoot'
+            : (preset?.animKind ?? 'spell_channel');
+
         if (ev.kind === 'attack' || ev.kind === 'skill' || ev.kind === 'proc') {
-          srcEntry.lungeOffset = srcEntry.unit.team === 'player' ? 0.55 : -0.55;
           this.playClip(srcEntry, 'Attack');
+          const isEngageAnim =
+            animKind === 'melee_charge' ||
+            animKind === 'leap_slam' ||
+            animKind === 'blink_strike' ||
+            animKind === 'spin_advance' ||
+            animKind === 'omnislash_chain';
+          if (isEngageAnim && tgtEntry && tgtEntry.unit.uid !== srcEntry.unit.uid) {
+            const sign = srcEntry.unit.team === 'player' ? -1 : 1;
+            srcEntry.chargeTarget = tgtEntry.basePos.clone().add(new THREE.Vector3(sign * 1.05, 0, 0));
+            srcEntry.chargeJump = animKind === 'leap_slam' ? 1.55 : animKind === 'melee_charge' ? 0.45 : 0.3;
+            srcEntry.chargeElapsed = 0;
+            srcEntry.chargeDuration = animKind === 'leap_slam' ? 0.62 : 0.44;
+          } else {
+            srcEntry.lungeOffset = srcEntry.unit.team === 'player' ? 0.35 : -0.35;
+          }
         }
       }
 
       if (tgtEntry) {
+        const preset = ev.vfxId ? SKILL_VFX_PRESETS[ev.vfxId] : undefined;
+        const isRangedProj =
+          (ev.kind === 'attack' && srcUnit?.range === 'ranged') ||
+          ((ev.kind === 'skill' || ev.kind === 'proc') &&
+            (preset?.animKind === 'throw_cast' || preset?.animKind === 'beam_fire'));
+
         if (ev.kind === 'attack' || ev.kind === 'skill') {
-          if (srcEntry && (srcUnit?.range === 'ranged' || ev.kind === 'skill')) {
+          if (srcEntry && isRangedProj && ev.amount === undefined) {
             const proj = new THREE.Mesh(
               new THREE.SphereGeometry(ev.kind === 'skill' ? 0.18 : 0.12, 8, 8),
+              new THREE.MeshBasicMaterial({ color: preset?.color ?? srcEntry.def.visual.glow }),
+            );
+            const from = srcEntry.basePos.clone().add(new THREE.Vector3(0, 1.15, 0));
+            const to = tgtEntry.basePos.clone().add(new THREE.Vector3(0, 1.05, 0));
+            proj.position.copy(from);
+            this.scene.add(proj);
+            this.projectiles.push({ mesh: proj, from, to, arcHeight: ev.kind === 'skill' ? 1.2 : 0.6, progress: 0 });
+          } else if (ev.kind === 'attack' && srcEntry && srcUnit?.range === 'ranged') {
+            const proj = new THREE.Mesh(
+              new THREE.SphereGeometry(0.12, 8, 8),
               new THREE.MeshBasicMaterial({ color: srcEntry.def.visual.glow }),
             );
             const from = srcEntry.basePos.clone().add(new THREE.Vector3(0, 1.15, 0));
             const to = tgtEntry.basePos.clone().add(new THREE.Vector3(0, 1.05, 0));
             proj.position.copy(from);
             this.scene.add(proj);
-            this.projectiles.push({ mesh: proj, from, to, progress: 0 });
+            this.projectiles.push({ mesh: proj, from, to, arcHeight: 0.6, progress: 0 });
           }
           if (tgtEntry.unit.alive) {
             this.playClip(tgtEntry, 'Hit');
@@ -375,29 +431,55 @@ export class Arena3DRenderer {
           this.shockwaves.push({ mesh: ring, progress: 0 });
         }
 
-        if (ev.amount && ev.amount > 0) {
+        if (
+          ev.kind === 'heal' ||
+          ev.kind === 'shield' ||
+          ev.kind === 'stun' ||
+          ev.kind === 'taunt' ||
+          ev.kind === 'debuff' ||
+          ev.kind === 'break' ||
+          ev.kind === 'block' ||
+          ev.kind === 'revive' ||
+          ev.vfxId === 'multicast' ||
+          ev.vfxId === 'rearm' ||
+          (ev.amount && ev.amount > 0)
+        ) {
           const text =
             ev.kind === 'heal'
               ? `+${ev.amount}`
               : ev.kind === 'shield'
-                ? `SHD +${ev.amount}`
+                ? `SHIELD +${ev.amount}`
                 : ev.kind === 'stun'
-                  ? `STUN ${ev.amount.toFixed(1)}s`
-                  : ev.kind === 'revive'
-                    ? `REVIVE +${ev.amount}`
-                    : `-${ev.amount}${ev.isCrit ? '!' : ''}`;
+                  ? `${ev.label === 'CHRONO FREEZE' ? 'CHRONO' : 'STUN'} ${ev.amount?.toFixed(1) ?? ''}s`
+                  : ev.kind === 'taunt'
+                    ? 'TAUNT!'
+                    : ev.kind === 'break'
+                      ? 'SHIELD BREAK!'
+                      : ev.kind === 'block'
+                        ? 'BLOCK'
+                        : ev.kind === 'debuff'
+                          ? ev.debuffStat === 'defPct'
+                            ? 'ARMOR BREAK'
+                            : ev.debuffStat === 'spdPct'
+                              ? 'SLOW'
+                              : (ev.label ?? 'WEAKEN')
+                          : ev.kind === 'revive'
+                            ? `RESURRECT +${ev.amount}`
+                            : ev.vfxId === 'multicast'
+                              ? `MULTICAST x${ev.multicastCount ?? 2}!`
+                              : ev.vfxId === 'rearm'
+                                ? `REARM +${ev.amount ?? 38}`
+                                : `-${ev.amount}${ev.isCrit ? ' CRIT!' : ''}`;
           const tone =
-            ev.kind === 'heal'
+            ev.kind === 'heal' || ev.kind === 'revive'
               ? 'heal'
-              : ev.kind === 'shield'
+              : ev.kind === 'shield' || ev.kind === 'block' || ev.vfxId === 'rearm'
                 ? 'shield'
-                : ev.kind === 'stun'
+                : ev.kind === 'stun' || ev.kind === 'taunt' || ev.kind === 'break' || ev.kind === 'debuff'
                   ? 'stun'
-                  : ev.kind === 'revive'
-                    ? 'heal'
-                    : ev.isCrit
-                      ? 'crit'
-                      : 'dmg';
+                  : ev.isCrit || ev.vfxId === 'multicast'
+                    ? 'crit'
+                    : 'dmg';
           this.spawnFloatingNumber(tgtEntry.group.position, text, tone);
         } else if (ev.kind === 'miss') {
           this.spawnFloatingNumber(tgtEntry.group.position, 'DODGE', 'miss');
@@ -414,27 +496,33 @@ export class Arena3DRenderer {
     }
   }
 
-  render(sim: BattleSimulation, dtRealSec: number): void {
+  render(sim: BattleSimulation, dtRealSec: number, speedScale = 1): void {
     if (this.destroyed) return;
+    const dtScaled = dtRealSec * Math.max(0, speedScale);
 
-    // Update projectiles
+    // Update curved projectiles + dispose finished GPU resources
     this.projectiles = this.projectiles.filter((p) => {
-      p.progress = Math.min(1, p.progress + dtRealSec * 4.5);
+      p.progress = Math.min(1, p.progress + dtScaled * 4.5);
       p.mesh.position.lerpVectors(p.from, p.to, p.progress);
+      p.mesh.position.y += Math.sin(p.progress * Math.PI) * p.arcHeight;
       if (p.progress >= 1) {
+        p.mesh.geometry.dispose();
+        (p.mesh.material as THREE.Material).dispose();
         this.scene.remove(p.mesh);
         return false;
       }
       return true;
     });
 
-    // Update AoE shockwaves
+    // Update AoE shockwaves + dispose finished GPU resources
     this.shockwaves = this.shockwaves.filter((s) => {
-      s.progress += dtRealSec * 2.4;
+      s.progress += dtScaled * 2.4;
       const scale = 1 + s.progress * 3.5;
       s.mesh.scale.set(scale, scale, 1);
       (s.mesh.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 1 - s.progress);
       if (s.progress >= 1) {
+        s.mesh.geometry.dispose();
+        (s.mesh.material as THREE.Material).dispose();
         this.scene.remove(s.mesh);
         return false;
       }
@@ -445,8 +533,20 @@ export class Arena3DRenderer {
     const proj = new THREE.Vector3();
     for (const entry of this.fighters.values()) {
       const u = entry.unit;
-      entry.lungeOffset *= Math.max(0, 1 - dtRealSec * 10);
-      entry.group.position.set(entry.basePos.x + entry.lungeOffset, entry.basePos.y, entry.basePos.z);
+      entry.lungeOffset *= Math.max(0, 1 - (dtScaled > 0 ? dtScaled : dtRealSec) * 10);
+      if (entry.chargeTarget && dtScaled > 0) {
+        entry.chargeElapsed += dtScaled;
+        const p = Math.min(1, entry.chargeElapsed / Math.max(0.01, entry.chargeDuration));
+        const reach = p < 0.45 ? p / 0.45 : p < 0.65 ? 1 : (1 - p) / 0.35;
+        const pos = entry.basePos.clone().lerp(entry.chargeTarget, reach);
+        const hop = p < 0.45 ? Math.sin((p / 0.45) * Math.PI) * entry.chargeJump : 0;
+        entry.group.position.set(pos.x, pos.y + hop, pos.z);
+        if (p >= 1) {
+          entry.chargeTarget = null;
+        }
+      } else {
+        entry.group.position.set(entry.basePos.x + entry.lungeOffset, entry.basePos.y, entry.basePos.z);
+      }
 
       if (u.alive) {
         entry.group.visible = true;
@@ -456,7 +556,7 @@ export class Arena3DRenderer {
       }
 
       if (entry.mixer) {
-        entry.mixer.update(dtRealSec * (sim.finished ? 1 : 1));
+        entry.mixer.update(dtScaled > 0 ? dtScaled : dtRealSec * 0.5);
       }
 
       if (!u.alive) {
@@ -472,18 +572,27 @@ export class Arena3DRenderer {
       entry.shieldFill.style.width = `${shPct.toFixed(1)}%`;
       entry.enFill.style.width = `${enPct.toFixed(1)}%`;
 
-      if (u.alive && u.stunRemainingSec > 0) {
+      if (u.alive && u.frozenRemainingSec > 0) {
+        entry.statusEl.textContent = 'CHRONO';
+        entry.statusEl.style.display = 'inline-block';
+      } else if (u.alive && u.stunRemainingSec > 0) {
         entry.statusEl.textContent = 'STUN';
         entry.statusEl.style.display = 'inline-block';
       } else if (u.alive && u.tauntRemainingSec > 0) {
         entry.statusEl.textContent = 'TAUNT';
+        entry.statusEl.style.display = 'inline-block';
+      } else if (u.alive && u.debuffs.some((d) => d.stat === 'defPct' && d.amount < 0)) {
+        entry.statusEl.textContent = 'BREAK';
+        entry.statusEl.style.display = 'inline-block';
+      } else if (u.alive && u.debuffs.some((d) => d.stat === 'spdPct' && d.amount < 0)) {
+        entry.statusEl.textContent = 'SLOW';
         entry.statusEl.style.display = 'inline-block';
       } else {
         entry.statusEl.style.display = 'none';
       }
 
       if (entry.castTimer > 0) {
-        entry.castTimer = Math.max(0, entry.castTimer - dtRealSec);
+        entry.castTimer = Math.max(0, entry.castTimer - (dtScaled > 0 ? dtScaled : dtRealSec));
         entry.castEl.style.display = entry.castTimer > 0 ? 'inline-block' : 'none';
       } else {
         entry.castEl.style.display = 'none';

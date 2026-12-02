@@ -393,7 +393,13 @@ export class BattleSimulation {
     }
   }
 
-  private applyHeal(healer: CombatUnit, target: CombatUnit, rawAmount: number, label: string): void {
+  private applyHeal(
+    healer: CombatUnit,
+    target: CombatUnit,
+    rawAmount: number,
+    label: string,
+    vfxId?: string,
+  ): void {
     if (!target.alive) return;
     const finalHeal = Math.max(1, Math.round(rawAmount * (1 + healer.healBonusPct)));
     const before = target.hp;
@@ -411,6 +417,7 @@ export class BattleSimulation {
         targetTeam: target.team,
         amount: healed,
         label,
+        vfxId,
       });
     }
   }
@@ -458,6 +465,37 @@ export class BattleSimulation {
       const foes = this.aliveUnits(victim.team === 'player' ? 'enemy' : 'player');
       for (const foe of foes) {
         foe.stunRemainingSec = Math.max(foe.stunRemainingSec, 1.6);
+        this.emit({
+          kind: 'stun',
+          sourceUid: victim.uid,
+          sourceName: victim.name,
+          sourceTeam: victim.team,
+          targetUid: foe.uid,
+          targetName: foe.name,
+          targetTeam: foe.team,
+          amount: 1.6,
+          label: 'Reincarnation',
+          vfxId: 'reincarnation',
+        });
+        this.applyBuffOrDebuff(
+          foe,
+          'wk_reincarnation_slow',
+          { stat: 'spdPct', amount: -0.25, durationSec: 3 },
+          false,
+        );
+        this.emit({
+          kind: 'debuff',
+          sourceUid: victim.uid,
+          sourceName: victim.name,
+          sourceTeam: victim.team,
+          targetUid: foe.uid,
+          targetName: foe.name,
+          targetTeam: foe.team,
+          debuffStat: 'spdPct',
+          durationSec: 3,
+          label: 'SLOW',
+          vfxId: 'reincarnation',
+        });
       }
       return;
     }
@@ -490,6 +528,7 @@ export class BattleSimulation {
       label: string;
       isAoe?: boolean;
       vfxId?: string;
+      bounceFromUid?: string;
     },
   ): number {
     if (!target.alive) return 0;
@@ -518,6 +557,7 @@ export class BattleSimulation {
         targetName: target.name,
         targetTeam: target.team,
         label: 'Evaded',
+        vfxId: target.unitId === 'phantom_assassin' ? 'blur' : undefined,
       });
       return 0;
     }
@@ -535,6 +575,7 @@ export class BattleSimulation {
     const dmgReduce = this.getEffectiveDmgReduce(target);
     const finalDmg = Math.max(1, Math.round(dmg * (1 - mitigation) * (1 - dmgReduce)));
 
+    const hadShield = target.shield > 0;
     let remaining = finalDmg;
     if (target.shield > 0) {
       const absorbed = Math.min(target.shield, remaining);
@@ -564,12 +605,55 @@ export class BattleSimulation {
       isAoe: options.isAoe,
       label: options.label,
       vfxId: resolvedVfxId,
+      bounceFromUid: options.bounceFromUid,
     });
+
+    if (hadShield && target.shield === 0) {
+      const hasAbaddon = this.aliveUnits(target.team).some((u) => u.unitId === 'abaddon');
+      this.emit({
+        kind: 'break',
+        sourceUid: attacker.uid,
+        sourceName: attacker.name,
+        sourceTeam: attacker.team,
+        targetUid: target.uid,
+        targetName: target.name,
+        targetTeam: target.team,
+        label: 'SHIELD BREAK',
+        vfxId: hasAbaddon ? 'aphotic_shield_pop' : 'shield_break',
+        shieldBroken: true,
+      });
+    } else if (hadShield && remaining === 0) {
+      this.emit({
+        kind: 'block',
+        sourceUid: attacker.uid,
+        sourceName: attacker.name,
+        sourceTeam: attacker.team,
+        targetUid: target.uid,
+        targetName: target.name,
+        targetTeam: target.team,
+        label: 'BLOCKED',
+        blocked: true,
+      });
+    }
 
     if (attacker.lifesteal > 0 && remaining > 0 && attacker.alive) {
       const leech = Math.max(1, Math.round(remaining * attacker.lifesteal));
       attacker.hp = Math.min(attacker.maxHp, attacker.hp + leech);
       attacker.healingDone += leech;
+      if (leech >= Math.max(12, Math.round(attacker.maxHp * 0.02))) {
+        this.emit({
+          kind: 'heal',
+          sourceUid: attacker.uid,
+          sourceName: attacker.name,
+          sourceTeam: attacker.team,
+          targetUid: attacker.uid,
+          targetName: attacker.name,
+          targetTeam: attacker.team,
+          amount: leech,
+          label: 'Lifesteal',
+          vfxId: attacker.unitId === 'wraith_king' ? 'vampiric_spirit' : 'feral_bite',
+        });
+      }
     }
 
     this.gainEnergy(target, this.rules.combat.energyOnHitTaken);
@@ -606,6 +690,19 @@ export class BattleSimulation {
         const refDmg = Math.max(1, Math.round(finalDmg * target.reflectPct));
         attacker.hp = Math.max(1, attacker.hp - refDmg);
         target.damageDealt += refDmg;
+        const reflectVfx = target.unitId === 'centaur_warrunner' ? 'retaliate' : 'bedrock_shell';
+        this.emit({
+          kind: 'proc',
+          sourceUid: target.uid,
+          sourceName: target.name,
+          sourceTeam: target.team,
+          targetUid: attacker.uid,
+          targetName: attacker.name,
+          targetTeam: attacker.team,
+          amount: refDmg,
+          label: target.unitId === 'centaur_warrunner' ? 'Retaliate' : 'Bedrock Shell',
+          vfxId: reflectVfx,
+        });
       }
       const helix = target.unlockedSkills.find((s) => s.trigger === 'counter_helix');
       if (helix) {
@@ -669,6 +766,7 @@ export class BattleSimulation {
       allowCounter: true,
       kind: 'attack',
       label: forceCrit ? 'Mortal Strike' : 'Attack',
+      vfxId: forceCrit ? 'mortal_strike' : hasMarksmanship ? 'marksmanship' : undefined,
     });
 
     // Headshot / Time Lock / Blade Fury / Moon Glaives procs
@@ -676,18 +774,42 @@ export class BattleSimulation {
       const headshot = attacker.unlockedSkills.some((s) => s.trigger === 'headshot');
       if (headshot && this.rng.next() < 0.28) {
         target.stunRemainingSec = Math.max(target.stunRemainingSec, 0.6);
+        this.emit({
+          kind: 'stun',
+          sourceUid: attacker.uid,
+          sourceName: attacker.name,
+          sourceTeam: attacker.team,
+          targetUid: target.uid,
+          targetName: target.name,
+          targetTeam: target.team,
+          amount: 0.6,
+          label: 'HEADSHOT',
+          vfxId: 'headshot',
+        });
         this.dealDamage(attacker, target, effAtk * 0.55, {
           canEvade: false,
           canCrit: false,
           allowCounter: false,
           kind: 'proc',
           label: 'Headshot',
-          vfxId: 'assassinate',
+          vfxId: 'headshot',
         });
       }
       const timeLock = attacker.unlockedSkills.some((s) => s.trigger === 'time_lock');
       if (timeLock && target.alive && this.rng.next() < 0.24) {
         target.stunRemainingSec = Math.max(target.stunRemainingSec, 0.8);
+        this.emit({
+          kind: 'stun',
+          sourceUid: attacker.uid,
+          sourceName: attacker.name,
+          sourceTeam: attacker.team,
+          targetUid: target.uid,
+          targetName: target.name,
+          targetTeam: target.team,
+          amount: 0.8,
+          label: 'TIME LOCK',
+          vfxId: 'time_lock',
+        });
         this.dealDamage(attacker, target, effAtk * 0.75, {
           canEvade: false,
           canCrit: true,
@@ -741,6 +863,7 @@ export class BattleSimulation {
           kind: 'proc',
           label: 'Moon Glaives',
           vfxId: 'moon_glaives',
+          bounceFromUid: target.uid,
         });
       }
     }
@@ -776,6 +899,7 @@ export class BattleSimulation {
       label: skill.name,
       vfxId,
       durationSec: skill.stunSec ?? skill.tauntSec ?? skill.buff?.durationSec ?? 1.1,
+      buffStat: skill.buff?.stat,
     });
 
     if (isOmnislash) {
@@ -860,18 +984,66 @@ export class BattleSimulation {
         if (target.alive && skill.tauntSec) {
           target.tauntRemainingSec = Math.max(target.tauntRemainingSec, skill.tauntSec);
           target.tauntTargetUid = caster.uid;
+          this.emit({
+            kind: 'taunt',
+            sourceUid: caster.uid,
+            sourceName: caster.name,
+            sourceTeam: caster.team,
+            targetUid: target.uid,
+            targetName: target.name,
+            targetTeam: target.team,
+            durationSec: skill.tauntSec,
+            label: 'TAUNT',
+            vfxId,
+          });
         }
         if (target.alive && skill.energyDrain) {
           target.energy = Math.max(0, target.energy - skill.energyDrain);
         }
         if (target.alive && skill.debuff) {
           this.applyBuffOrDebuff(target, skill.id, skill.debuff, false);
+          this.emit({
+            kind: 'debuff',
+            sourceUid: caster.uid,
+            sourceName: caster.name,
+            sourceTeam: caster.team,
+            targetUid: target.uid,
+            targetName: target.name,
+            targetTeam: target.team,
+            debuffStat: skill.debuff.stat,
+            durationSec: skill.debuff.durationSec,
+            label:
+              skill.debuff.stat === 'defPct'
+                ? 'ARMOR BREAK'
+                : skill.debuff.stat === 'atkPct'
+                  ? 'WEAKEN'
+                  : 'SLOW',
+            vfxId,
+          });
         }
       }
     } else if (skill.debuff) {
       for (const target of targets) {
         if (!target.alive) continue;
         this.applyBuffOrDebuff(target, skill.id, skill.debuff, false);
+        this.emit({
+          kind: 'debuff',
+          sourceUid: caster.uid,
+          sourceName: caster.name,
+          sourceTeam: caster.team,
+          targetUid: target.uid,
+          targetName: target.name,
+          targetTeam: target.team,
+          debuffStat: skill.debuff.stat,
+          durationSec: skill.debuff.durationSec,
+          label:
+            skill.debuff.stat === 'defPct'
+              ? 'ARMOR BREAK'
+              : skill.debuff.stat === 'atkPct'
+                ? 'WEAKEN'
+                : 'SLOW',
+          vfxId,
+        });
       }
     }
 
@@ -882,17 +1054,49 @@ export class BattleSimulation {
       for (const foe of front.length > 0 ? front : enemies.slice(0, 2)) {
         foe.tauntRemainingSec = Math.max(foe.tauntRemainingSec, 2.0);
         foe.tauntTargetUid = caster.uid;
+        this.emit({
+          kind: 'taunt',
+          sourceUid: caster.uid,
+          sourceName: caster.name,
+          sourceTeam: caster.team,
+          targetUid: foe.uid,
+          targetName: foe.name,
+          targetTeam: foe.team,
+          durationSec: 2.0,
+          label: 'TAUNT',
+          vfxId,
+        });
       }
     }
 
     if (skill.healAtkMult) {
       for (const ally of targets) {
-        this.applyHeal(caster, ally, effAtk * skill.healAtkMult, skill.name);
+        this.applyHeal(caster, ally, effAtk * skill.healAtkMult, skill.name, vfxId);
+      }
+    }
+
+    // Dazzle Shadow Wave & Omniknight Purification bonus frontline damage
+    if (skill.id === 'dz_shadow_wave' || skill.id === 'omni_purification') {
+      const enemyTeam = caster.team === 'player' ? 'enemy' : 'player';
+      const enemies = this.aliveUnits(enemyTeam);
+      const front = enemies.filter((e) => e.isFrontline);
+      const mult = skill.id === 'dz_shadow_wave' ? 1.1 : 1.15;
+      for (const foe of front.length > 0 ? front : enemies.slice(0, 2)) {
+        if (!foe.alive) continue;
+        this.dealDamage(caster, foe, effAtk * mult * skillScale, {
+          canEvade: false,
+          canCrit: true,
+          allowCounter: false,
+          kind: 'skill',
+          label: skill.name,
+          isAoe: true,
+          vfxId,
+        });
       }
     }
     if (skill.healMaxHpPct) {
       for (const ally of targets) {
-        this.applyHeal(caster, ally, ally.maxHp * skill.healMaxHpPct, skill.name);
+        this.applyHeal(caster, ally, ally.maxHp * skill.healMaxHpPct, skill.name, vfxId);
       }
     }
     if (skill.shieldMaxHpPct) {
@@ -962,17 +1166,52 @@ export class BattleSimulation {
     // Fiery Soul stacks (Lina)
     if (caster.unlockedSkills.some((s) => s.trigger === 'fiery_soul')) {
       caster.fierySoulStacks = Math.min(3, caster.fierySoulStacks + 1);
+      this.emit({
+        kind: 'proc',
+        sourceUid: caster.uid,
+        sourceName: caster.name,
+        sourceTeam: caster.team,
+        targetUid: caster.uid,
+        targetName: caster.name,
+        targetTeam: caster.team,
+        label: 'Fiery Soul',
+        vfxId: 'fiery_soul',
+        buffStat: 'spdPct',
+      });
     }
 
     // Time Walk cast heal (Faceless Void)
     if (caster.unitId === 'faceless_void' && caster.unlockedSkills.some((s) => s.id === 'fv_time_walk')) {
-      this.applyHeal(caster, caster, caster.maxHp * 0.12, 'Time Walk');
+      this.emit({
+        kind: 'proc',
+        sourceUid: caster.uid,
+        sourceName: caster.name,
+        sourceTeam: caster.team,
+        targetUid: caster.uid,
+        targetName: caster.name,
+        targetTeam: caster.team,
+        label: 'Time Walk',
+        vfxId: 'time_walk',
+      });
+      this.applyHeal(caster, caster, caster.maxHp * 0.12, 'Time Walk', 'time_walk');
     }
 
     // Rearm energy refund (Tinker)
     const rearm = caster.unlockedSkills.find((s) => s.energyRefund && s.energyRefund > 0);
     if (rearm && rearm.energyRefund) {
       caster.energy = clamp(caster.energy + rearm.energyRefund, 0, caster.maxEnergy);
+      this.emit({
+        kind: 'proc',
+        sourceUid: caster.uid,
+        sourceName: caster.name,
+        sourceTeam: caster.team,
+        targetUid: caster.uid,
+        targetName: caster.name,
+        targetTeam: caster.team,
+        amount: rearm.energyRefund,
+        label: 'REARM',
+        vfxId: 'rearm',
+      });
     }
   }
 
@@ -1007,6 +1246,18 @@ export class BattleSimulation {
           const drain = Math.max(1, Math.round(foe.maxHp * 0.018 * dtSec));
           foe.hp = Math.max(1, foe.hp - drain);
           unit.damageDealt += drain;
+        }
+        if (this.tick % 15 === 0 && enemies.length > 0) {
+          this.emit({
+            kind: 'proc',
+            sourceUid: unit.uid,
+            sourceName: unit.name,
+            sourceTeam: unit.team,
+            targetUids: enemies.map((e) => e.uid),
+            isAoe: true,
+            label: 'Heartstopper',
+            vfxId: 'heartstopper',
+          });
         }
       }
     }
